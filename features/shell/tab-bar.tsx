@@ -65,7 +65,12 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
                 )}
                 strokeWidth={focused ? 2.4 : 1.9}
               />
+              {/* One line in every language: a long word shrinks a little
+                  rather than breaking in the middle (TODO B9). */}
               <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.8}
                 className={cn(
                   'font-sans-semibold w-full text-center text-[12px] leading-[1.15] tracking-[-0.01em]',
                   focused ? 'text-nav-active' : 'text-nav-foreground',
