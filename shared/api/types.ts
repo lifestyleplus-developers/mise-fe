@@ -190,7 +190,7 @@ export type Checklist = {
 export type ChecklistAssignment = {
   id: number;
   outlet_name: string;
-  /** Latest finished period's score, 0–100; null before any period has closed. */
+  /** Latest finished period's score, 0–1 (shown as a percentage); null before any period has closed. */
   score: number | null;
   /** Null for an ADMIN/OWNER who is on the assignment as neither bucket. */
   my_role: 'CL_ADMIN' | 'CL_IMP' | null;

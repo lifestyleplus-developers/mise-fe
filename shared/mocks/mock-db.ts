@@ -1072,7 +1072,7 @@ type DbAssignment = {
   outlet_id: number;
   outlet_name: string;
   is_active: boolean;
-  /** Latest finished period's score, 0–100; null before one has closed. */
+  /** Latest finished period's score, 0–1; null before one has closed. */
   score: number | null;
 };
 

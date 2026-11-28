@@ -174,7 +174,8 @@ export function ChecklistsScreen() {
       return { schedule, lines: shown.map((a) => a.outlet_name) };
     }
     // Weakest first, so the outlet that needs attention leads.
-    shown.sort((a, b) => (a.score ?? 101) - (b.score ?? 101));
+    // Scores are 0–1 (Model §9); an outlet with none yet goes last.
+    shown.sort((a, b) => (a.score ?? 2) - (b.score ?? 2));
     return {
       schedule,
       lines: shown.slice(0, MAX_OUTLET_LINES).map((a) =>
@@ -182,7 +183,7 @@ export function ChecklistsScreen() {
           ? format(t('checklists.no-score'), { outlet: a.outlet_name })
           : format(t('checklists.score'), {
               outlet: a.outlet_name,
-              score: String(a.score),
+              score: String(Math.round(a.score * 100)),
             }),
       ),
       more:
