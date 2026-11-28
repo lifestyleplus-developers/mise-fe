@@ -882,6 +882,7 @@ export const hi = {
     'अभी कोई जगह नहीं। इस आउटलेट के वे हिस्से जोड़ें जिनकी जाँच करनी है।',
   'spot.forbidden-areas': 'जगहें सिर्फ़ हेड ऑफ़िस बदल सकता है।',
   'spot.show-archived': 'संग्रहीत दिखाएँ',
+  'spot.hide-archived': 'संग्रहीत छिपाएँ',
   'spot.archived': 'संग्रहीत',
   'spot.archive': 'संग्रहीत करें',
   'modules.spot-checks-off': '{outlet} के लिए स्पॉट चेक चालू नहीं हैं।',

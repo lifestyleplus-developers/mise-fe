@@ -889,6 +889,7 @@ export const kn = {
   'spot.empty-areas': 'ಇನ್ನೂ ಸ್ಥಳಗಳಿಲ್ಲ. ಪರಿಶೀಲಿಸಬೇಕಾದ ಭಾಗಗಳನ್ನು ಸೇರಿಸಿ.',
   'spot.forbidden-areas': 'ಸ್ಥಳಗಳನ್ನು ಮುಖ್ಯ ಕಚೇರಿ ಮಾತ್ರ ಬದಲಿಸಬಹುದು.',
   'spot.show-archived': 'ಆರ್ಕೈವ್ ಮಾಡಿದವು ತೋರಿಸಿ',
+  'spot.hide-archived': 'ಆರ್ಕೈವ್ ಮಾಡಿದವು ಮರೆಮಾಡಿ',
   'spot.archived': 'ಆರ್ಕೈವ್ ಮಾಡಲಾಗಿದೆ',
   'spot.archive': 'ಆರ್ಕೈವ್ ಮಾಡಿ',
   'modules.spot-checks-off': '{outlet}ಗೆ ಸ್ಪಾಟ್ ಚೆಕ್‌ಗಳನ್ನು ಆನ್ ಮಾಡಿಲ್ಲ.',

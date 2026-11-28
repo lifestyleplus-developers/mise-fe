@@ -881,6 +881,7 @@ export const en = {
     'No areas yet. Add the parts of this outlet you want inspected.',
   'spot.forbidden-areas': 'Only head office can change areas.',
   'spot.show-archived': 'Show archived',
+  'spot.hide-archived': 'Hide archived',
   'spot.archived': 'Archived',
   'spot.archive': 'Archive',
   'modules.spot-checks-off': "Spot checks aren't turned on for {outlet}.",

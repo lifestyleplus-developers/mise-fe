@@ -264,21 +264,22 @@ export function ChecksScreen() {
 
       {archived.length > 0 ? (
         <View className="mx-4 mt-4">
+          {/* A switch, so the archived list can be hidden again (TODO B14). */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: showArchived }}
+            onPress={() => setShowArchived((value) => !value)}
+            className="min-h-11 justify-center px-1"
+          >
+            <Text className="font-sans-semibold text-[14px] underline">
+              {t(showArchived ? 'spot.hide-archived' : 'spot.show-archived')}
+            </Text>
+          </Pressable>
           {showArchived ? (
             <View className="border-border bg-muted overflow-hidden rounded-3xl border">
               {archived.map((check, index) => openRow(check, index, true))}
             </View>
-          ) : (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setShowArchived(true)}
-              className="min-h-11 justify-center px-1"
-            >
-              <Text className="font-sans-semibold text-[14px] underline">
-                {t('spot.show-archived')}
-              </Text>
-            </Pressable>
-          )}
+          ) : null}
         </View>
       ) : null}
     </PushedScreen>

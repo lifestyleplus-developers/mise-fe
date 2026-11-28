@@ -906,6 +906,7 @@ export const ml = {
   'spot.empty-areas': 'ഇതുവരെ ഇടങ്ങളില്ല. പരിശോധിക്കേണ്ട ഭാഗങ്ങൾ ചേർക്കുക.',
   'spot.forbidden-areas': 'ഇടങ്ങൾ ഹെഡ് ഓഫീസിന് മാത്രമേ മാറ്റാനാകൂ.',
   'spot.show-archived': 'ആർക്കൈവ് ചെയ്തവ കാണിക്കുക',
+  'spot.hide-archived': 'ആർക്കൈവ് ചെയ്തവ മറയ്ക്കുക',
   'spot.archived': 'ആർക്കൈവ് ചെയ്തു',
   'spot.archive': 'ആർക്കൈവ് ചെയ്യുക',
   'modules.spot-checks-off': '{outlet}-ൽ സ്പോട്ട് ചെക്കുകൾ ഓണാക്കിയിട്ടില്ല.',
