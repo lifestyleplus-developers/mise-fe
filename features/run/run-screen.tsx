@@ -382,7 +382,8 @@ export function RunScreen() {
           pendingLabel={format(t('home.waiting'), { n: String(waiting) })}
           total={tasks.length}
         >
-          {complete && closeIso ? (
+          {/* Only for whoever can still change them, never a watching manager (TODO B6). */}
+          {complete && isAnswering && closeIso ? (
             <Text className="text-muted-foreground mt-2 px-1 text-[13px]">
               {format(t('run.you-can-change'), {
                 time: clockTime(closeIso),
