@@ -14,6 +14,7 @@ import {
 } from '@/features/attendance/config-form';
 import { useConfigText } from '@/features/attendance/config-text';
 import {
+  useArchiveAttendanceConfig,
   useAttendanceConfig,
   useCreateAttendanceConfig,
   useUpdateAttendanceConfig,
@@ -28,6 +29,7 @@ import {
 import { useModulesNotice } from '@/features/shell/modules-notice';
 import { PushedScreen } from '@/features/shell/pushed-screen';
 import type { AttendanceConfig } from '@/shared/api/types';
+import { ConfirmDialog } from '@/shared/components/confirm-dialog';
 import { DiscardChangesDialog } from '@/shared/components/discard-changes-dialog';
 import { RetryBanner } from '@/shared/components/retry-banner';
 import { SegmentedControl } from '@/shared/components/segmented-control';
@@ -40,7 +42,7 @@ import { THEME } from '@/shared/lib/theme';
 import { useUnsavedChanges } from '@/shared/lib/use-unsaved-changes';
 import { useAppliedTheme } from '@/shared/stores/theme-store';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Info } from 'lucide-react-native';
+import { Archive, Info } from 'lucide-react-native';
 import * as React from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
@@ -175,7 +177,10 @@ function EditorForm({
 
   const create = useCreateAttendanceConfig();
   const update = useUpdateAttendanceConfig(id);
-  const saving = create.isPending || update.isPending;
+  const archive = useArchiveAttendanceConfig(id);
+  const saving = create.isPending || update.isPending || archive.isPending;
+  const [confirmArchive, setConfirmArchive] = React.useState(false);
+  const [archiveFailed, setArchiveFailed] = React.useState(false);
 
   const guard = useUnsavedChanges({
     initial: normalizeForm(initial),
@@ -244,6 +249,16 @@ function EditorForm({
 
   const title = isNew ? t('cfg.new') : config ? text.title(config) : '';
 
+  /** One-way (TODO B21). The list refetches, and this editor turns read-only. */
+  function confirmArchiveNow() {
+    setConfirmArchive(false);
+    setArchiveFailed(false);
+    archive.mutate(undefined, {
+      onError: () => setArchiveFailed(true),
+      onSuccess: () => guard.leave(() => router.back()),
+    });
+  }
+
   const footer =
     locked || archivedView ? undefined : (
       <Button
@@ -295,6 +310,9 @@ function EditorForm({
           />
         ) : null}
         {notice ? <Notice tone="notice" text={notice} /> : null}
+        {archivedView ? (
+          <Notice tone="notice" text={t('cfg.archived-note')} />
+        ) : null}
         {!isNew && !archivedView ? (
           <View className="mx-4 flex-row items-start gap-2 px-1">
             <Info className="text-foreground mt-px size-4 shrink-0" />
@@ -340,6 +358,46 @@ function EditorForm({
         />
       ) : null}
 
+      {!isNew && !archivedView && !locked ? (
+        <View className="mx-4 mt-8 gap-3">
+          {archiveFailed ? (
+            <Banner
+              tone="error"
+              message={`${t('cfg.archive-failed')} ${t('common.offline')}`}
+            />
+          ) : null}
+          <Button
+            variant="outline"
+            className="border-destructive/50 w-full"
+            disabled={archive.isPending}
+            onPress={() => setConfirmArchive(true)}
+          >
+            {archive.isPending ? (
+              <ActivityIndicator size="small" />
+            ) : (
+              <Archive className="text-destructive-soft-foreground size-[18px]" />
+            )}
+            <Text className="text-destructive-soft-foreground">
+              {t('cfg.archive')}
+            </Text>
+          </Button>
+        </View>
+      ) : null}
+
+      <ConfirmDialog
+        visible={confirmArchive}
+        icon={Archive}
+        title={format(t('cfg.archive-title'), { name: title })}
+        body={t('cfg.archive-body')}
+        safe={{
+          label: t('admin.cancel'),
+          onPress: () => setConfirmArchive(false),
+        }}
+        other={{
+          label: t('cfg.archive-confirm'),
+          onPress: confirmArchiveNow,
+        }}
+      />
       <DiscardChangesDialog
         visible={guard.discardOpen}
         onKeepEditing={guard.keepEditing}

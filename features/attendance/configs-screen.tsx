@@ -12,6 +12,7 @@ import {
 } from '@/shared/components/outlet-picker';
 import { RetryBanner } from '@/shared/components/retry-banner';
 import { Skeleton } from '@/shared/components/skeleton';
+import { ToggleChip } from '@/shared/components/toggle-chip';
 import { Banner } from '@/shared/components/ui/banner';
 import { Button } from '@/shared/components/ui/button';
 import { Text } from '@/shared/components/ui/text';
@@ -32,7 +33,9 @@ export function ConfigsScreen() {
   const [outlet, setOutletId] = useSelectedOutlet(outlets.outlets);
   const setModulesNotice = useModulesNotice((state) => state.setNotice);
 
+  const [showArchived, setShowArchived] = React.useState(false);
   const configs = useAttendanceConfigs(outlet?.id, {
+    includeArchived: showArchived,
     enabled: outlet !== undefined,
   });
   const pull = usePullToRefresh(() => {
@@ -58,7 +61,10 @@ export function ConfigsScreen() {
 
   const loading =
     outlets.isPending || (configs.isPending && outlet !== undefined);
-  const list = configs.data ?? [];
+  // Archived ones last; they open read-only (TODO B21).
+  const list = [...(configs.data ?? [])].sort(
+    (a, b) => Number(a.is_archived) - Number(b.is_archived),
+  );
 
   function addConfig() {
     if (!outlet) return;
@@ -123,6 +129,11 @@ export function ConfigsScreen() {
               <Text className="font-sans-semibold text-[16px] leading-snug">
                 {text.title(config)}
               </Text>
+              {config.is_archived ? (
+                <Text className="text-muted-foreground font-sans-semibold mt-0.5 text-[12px] uppercase tracking-wide">
+                  {t('att.archived')}
+                </Text>
+              ) : null}
               <Text className="text-muted-foreground mt-0.5 text-[13px] leading-snug">
                 {text.line(config)}
               </Text>
@@ -168,6 +179,13 @@ export function ConfigsScreen() {
             value={outlet?.id ?? 0}
             onChange={setOutletId}
           />
+          <View className="mt-3 flex-row">
+            <ToggleChip
+              label={t('att.show-archived')}
+              on={showArchived}
+              onPress={() => setShowArchived((value) => !value)}
+            />
+          </View>
         </View>
       )}
       {configs.isError || outlets.isError ? (

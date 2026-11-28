@@ -676,6 +676,13 @@ export const en = {
     'Only Owners and Administrators can change attendance sessions.',
   'cfg.save-add-manager': 'Save and add a manager',
   'cfg.gone': 'This session is no longer available.',
+  'cfg.archive': 'Archive configuration',
+  'cfg.archive-title': 'Archive {name}?',
+  'cfg.archive-body':
+    'No more sessions are made. Sessions not yet open are removed; past attendance stays as recorded.',
+  'cfg.archive-confirm': 'Archive',
+  'cfg.archive-failed': "Couldn't archive. It is still active.",
+  'cfg.archived-note': "Archived. Its past sessions stay; it can't be edited.",
   'cfg.rhythm-hint':
     'Need another session in a day? Add another configuration.',
   'cfg.line': '{freq} · {time} · open for {dur}',
