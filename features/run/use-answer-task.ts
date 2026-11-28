@@ -3,7 +3,7 @@ import { useMutation, type Mutation } from '@tanstack/react-query';
 import { api } from '@/shared/api/client';
 import { ApiError } from '@/shared/api/http';
 import { queryClient } from '@/shared/api/query-client';
-import { useQueuedWrites } from '@/shared/api/query-helpers';
+import { retryLostReply, useQueuedWrites } from '@/shared/api/query-helpers';
 import type { AnswerTaskRequest, RunDetail, RunTask } from '@/shared/api/types';
 
 /**
@@ -26,6 +26,7 @@ export const ANSWER_KEY = ['run-tasks', 'answer'] as const;
 
 queryClient.setMutationDefaults(ANSWER_KEY, {
   mutationFn: answerTaskMutationFn,
+  retry: retryLostReply,
   // A replayed mutation has no hook around it, so it does not know its run:
   // find the cached run that holds this task and update that one.
   onSuccess: (task: RunTask) => {

@@ -652,6 +652,12 @@ export type RecordMovementRequest = {
   quantity: number;
   unit_price?: number | null;
   note?: string | null;
+  /**
+   * The app's own id for the entry, made once when it is saved. Sent again with
+   * the same key, the platform returns the movement already booked (200) instead
+   * of booking it twice, so a lost reply can be resent safely (TODO B20).
+   */
+  client_key?: string;
 };
 
 /**

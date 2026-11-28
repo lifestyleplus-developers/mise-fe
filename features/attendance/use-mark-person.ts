@@ -4,7 +4,7 @@ import { useMe } from '@/features/auth/use-me';
 import { api } from '@/shared/api/client';
 import { queryClient } from '@/shared/api/query-client';
 import { ApiError } from '@/shared/api/http';
-import { useQueuedWrites } from '@/shared/api/query-helpers';
+import { retryLostReply, useQueuedWrites } from '@/shared/api/query-helpers';
 import type {
   AttendanceMark,
   AttendanceSessionDetail,
@@ -33,8 +33,6 @@ const markMutationFn = ({
 }: MarkVariables): Promise<AttendanceMark> =>
   api.attendance.mark(markId, request);
 
-queryClient.setMutationDefaults(MARK_KEY, { mutationFn: markMutationFn });
-
 function writeMark(
   sessionId: number,
   markId: number,
@@ -51,6 +49,21 @@ function writeMark(
     },
   );
 }
+
+/**
+ * The platform's mark goes on the row, whichever copy sent it: the screen's, one
+ * resumed after a restart, or one resent after a lost reply (TODO B20).
+ */
+queryClient.setMutationDefaults(MARK_KEY, {
+  mutationFn: markMutationFn,
+  retry: retryLostReply,
+  onSuccess: (mark: AttendanceMark, { sessionId, markId }: MarkVariables) => {
+    writeMark(sessionId, markId, () => mark);
+    void queryClient.invalidateQueries({
+      queryKey: attendanceKeys.sessionLists,
+    });
+  },
+});
 
 /**
  * Marking, one person at a time, written as it is given (§11). The row shows the
@@ -117,12 +130,6 @@ export function useMarkPerson() {
           queryKey: attendanceKeys.session(sessionId),
         });
       }
-    },
-    onSuccess: (mark, { sessionId, markId }) => {
-      writeMark(sessionId, markId, () => mark);
-      void queryClient.invalidateQueries({
-        queryKey: attendanceKeys.sessionLists,
-      });
     },
   });
 }

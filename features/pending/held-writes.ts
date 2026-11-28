@@ -13,11 +13,24 @@ import '@/features/issues/use-incident';
 import '@/features/pending/late-writes';
 
 /**
- * Writes that set a value (a PATCH of an answer or a mark): sending one twice
- * records the same thing, so they can stay held until the platform answers. A
- * stock entry, a resolve or a photo cannot (TODO B20).
+ * Writes safe to send twice, so they can stay held until the platform answers: an
+ * answer and a mark (a PATCH of the same value), and a stock entry with its
+ * `client_key` (the platform drops the repeat, TODO B20). A resolve, a photo, or a
+ * stock entry queued before the key existed cannot.
  */
 const REPEATABLE = new Set(['run-tasks/answer', 'attendance/mark']);
+
+function repeatable(key: readonly unknown[], variables: unknown): boolean {
+  const name = key.join('/');
+  if (REPEATABLE.has(name)) return true;
+  return (
+    name === 'inventory/record' &&
+    Boolean(
+      (variables as { request?: { client_key?: string } } | undefined)?.request
+        ?.client_key,
+    )
+  );
+}
 
 const keyOf = (key: readonly unknown[]) => key.join('/');
 
@@ -50,7 +63,7 @@ queryClient.getMutationCache().subscribe((event) => {
   const { status, variables } = mutation.state;
   if (status !== 'success' && status !== 'error') return;
   const key = mutation.options.mutationKey;
-  if (!key || !REPEATABLE.has(keyOf(key))) return;
+  if (!key || !repeatable(key, variables)) return;
   useHeldWrites.getState().remove((item) => sameWrite(item, key, variables));
 });
 
@@ -68,14 +81,15 @@ queryClient.getMutationCache().subscribe((event) => {
 export function sendHeldWrites(userId: number): void {
   const store = useHeldWrites.getState();
   const mine = store.items.filter((item) => item.ownerId === userId);
-  const once = mine.filter((item) => !REPEATABLE.has(keyOf(item.mutationKey)));
+  const once = mine.filter(
+    (item) => !repeatable(item.mutationKey, item.variables),
+  );
   if (once.length > 0) store.remove((item) => once.includes(item));
 
   const going = queryClient.getMutationCache().getAll().filter(unsettled);
   for (const item of mine) {
-    const repeatable = REPEATABLE.has(keyOf(item.mutationKey));
     if (
-      repeatable &&
+      repeatable(item.mutationKey, item.variables) &&
       going.some((mutation) =>
         sameWrite(item, mutation.options.mutationKey, mutation.state.variables),
       )

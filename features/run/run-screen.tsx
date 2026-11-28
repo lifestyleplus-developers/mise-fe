@@ -20,6 +20,7 @@ import { useRun } from '@/features/run/use-run';
 import { ReadingField, parseReading } from '@/features/run/reading-field';
 import { YesNo } from '@/features/run/yes-no';
 import { PushedScreen } from '@/features/shell/pushed-screen';
+import { ApiError } from '@/shared/api/http';
 import { type RunTask } from '@/shared/api/types';
 import { Banner } from '@/shared/components/ui/banner';
 import { RetryBanner } from '@/shared/components/retry-banner';
@@ -242,9 +243,13 @@ export function RunScreen() {
             sentReading.current.delete(task.id);
           }
         },
-        onError: () => {
+        onError: (error) => {
           // Let the same reading be sent again once it has failed.
           sentReading.current.delete(task.id);
+          // A lost reply is not a failure: the answer stays on the row as
+          // "Waiting to send" and is sent again (TODO B20). Only a refusal
+          // reopens the row.
+          if (!(error instanceof ApiError)) return;
           // The platform's message is English only; say it in the person's language.
           const message = t('run.write-failed');
           setRowErrors((current) => ({ ...current, [task.id]: { message } }));

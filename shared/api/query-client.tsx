@@ -7,6 +7,7 @@ import {
   onlineManager,
   QueryCache,
   QueryClient,
+  type Mutation,
   type Query,
 } from '@tanstack/react-query';
 import * as ExpoNetwork from 'expo-network';
@@ -199,6 +200,26 @@ export function endSession(): void {
 }
 
 /**
+ * The queue on the phone: paused writes (the default), and writes that failed in
+ * transit and are safe to resend, so a restart does not lose them before the
+ * resend (TODO B20). Decided here, while the error is still an ApiError or not;
+ * restored, it is a plain object, which `resendFailedWrites` reads as "no answer".
+ */
+function shouldPersistWrite(
+  mutation: Mutation<unknown, Error, unknown, unknown>,
+) {
+  const { isPaused, status, error, variables } = mutation.state;
+  if (isPaused) return true;
+  const key = mutation.options.mutationKey;
+  return (
+    status === 'error' &&
+    !(error instanceof ApiError) &&
+    key !== undefined &&
+    resendable(key, variables)
+  );
+}
+
+/**
  * Of auth, only `me` persists: it holds no secret, and a restart offline needs it
  * to open Home (TODO B28). Sign-out and a session end drop the persisted copy
  * with the rest. A query still in flight never persists.
@@ -209,9 +230,55 @@ function shouldPersist(query: Query) {
   return query.state.status === 'success';
 }
 
+/**
+ * Writes safe to send again when their reply was lost: an answer and a mark are a
+ * PATCH of the same value, and a stock entry carries a `client_key` the platform
+ * uses to drop the repeat. Keys as the features define them.
+ */
+const RESENDABLE = new Set(['run-tasks/answer', 'attendance/mark']);
+const STOCK_KEY = 'inventory/record';
+
+function resendable(key: readonly unknown[], variables: unknown): boolean {
+  const name = key.join('/');
+  if (RESENDABLE.has(name)) return true;
+  // A stock entry queued before the key existed cannot be told from a repeat.
+  return (
+    name === STOCK_KEY &&
+    Boolean(
+      (variables as { request?: { client_key?: string } } | undefined)?.request
+        ?.client_key,
+    )
+  );
+}
+
+/**
+ * Send again the writes that failed in transit (TODO B20). Paused writes resume
+ * by themselves; these ended in `error` with no answer from the platform, a timeout
+ * or a dropped reply after it may already have saved them, and nothing else would
+ * send them. Each is replaced by a fresh copy, so the row keeps one entry; a refusal
+ * (an ApiError) is the platform's answer and is never resent.
+ */
+function resendFailedWrites() {
+  const cache = queryClient.getMutationCache();
+  for (const mutation of cache.getAll()) {
+    const key = mutation.options.mutationKey;
+    const { status, error, variables } = mutation.state;
+    if (!key || key[0] === 'auth' || variables === undefined) continue;
+    if (status !== 'error' || error instanceof ApiError) continue;
+    if (!resendable(key, variables)) continue;
+    cache.remove(mutation);
+    const again = cache.build(queryClient, {
+      ...queryClient.defaultMutationOptions({ mutationKey: [...key] }),
+      meta: mutation.meta,
+    });
+    void again.execute(variables).catch(() => undefined);
+  }
+}
+
 /** Resume any mutations that went offline mid-flight (retry queue seed). */
 function resumePaused() {
   void queryClient.resumePausedMutations();
+  resendFailedWrites();
 }
 
 function onAppStateChange(status: AppStateStatus) {
@@ -239,7 +306,10 @@ export function ApiProvider({ children }: { children: React.ReactNode }) {
       client={queryClient}
       persistOptions={{
         persister,
-        dehydrateOptions: { shouldDehydrateQuery: shouldPersist },
+        dehydrateOptions: {
+          shouldDehydrateQuery: shouldPersist,
+          shouldDehydrateMutation: shouldPersistWrite,
+        },
       }}
       onSuccess={resumePaused}
     >

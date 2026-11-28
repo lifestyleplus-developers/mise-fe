@@ -7,7 +7,11 @@ import {
 
 import { api } from '@/shared/api/client';
 import { queryClient } from '@/shared/api/query-client';
-import { retryTransient, useQueuedWrites } from '@/shared/api/query-helpers';
+import {
+  retryLostReply,
+  retryTransient,
+  useQueuedWrites,
+} from '@/shared/api/query-helpers';
 import type {
   InventoryItem,
   InventoryMovement,
@@ -66,7 +70,37 @@ const recordMutationFn = ({
 }: RecordVariables): Promise<InventoryMovement> =>
   api.inventory.record(itemId, request);
 
-queryClient.setMutationDefaults(RECORD_KEY, { mutationFn: recordMutationFn });
+// The balance and the log follow the platform's answer, whichever copy sent it:
+// the screen's, one resumed after a restart, or one resent (TODO B20).
+queryClient.setMutationDefaults(RECORD_KEY, {
+  mutationFn: recordMutationFn,
+  retry: retryLostReply,
+  onSuccess: (movement: InventoryMovement, { itemId }: RecordVariables) => {
+    queryClient.setQueryData<InventoryItem>(
+      inventoryKeys.item(itemId),
+      (item) => item && { ...item, balance: movement.balance_after },
+    );
+    queryClient.setQueriesData<InfiniteData<Page<InventoryItem>>>(
+      { queryKey: inventoryKeys.itemLists },
+      (data) =>
+        data && {
+          ...data,
+          pages: data.pages.map((page) => ({
+            ...page,
+            results: page.results.map((item) =>
+              item.id === itemId
+                ? { ...item, balance: movement.balance_after }
+                : item,
+            ),
+          })),
+        },
+    );
+    void queryClient.invalidateQueries({
+      queryKey: inventoryKeys.movementLists,
+    });
+    void queryClient.invalidateQueries({ queryKey: inventoryKeys.reports });
+  },
+});
 
 /**
  * Add, remove or set actual. Not optimistic: until the platform answers the
@@ -78,31 +112,6 @@ export function useRecordMovement() {
     mutationKey: RECORD_KEY,
     networkMode: 'online',
     mutationFn: recordMutationFn,
-    onSuccess: (movement, { itemId }) => {
-      queryClient.setQueryData<InventoryItem>(
-        inventoryKeys.item(itemId),
-        (item) => item && { ...item, balance: movement.balance_after },
-      );
-      queryClient.setQueriesData<InfiniteData<Page<InventoryItem>>>(
-        { queryKey: inventoryKeys.itemLists },
-        (data) =>
-          data && {
-            ...data,
-            pages: data.pages.map((page) => ({
-              ...page,
-              results: page.results.map((item) =>
-                item.id === itemId
-                  ? { ...item, balance: movement.balance_after }
-                  : item,
-              ),
-            })),
-          },
-      );
-      void queryClient.invalidateQueries({
-        queryKey: inventoryKeys.movementLists,
-      });
-      void queryClient.invalidateQueries({ queryKey: inventoryKeys.reports });
-    },
   });
 }
 
