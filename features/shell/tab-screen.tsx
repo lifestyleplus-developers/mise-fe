@@ -4,6 +4,9 @@ import { PendingLine } from '@/features/pending/pending-line';
 import { RetryBanner } from '@/shared/components/retry-banner';
 import { Text } from '@/shared/components/ui/text';
 import { useT } from '@/shared/i18n';
+import { INTERFACE_LANGUAGE } from '@/shared/constants/languages';
+import { cn } from '@/shared/lib/utils';
+import { useLanguageStore } from '@/shared/stores/language-store';
 import * as React from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import {
@@ -28,6 +31,10 @@ export function TabScreen({
   onEndReached,
 }: TabScreenProps) {
   const t = useT();
+  // Indic letters stack below the line; 1.1 clipped Kannada (TODO B11).
+  const latin = useLanguageStore(
+    (state) => state.language === INTERFACE_LANGUAGE.EN,
+  );
   const insets = useSafeAreaInsets();
   const { data, isError, isRefetching, refetch } = useMe();
   const pull = usePullToRefresh(refetch);
@@ -64,7 +71,13 @@ export function TabScreen({
           >
             {eyebrow ?? ''}
           </Text>
-          <Text variant="h1" className="text-left text-[34px] leading-[1.1]">
+          <Text
+            variant="h1"
+            className={cn(
+              'text-left text-[34px]',
+              latin ? 'leading-[1.1]' : 'leading-[1.4]',
+            )}
+          >
             {title}
           </Text>
         </View>
