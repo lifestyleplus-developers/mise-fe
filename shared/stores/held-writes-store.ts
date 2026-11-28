@@ -21,8 +21,8 @@ type HeldWritesStore = {
   items: HeldWrite[];
   hasHydrated: boolean;
   hold: (items: HeldWrite[]) => void;
-  /** Remove and return what this person is holding. */
-  takeFor: (ownerId: number) => HeldWrite[];
+  /** Remove the held writes that match, once the platform has answered them. */
+  remove: (match: (item: HeldWrite) => boolean) => void;
 };
 
 export const useHeldWrites = create<HeldWritesStore>()(
@@ -31,14 +31,9 @@ export const useHeldWrites = create<HeldWritesStore>()(
       items: [],
       hasHydrated: false,
       hold: (items) => set((state) => ({ items: [...state.items, ...items] })),
-      takeFor: (ownerId) => {
-        const mine = get().items.filter((item) => item.ownerId === ownerId);
-        if (mine.length > 0) {
-          set((state) => ({
-            items: state.items.filter((item) => item.ownerId !== ownerId),
-          }));
-        }
-        return mine;
+      remove: (match) => {
+        if (!get().items.some(match)) return;
+        set((state) => ({ items: state.items.filter((item) => !match(item)) }));
       },
     }),
     {

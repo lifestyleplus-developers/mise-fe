@@ -1,6 +1,11 @@
+import type { Mutation } from '@tanstack/react-query';
+
 import { format, type MessageKey } from '@/shared/i18n';
 import { queryClient } from '@/shared/api/query-client';
-import { useHeldWrites } from '@/shared/stores/held-writes-store';
+import {
+  useHeldWrites,
+  type HeldWrite,
+} from '@/shared/stores/held-writes-store';
 
 // Their defaults (what sends them) are registered where each is defined; a held
 // resolve is the one kind no other import here brings in.
@@ -8,13 +13,75 @@ import '@/features/issues/use-incident';
 import '@/features/pending/late-writes';
 
 /**
- * This person is signed in again: send what they were holding. Each is taken out
- * of the store before it is sent, so it can be lost if the app dies mid-send but
- * never sent twice (a stock entry must not be recorded twice). A write the window
- * has since closed on is refused as any late write is, and the person is told.
+ * Writes that set a value (a PATCH of an answer or a mark): sending one twice
+ * records the same thing, so they can stay held until the platform answers. A
+ * stock entry, a resolve or a photo cannot (TODO B20).
+ */
+const REPEATABLE = new Set(['run-tasks/answer', 'attendance/mark']);
+
+const keyOf = (key: readonly unknown[]) => key.join('/');
+
+function sameWrite(
+  item: HeldWrite,
+  key: readonly unknown[] | undefined,
+  variables: unknown,
+): boolean {
+  return (
+    key !== undefined &&
+    keyOf(item.mutationKey) === keyOf(key) &&
+    JSON.stringify(item.variables) === JSON.stringify(variables)
+  );
+}
+
+function unsettled(
+  mutation: Mutation<unknown, Error, unknown, unknown>,
+): boolean {
+  return mutation.state.status === 'pending';
+}
+
+/**
+ * A repeatable held write leaves the store only once the platform has answered
+ * it, saved or refused, whichever mutation sent it: the one sent below, or one
+ * restored from the phone after the app died while it was on its way (TODO B32).
+ */
+queryClient.getMutationCache().subscribe((event) => {
+  if (event.type !== 'updated') return;
+  const { mutation } = event;
+  const { status, variables } = mutation.state;
+  if (status !== 'success' && status !== 'error') return;
+  const key = mutation.options.mutationKey;
+  if (!key || !REPEATABLE.has(keyOf(key))) return;
+  useHeldWrites.getState().remove((item) => sameWrite(item, key, variables));
+});
+
+/**
+ * This person is signed in again: send what they were holding.
+ *
+ * An answer or a mark stays in the store until the platform answers, so one the
+ * app dies while sending goes again at the next sign-in, never lost (FE Spec §6:
+ * "never loses what the user just tapped"); one already on its way is not sent a
+ * second time. Every other kind is taken out before it is sent, so it is never
+ * sent twice, at the cost of being lost if the app dies mid-send (TODO B20).
+ * A write the window has since closed on is refused as any late write is, and
+ * the person is told.
  */
 export function sendHeldWrites(userId: number): void {
-  for (const item of useHeldWrites.getState().takeFor(userId)) {
+  const store = useHeldWrites.getState();
+  const mine = store.items.filter((item) => item.ownerId === userId);
+  const once = mine.filter((item) => !REPEATABLE.has(keyOf(item.mutationKey)));
+  if (once.length > 0) store.remove((item) => once.includes(item));
+
+  const going = queryClient.getMutationCache().getAll().filter(unsettled);
+  for (const item of mine) {
+    const repeatable = REPEATABLE.has(keyOf(item.mutationKey));
+    if (
+      repeatable &&
+      going.some((mutation) =>
+        sameWrite(item, mutation.options.mutationKey, mutation.state.variables),
+      )
+    ) {
+      continue;
+    }
     const mutation = queryClient.getMutationCache().build(queryClient, {
       ...queryClient.defaultMutationOptions({
         mutationKey: [...item.mutationKey],
