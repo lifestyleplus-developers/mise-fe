@@ -9,7 +9,10 @@ import { AiVerdict } from '@/features/run/ai-verdict';
 import { PhotoRow } from '@/features/run/photo-row';
 import { RunProgressCard } from '@/features/run/run-progress';
 import { TaskRow, TaskRowsSkeleton } from '@/features/run/task-row';
-import { useAnswerTask } from '@/features/run/use-answer-task';
+import {
+  useAnswerTask,
+  useWaitingAnswers,
+} from '@/features/run/use-answer-task';
 import { useCountdown } from '@/features/run/use-countdown';
 import { useImageUpload } from '@/features/run/use-image-upload';
 import { useRun } from '@/features/run/use-run';
@@ -52,6 +55,7 @@ export function RunScreen() {
   const listed = useRuns().data?.find((run) => run.id === runId);
   const setNotice = useHomeNotice((state) => state.setNotice);
   const answer = useAnswerTask(runId);
+  const waitingIds = useWaitingAnswers();
   const scrollRef = React.useRef<ScrollView>(null);
   const rowY = React.useRef(new Map<number, number>());
   const listY = React.useRef(0);
@@ -104,6 +108,8 @@ export function RunScreen() {
   }
 
   const answered = tasks.filter((task) => task.answered_at !== null);
+  // Shown answered on the row, but still on the phone (TODO B27).
+  const waiting = answered.filter((task) => waitingIds.has(task.id)).length;
   const unanswered = tasks.filter((task) => task.answered_at === null);
   const complete = tasks.length > 0 && unanswered.length === 0;
 
@@ -369,7 +375,9 @@ export function RunScreen() {
                 })}${complete ? ` · ${t('home.complete')}` : ''}`
               : ''
           }
-          value={answered.length}
+          value={answered.length - waiting}
+          pending={waiting}
+          pendingLabel={format(t('home.waiting'), { n: String(waiting) })}
           total={tasks.length}
         >
           {complete && closeIso ? (
@@ -450,6 +458,11 @@ export function RunScreen() {
                     ) : undefined
                   }
                   attribution={attributionOf(task)}
+                  pendingLabel={
+                    !open && waitingIds.has(task.id)
+                      ? t('run.waiting-row')
+                      : undefined
+                  }
                   notAnsweredLabel={
                     isSupervisor && open ? t('run.not-answered') : undefined
                   }

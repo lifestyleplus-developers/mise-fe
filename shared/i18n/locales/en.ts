@@ -121,7 +121,6 @@ export const en = {
   'run.error-under-field': 'Try again.',
   'run.server-message': '{message}',
   'run.out-of-window': 'This checklist closed. United with the record above.',
-  'run.pending-row': 'Waiting to send',
   'run.retry-write': 'Retry sending',
   'run.write-failed': "Couldn't send. It's still here.",
   'run.camera-unavailable': 'The camera is not available on this device.',

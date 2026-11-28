@@ -194,9 +194,15 @@ export function endSession(): void {
   dropSessionCache();
 }
 
-/** Auth never persists; neither does a query still in flight. */
+/**
+ * Of auth, only `me` persists: it holds no secret, and a restart offline needs it
+ * to open Home (TODO B28). Sign-out and a session end drop the persisted copy
+ * with the rest. A query still in flight never persists.
+ */
 function shouldPersist(query: Query) {
-  return query.queryKey[0] !== 'auth' && query.state.status === 'success';
+  const [scope, name] = query.queryKey;
+  if (scope === 'auth' && name !== 'me') return false;
+  return query.state.status === 'success';
 }
 
 /** Resume any mutations that went offline mid-flight (retry queue seed). */

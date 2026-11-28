@@ -1,5 +1,6 @@
 import { BusinessPicker } from '@/features/auth/business-picker';
 import { useLogin } from '@/features/auth/use-login';
+import { useResumeSession } from '@/features/auth/use-resume-session';
 import { heldLine } from '@/features/pending/held-writes';
 import { Banner } from '@/shared/components/ui/banner';
 import { LanguageSelector } from '@/shared/components/language-selector';
@@ -34,6 +35,7 @@ export function LoginScreen() {
   const { colorScheme } = useColorScheme();
   const insets = useSafeAreaInsets();
   const { state, login, chooseBusiness, resetLogin } = useLogin();
+  const resume = useResumeSession();
   const t = useT();
   const language = useLanguageStore((state) => state.language);
   const setLanguage = useLanguageStore((state) => state.setLanguage);
@@ -66,7 +68,12 @@ export function LoginScreen() {
     if (wasInvalid) passwordRef.current?.focus();
   }
 
-  if (state.kind === 'ok') return <Redirect href="/home" />;
+  if (state.kind === 'ok' || resume === 'resume') {
+    return <Redirect href="/home" />;
+  }
+  // Still deciding whether a stored session can be resumed: show the bare
+  // wash, not a Login form that would flash and vanish.
+  if (resume === 'checking' && state.kind === 'idle') return null;
 
   return (
     <SafeAreaView className="flex-1">

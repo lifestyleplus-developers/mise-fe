@@ -123,16 +123,18 @@ export function useAnswerTask(runId: number) {
 }
 
 /**
- * How many of this run's writes are held on the phone: paused while offline, or
- * failed in transit and awaiting a retry. Both count as "waiting to send" (FE
- * Spec §6, §11) — a queued No counts once. Re-renders as the queue changes.
+ * The tasks whose answer is held on the phone: paused while offline, or failed
+ * in transit and awaiting a retry. Both are "waiting to send" (FE Spec §6, §8),
+ * distinct from saved and from refused — a queued No counts once. A write
+ * simply in flight is not listed. Re-renders as the queue changes.
  */
-export function useAnswerPendingCount(taskIds: number[]) {
+export function useWaitingAnswers(): ReadonlySet<number> {
   const writes = useQueuedWrites<AnswerTaskVariables>(ANSWER_KEY, (variables) =>
     String(variables.taskId),
   );
-  return writes.filter(
-    (write) =>
-      write.kind === 'waiting' && taskIds.includes(write.variables.taskId),
-  ).length;
+  return new Set(
+    writes
+      .filter((write) => write.kind === 'waiting' && !write.inFlight)
+      .map((write) => write.variables.taskId),
+  );
 }
