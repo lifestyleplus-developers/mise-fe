@@ -748,6 +748,8 @@ export const kn = {
   'inv.mgr-remove-body':
     '{name} ಇನ್ನು ಇಲ್ಲಿ ಸ್ಟಾಕ್ ದಾಖಲಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. ಹಳೆಯ ಚಲನೆಗಳು ಲಾಗ್‌ನಲ್ಲಿ ಉಳಿಯುತ್ತವೆ.',
   'inv.per-unit': 'ಪ್ರತಿ {unit}',
+  'inv.reference-hint': 'ಉಲ್ಲೇಖ ಬೆಲೆ ₹{price} ಪ್ರತಿ {unit}',
+  'inv.use-reference': 'ಬಳಸಿ',
   'inv.u.KG': 'ಕೆ.ಜಿ',
   'inv.u.G': 'ಗ್ರಾಂ',
   'inv.u.L': 'ಲೀ',

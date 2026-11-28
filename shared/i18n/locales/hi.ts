@@ -740,6 +740,8 @@ export const hi = {
   'inv.mgr-remove-body':
     '{name} यहाँ स्टॉक दर्ज नहीं कर सकेंगे। पुरानी आवाजाही लॉग में रहेगी।',
   'inv.per-unit': 'प्रति {unit}',
+  'inv.reference-hint': 'संदर्भ मूल्य ₹{price} प्रति {unit}',
+  'inv.use-reference': 'इस्तेमाल करें',
   'inv.u.KG': 'किग्रा',
   'inv.u.G': 'ग्राम',
   'inv.u.L': 'ली',

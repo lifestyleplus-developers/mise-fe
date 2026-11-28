@@ -761,6 +761,8 @@ export const ml = {
   'inv.mgr-remove-body':
     '{name}-ന് ഇനി ഇവിടെ സ്റ്റോക്ക് രേഖപ്പെടുത്താനാവില്ല. പഴയ നീക്കങ്ങൾ ലോഗിൽ തുടരും.',
   'inv.per-unit': 'ഒരു {unit}',
+  'inv.reference-hint': 'റഫറൻസ് വില ₹{price} ഒരു {unit}',
+  'inv.use-reference': 'ഉപയോഗിക്കുക',
   'inv.u.KG': 'കിലോ',
   'inv.u.G': 'ഗ്രാം',
   'inv.u.L': 'ലിറ്റർ',

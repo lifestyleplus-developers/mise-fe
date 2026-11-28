@@ -739,6 +739,8 @@ export const en = {
   'inv.mgr-remove-body':
     '{name} can no longer record stock here. Past movements stay in the log.',
   'inv.per-unit': 'per {unit}',
+  'inv.reference-hint': 'Reference ₹{price} per {unit}',
+  'inv.use-reference': 'Use',
   'inv.u.KG': 'kg',
   'inv.u.G': 'g',
   'inv.u.L': 'l',
