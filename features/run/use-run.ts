@@ -1,5 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 
+import {
+  overlayAnswers,
+  unsettledAnswers,
+} from '@/features/run/use-answer-task';
 import { api } from '@/shared/api/client';
 
 /** How often a supervisor's view refreshes while they watch (Model §7). */
@@ -15,7 +19,11 @@ const JUDGING_INTERVAL_MS = 2_000;
 export function useRun(id: number) {
   return useQuery({
     queryKey: ['runs', id],
-    queryFn: () => api.runs.get(id),
+    queryFn: async () => {
+      // A refetch must not wipe an answer the phone still holds (TODO B31).
+      const writes = unsettledAnswers();
+      return overlayAnswers(await api.runs.get(id), writes);
+    },
     refetchInterval: (query) => {
       const run = query.state.data;
       if (run?.tasks.some((task) => task.outcome === 'PENDING_JUDGEMENT')) {

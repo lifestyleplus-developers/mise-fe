@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, type Mutation } from '@tanstack/react-query';
 
 import { api } from '@/shared/api/client';
 import { ApiError } from '@/shared/api/http';
@@ -38,6 +38,60 @@ queryClient.setMutationDefaults(ANSWER_KEY, {
     }
   },
 });
+
+type AnyMutation = Mutation<unknown, Error, unknown, unknown>;
+
+/** An answer write that has not landed: queued, in flight, or failed in transit. */
+function isUnsettled(mutation: AnyMutation): boolean {
+  const { status, error } = mutation.state;
+  if (status === 'pending') return true;
+  return status === 'error' && !(error instanceof ApiError);
+}
+
+/**
+ * The answer writes not yet landed when a run fetch starts. Taken before the
+ * request goes out, so one that lands while the fetch is on its way is still
+ * known when the (older) reply arrives.
+ */
+export function unsettledAnswers(): AnyMutation[] {
+  return queryClient
+    .getMutationCache()
+    .findAll({ mutationKey: ANSWER_KEY })
+    .filter(isUnsettled)
+    .sort((a, b) => a.state.submittedAt - b.state.submittedAt);
+}
+
+/**
+ * A fetched run with the phone's own answers laid back over it (TODO B31). The
+ * platform's copy can be older than an answer still queued or on its way, and
+ * would wipe it from the row. Per write, as it stands now:
+ * - landed: the platform's reply for that task, which the fetch may predate;
+ * - refused: nothing, the platform's copy is the truth;
+ * - still waiting: the answer as sent, exactly as the optimistic update shows it.
+ */
+export function overlayAnswers(
+  run: RunDetail,
+  writes: AnyMutation[],
+): RunDetail {
+  let tasks = run.tasks;
+  for (const write of writes) {
+    const { taskId, request } = write.state.variables as AnswerTaskVariables;
+    if (!tasks.some((task) => task.id === taskId)) continue;
+    const { status, error, data, submittedAt } = write.state;
+    if (status === 'error' && error instanceof ApiError) continue;
+    tasks = tasks.map((task) => {
+      if (task.id !== taskId) return task;
+      if (status === 'success') return data as RunTask;
+      return {
+        ...task,
+        ...request,
+        answered_by: null,
+        answered_at: new Date(submittedAt).toISOString(),
+      };
+    });
+  }
+  return tasks === run.tasks ? run : { ...run, tasks };
+}
 
 function applyAnswer(runId: number, task: RunTask): void {
   queryClient.setQueryData<RunDetail>(['runs', runId], (run) =>
