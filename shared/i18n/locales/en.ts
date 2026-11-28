@@ -659,7 +659,7 @@ export const en = {
   'cfg.name-ph': 'e.g. Morning',
   'cfg.method': 'Method',
   'cfg.manual': 'Manual',
-  'cfg.edits-apply': 'Changes apply to sessions not yet created.',
+  'cfg.edits-apply': 'Changes apply to sessions that have not opened yet.',
   'cfg.managers': 'Attendance Managers · {n}',
   'cfg.no-manager': 'No Attendance Manager yet',
   'cfg.add-manager': 'Add Attendance Manager',
