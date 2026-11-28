@@ -4,7 +4,8 @@ import { Text } from '@/shared/components/ui/text';
 import { useT } from '@/shared/i18n';
 import * as React from 'react';
 import {
-  KeyboardAvoidingView,
+  Animated,
+  Keyboard,
   Modal,
   Platform,
   Pressable,
@@ -40,6 +41,35 @@ export function CommentSheet({
   const t = useT();
   const insets = useSafeAreaInsets();
   const [draft, setDraft] = React.useState(initialValue);
+  const [keyboardHeight] = React.useState(() => new Animated.Value(0));
+
+  // The sheet rides up with the keyboard. KeyboardAvoidingView cannot do it on
+  // Android: inside a translucent Modal on an edge-to-edge app the window does
+  // not resize, so the keyboard covered the whole sheet (TODO B26).
+  React.useEffect(() => {
+    const showEvent =
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent =
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const showSub = Keyboard.addListener(showEvent, (event) => {
+      Animated.timing(keyboardHeight, {
+        toValue: event.endCoordinates.height,
+        duration: event.duration || 250,
+        useNativeDriver: false,
+      }).start();
+    });
+    const hideSub = Keyboard.addListener(hideEvent, (event) => {
+      Animated.timing(keyboardHeight, {
+        toValue: 0,
+        duration: event.duration || 250,
+        useNativeDriver: false,
+      }).start();
+    });
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, [keyboardHeight]);
 
   const canSave = draft.trim() !== '';
 
@@ -54,9 +84,14 @@ export function CommentSheet({
       statusBarTranslucent
       onRequestClose={onClose}
     >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        className="flex-1 justify-end"
+      <Animated.View
+        // The top inset keeps a tall sheet below the status bar.
+        style={{
+          flex: 1,
+          justifyContent: 'flex-end',
+          paddingTop: insets.top,
+          paddingBottom: keyboardHeight,
+        }}
       >
         <Pressable
           accessibilityRole="button"
@@ -103,7 +138,7 @@ export function CommentSheet({
             </Button>
           </View>
         </View>
-      </KeyboardAvoidingView>
+      </Animated.View>
     </Modal>
   );
 }

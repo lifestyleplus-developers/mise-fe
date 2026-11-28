@@ -13,7 +13,7 @@ import { useInventoryOutlets } from '@/features/inventory/use-inventory-outlets'
 import { FilterChip } from '@/features/home/filter-chip';
 import { useModulesNotice } from '@/features/shell/modules-notice';
 import { PushedScreen } from '@/features/shell/pushed-screen';
-import { ApiError, OUTLET_MOVEMENT_LOG } from '@/shared/api/client';
+import { ApiError } from '@/shared/api/client';
 import type { InventoryItem } from '@/shared/api/types';
 import {
   DateRangeSheet,
@@ -68,14 +68,9 @@ export function InventoryLogScreen() {
   const itemList = items.data ?? [];
   const byId = new Map(itemList.map((item) => [item.id, item]));
 
-  // The platform lists a single item's ledger; a whole outlet's log has no endpoint
-  // yet. Until it does, the log is per item and defaults to the first one.
-  const perItemOnly = !OUTLET_MOVEMENT_LOG;
-  const firstItem = [...itemList]
-    .filter((item) => !item.is_archived)
-    .sort((a, b) => a.name.localeCompare(b.name) || a.id - b.id)[0];
-  const itemId =
-    pickedItem ?? (perItemOnly ? firstItem?.id : undefined) ?? null;
+  // The whole outlet's log, every entry in order, unless an item is picked
+  // (FE Spec §3.10, Inventory Module §7; GET /inventory/movements).
+  const itemId = pickedItem;
 
   const query = useInventoryMovements(
     {
@@ -84,7 +79,7 @@ export function InventoryLogScreen() {
       from: range.from,
       to: range.to,
     },
-    outlet !== undefined && !(perItemOnly && itemId === null),
+    outlet !== undefined,
   );
 
   const queue = useMovementQueue(itemId ?? undefined).filter((write) => {
@@ -282,23 +277,13 @@ export function InventoryLogScreen() {
           />
           {chipsReady ? (
             <View className="flex-row flex-wrap gap-2">
-              {perItemOnly ? (
-                <FilterChip
-                  label={itemName ?? t('inv.item-sheet')}
-                  value={undefined}
-                  clearLabel={t('home.clear-filter')}
-                  onOpen={() => setSheet('item')}
-                  onClear={() => undefined}
-                />
-              ) : (
-                <FilterChip
-                  label={t('inv.all-items')}
-                  value={itemName}
-                  clearLabel={t('home.clear-filter')}
-                  onOpen={() => setSheet('item')}
-                  onClear={() => setPickedItem(null)}
-                />
-              )}
+              <FilterChip
+                label={t('inv.all-items')}
+                value={itemName}
+                clearLabel={t('home.clear-filter')}
+                onOpen={() => setSheet('item')}
+                onClear={() => setPickedItem(null)}
+              />
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={format(t('range.chip'), {
@@ -351,7 +336,7 @@ export function InventoryLogScreen() {
         visible={sheet === 'item'}
         items={itemList}
         value={itemId}
-        allowAll={!perItemOnly}
+        allowAll
         onPick={(id) => {
           setPickedItem(id);
           setSheet(null);

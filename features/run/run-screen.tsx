@@ -78,6 +78,8 @@ export function RunScreen() {
   const [changing, setChanging] = React.useState<ReadonlySet<number>>(
     () => new Set(),
   );
+  /** A reading per task that is queued or being sent (TODO B29). */
+  const sentReading = React.useRef(new Map<number, number>());
   const [pendingPhotoTask, setPendingPhotoTask] = React.useState<number | null>(
     null,
   );
@@ -227,7 +229,14 @@ export function RunScreen() {
     answer.mutate(
       { taskId: task.id, request },
       {
+        onSuccess: () => {
+          if (sentReading.current.get(task.id) === request.answer_number) {
+            sentReading.current.delete(task.id);
+          }
+        },
         onError: () => {
+          // Let the same reading be sent again once it has failed.
+          sentReading.current.delete(task.id);
           // The platform's message is English only; say it in the person's language.
           const message = t('run.write-failed');
           setRowErrors((current) => ({ ...current, [task.id]: { message } }));
@@ -267,6 +276,10 @@ export function RunScreen() {
       keepAnswer(task);
       return;
     }
+    // `task` is this render's copy: the optimistic answer lands only after
+    // onMutate's await, so a second submit straight after the first (a double
+    // tap, Done then Save) still sees the old row. One reading, one write.
+    if (sentReading.current.get(task.id) === parsed) return;
     const { min_value: min, max_value: max } = task;
     const fails =
       (min !== null && parsed < min) || (max !== null && parsed > max);
@@ -276,7 +289,9 @@ export function RunScreen() {
       setSheetFor(task.id);
       return;
     }
-    writeAnswer(task, { answer_number: parsed, comment: null });
+    if (writeAnswer(task, { answer_number: parsed, comment: null })) {
+      sentReading.current.set(task.id, parsed);
+    }
   }
 
   async function saveComment(task: RunTask, text: string) {
@@ -284,6 +299,9 @@ export function RunScreen() {
       ...sheetAnswer,
       comment: text,
     });
+    if (written && sheetAnswer.answer_number !== undefined) {
+      sentReading.current.set(task.id, sheetAnswer.answer_number);
+    }
     if (written) {
       setDrafts((current) => {
         const { [task.id]: _dropping, ...rest } = current;
@@ -465,6 +483,7 @@ export function RunScreen() {
                           unit={task.unit}
                           limit={limitOf(task)}
                           error={rowError?.message}
+                          savedValue={editing ? task.answer_number : null}
                           onDraftChange={(text) =>
                             setDrafts((current) => ({
                               ...current,
@@ -486,7 +505,6 @@ export function RunScreen() {
                           }
                           onCapture={() => void takePhoto(task)}
                           onRetake={() => void takePhoto(task)}
-                          onAddComment={() => setSheetFor(task.id)}
                         />
                       ) : null}
                       {editing ? (

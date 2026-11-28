@@ -62,7 +62,6 @@ export const hi = {
   'run.ai-pass': 'AI जाँच: सही लग रहा है',
   'run.ai-fail': 'AI जाँच: मेल नहीं खाता',
   'run.retake': 'दोबारा लें',
-  'run.add-comment': 'कमेंट जोड़ें',
   'run.uploading': 'अपलोड हो रहा है…',
   'run.photo-row-failed': 'अपलोड नहीं हो सका। भेजा जाना बाकी.',
   'run.log-only': 'रिकॉर्ड किया गया',

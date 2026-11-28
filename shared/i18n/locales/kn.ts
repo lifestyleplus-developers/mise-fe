@@ -114,7 +114,6 @@ export const kn = {
   'run.ai-pass': 'AI ಪರಿಶೀಲನೆ: ಸರಿಯಾಗಿದೆ ಎನಿಸುತ್ತದೆ',
   'run.ai-fail': 'AI ಪರಿಶೀಲನೆ: ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ',
   'run.retake': 'ಮತ್ತೆ ತೆಗೆಯಿರಿ',
-  'run.add-comment': 'ಕಮೆಂಟ್ ಸೇರಿಸಿ',
   'run.uploading': 'ಅಪ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ…',
   'run.photo-row-failed': 'ಅಪ್‌ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಕಳುಹಿಸಲು ಬಾಕಿ.',
   'run.log-only': 'ದಾಖಲಿಸಲಾಗಿದೆ',

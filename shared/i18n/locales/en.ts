@@ -104,7 +104,6 @@ export const en = {
   'run.keep': 'Keep',
   'run.take-photo': 'Take photo',
   'run.retake': 'Retake',
-  'run.add-comment': 'Add comment',
   'run.uploading': 'Uploading…',
   'run.ai-checking': 'AI is checking the photo…',
   'run.ai-checking-short': 'Checking…',
