@@ -156,6 +156,12 @@ export function RunResultsScreen({ runId }: RunResultsScreenProps) {
   const results = [...(run.results ?? [])].sort(
     (a, b) => a.assertion_position - b.assertion_position,
   );
+  // "Results will appear" is only true until the judging is done; after that
+  // the results are listed right below, so the card says nothing more (TODO B15).
+  const judged =
+    results.length > 0 &&
+    results.every((result) => result.outcome !== 'PENDING_JUDGEMENT');
+  const showClosedLine = !(summary.kind === 'done' && judged);
 
   return (
     <PushedScreen title={subjectName(run)} {...frame}>
@@ -178,9 +184,11 @@ export function RunResultsScreen({ runId }: RunResultsScreenProps) {
         <Text className="font-sans-bold text-[20px] leading-tight">
           {format(t('spot.closed-at'), { time: time(run.window_close) })}
         </Text>
-        <Text className="mt-1.5 text-[15px] leading-snug">
-          {closedLine(summary, t)}
-        </Text>
+        {showClosedLine ? (
+          <Text className="mt-1.5 text-[15px] leading-snug">
+            {closedLine(summary, t)}
+          </Text>
+        ) : null}
       </View>
 
       {ownOnly ? (
