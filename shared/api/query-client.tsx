@@ -40,6 +40,10 @@ async function onQueryError(error: Error): Promise<void> {
   // Tokens are cleared when a refresh is refused. If some exist, a newer
   // sign-in has happened and this is a late answer to the old session.
   if (await getTokens()) return;
+  // Nobody owns the session: the person signed out on purpose, and this is a
+  // late answer to a call made just before. It must not read as an expired
+  // session on Login (TODO B30).
+  if (!useSessionOwner.getState().owner) return;
   const now = Date.now();
   if (now - lastSessionEnd < 5000) return;
   lastSessionEnd = now;
