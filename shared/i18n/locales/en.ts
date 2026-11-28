@@ -659,6 +659,7 @@ export const en = {
   'cfg.name-ph': 'e.g. Morning',
   'cfg.method': 'Method',
   'cfg.manual': 'Manual',
+  'cfg.overlap': 'The window must close before the next session opens ({gap}).',
   'cfg.edits-apply': 'Changes apply to sessions that have not opened yet.',
   'cfg.managers': 'Attendance Managers · {n}',
   'cfg.no-manager': 'No Attendance Manager yet',

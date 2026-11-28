@@ -332,6 +332,7 @@ function EditorForm({
         frequencies={CONFIG_FREQUENCIES}
         namePlaceholder={t('cfg.name-ph')}
         rhythmHint={t('cfg.rhythm-hint')}
+        overlapKey="cfg.overlap"
         afterName={
           <View className="gap-2">
             <Text className="font-sans-semibold text-[13px]">
