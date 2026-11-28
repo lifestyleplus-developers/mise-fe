@@ -905,7 +905,7 @@ export const en = {
   'spot.remove': 'Remove',
   'spot.empty-checks': 'No spot checks yet.',
   'spot.apply-next':
-    'Changes apply from the next check. Past results keep what they were judged against.',
+    'Changes apply to checks scheduled from now on. Checks already scheduled (up to 24 hours ahead) keep their prompts and check items. Past results keep what they were judged against.',
   'spot.name-ph': 'e.g. Grooming — kitchen',
   'spot.subject': 'Subject',
   'spot.subject-staff': 'Picked at random from the {outlet} roster.',
