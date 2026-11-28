@@ -696,7 +696,8 @@ export const ml = {
   'att.saved-as-you-go': 'ഓരോന്നും ഉടൻ സേവ് ആകുന്നു',
   'att.next-is': 'അടുത്തത്: {name}, {day} {time}.',
   'att.no-roster': 'ഈ സെഷൻ തുറന്നപ്പോൾ പട്ടികയിൽ ആരും ഇല്ലായിരുന്നു.',
-  'att.mark-rest-title': '{n} പേരെ ഹാജരായി അടയാളപ്പെടുത്തണോ?',
+  'att.mark-rest-title.one': '1 പേരെ ഹാജരായി അടയാളപ്പെടുത്തണോ?',
+  'att.mark-rest-title.many': '{n} പേരെ ഹാജരായി അടയാളപ്പെടുത്തണോ?',
   'att.mark-rest-body':
     'ഇവരെ ഇതുവരെ അടയാളപ്പെടുത്തിയിട്ടില്ല. {time} വരെ ഏത് അടയാളവും മാറ്റാം.',
   'att.mark-present': 'ഹാജരായി അടയാളപ്പെടുത്തുക',

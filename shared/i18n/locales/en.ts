@@ -693,7 +693,8 @@ export const en = {
   'att.saved-as-you-go': 'Saved as you go',
   'att.next-is': 'Next: {name}, {time} {day}.',
   'att.no-roster': 'No one was on the roster when this session opened.',
-  'att.mark-rest-title': 'Mark {n} people present?',
+  'att.mark-rest-title.one': 'Mark 1 person present?',
+  'att.mark-rest-title.many': 'Mark {n} people present?',
   'att.mark-rest-body':
     'They are not marked yet. You can change any mark until {time}.',
   'att.mark-present': 'Mark present',

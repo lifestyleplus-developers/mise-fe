@@ -677,7 +677,8 @@ export const hi = {
   'att.saved-as-you-go': 'साथ-साथ सहेजा जाता है',
   'att.next-is': 'अगला: {name}, {day} {time}।',
   'att.no-roster': 'सत्र खुलते समय सूची में कोई नहीं था।',
-  'att.mark-rest-title': '{n} लोगों को उपस्थित चिह्नित करें?',
+  'att.mark-rest-title.one': '1 व्यक्ति को उपस्थित चिह्नित करें?',
+  'att.mark-rest-title.many': '{n} लोगों को उपस्थित चिह्नित करें?',
   'att.mark-rest-body':
     'इन्हें अभी चिह्नित नहीं किया गया है। {time} तक कोई भी निशान बदल सकते हैं।',
   'att.mark-present': 'उपस्थित चिह्नित करें',

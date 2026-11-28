@@ -684,7 +684,8 @@ export const kn = {
   'att.saved-as-you-go': 'ಒಂದೊಂದೇ ತಕ್ಷಣ ಉಳಿಯುತ್ತದೆ',
   'att.next-is': 'ಮುಂದೆ: {name}, {day} {time}.',
   'att.no-roster': 'ಈ ಸೆಷನ್ ತೆರೆದಾಗ ಪಟ್ಟಿಯಲ್ಲಿ ಯಾರೂ ಇರಲಿಲ್ಲ.',
-  'att.mark-rest-title': '{n} ಜನರನ್ನು ಹಾಜರೆಂದು ಗುರುತಿಸಬೇಕೆ?',
+  'att.mark-rest-title.one': '1 ವ್ಯಕ್ತಿಯನ್ನು ಹಾಜರೆಂದು ಗುರುತಿಸಬೇಕೆ?',
+  'att.mark-rest-title.many': '{n} ಜನರನ್ನು ಹಾಜರೆಂದು ಗುರುತಿಸಬೇಕೆ?',
   'att.mark-rest-body':
     'ಇವರನ್ನು ಇನ್ನೂ ಗುರುತಿಸಿಲ್ಲ. {time} ವರೆಗೆ ಯಾವುದೇ ಗುರುತನ್ನು ಬದಲಾಯಿಸಬಹುದು.',
   'att.mark-present': 'ಹಾಜರೆಂದು ಗುರುತಿಸಿ',
