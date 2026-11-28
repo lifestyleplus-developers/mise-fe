@@ -901,7 +901,10 @@ export const ml = {
   'spot.no-managers':
     'ചെക്ക് വെളിപ്പെടുമ്പോൾ ആരെയും അറിയിക്കില്ല. ഒരു സ്പോട്ട്-ചെക്ക് മാനേജറെ ചേർക്കുക.',
   'spot.row-line': '{subject} · {freq} · {time} · {n} മിനിറ്റ്',
-  'spot.counts': '{p} ഫോട്ടോ · {i} ചെക്ക് ഇനങ്ങൾ',
+  'spot.count-photos.one': '1 ഫോട്ടോ',
+  'spot.count-photos.many': '{n} ഫോട്ടോ',
+  'spot.count-items.one': '1 ചെക്ക് ഇനം',
+  'spot.count-items.many': '{n} ചെക്ക് ഇനങ്ങൾ',
   'spot.staff': 'ജീവനക്കാർ',
   'spot.area': 'ഇടം',
   'spot.managers': 'സ്പോട്ട്-ചെക്ക് മാനേജർമാർ',

@@ -878,7 +878,10 @@ export const hi = {
   'spot.no-managers':
     'चेक खुलने पर किसी को नहीं बताया जाएगा। स्पॉट-चेक मैनेजर जोड़ें।',
   'spot.row-line': '{subject} · {freq} · {time} · {n} मिनट',
-  'spot.counts': '{p} फ़ोटो · {i} चेक बिंदु',
+  'spot.count-photos.one': '1 फ़ोटो',
+  'spot.count-photos.many': '{n} फ़ोटो',
+  'spot.count-items.one': '1 चेक बिंदु',
+  'spot.count-items.many': '{n} चेक बिंदु',
   'spot.staff': 'स्टाफ़',
   'spot.area': 'जगह',
   'spot.managers': 'स्पॉट-चेक मैनेजर',

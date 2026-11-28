@@ -894,7 +894,10 @@ export const en = {
   'spot.no-managers':
     'Nobody will be told when a check is revealed. Add a Spot-check Manager.',
   'spot.row-line': '{subject} · {freq} · {time} · {n} min window',
-  'spot.counts': '{p} photos · {i} check items',
+  'spot.count-photos.one': '1 photo',
+  'spot.count-photos.many': '{n} photos',
+  'spot.count-items.one': '1 check item',
+  'spot.count-items.many': '{n} check items',
   'spot.staff': 'Staff',
   'spot.area': 'Area',
   'spot.managers': 'Spot-check Managers',

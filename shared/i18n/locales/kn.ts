@@ -885,7 +885,10 @@ export const kn = {
   'spot.no-managers':
     'ಚೆಕ್ ಬಹಿರಂಗವಾದಾಗ ಯಾರಿಗೂ ತಿಳಿಸಲಾಗುವುದಿಲ್ಲ. ಸ್ಪಾಟ್-ಚೆಕ್ ಮ್ಯಾನೇಜರ್ ಸೇರಿಸಿ.',
   'spot.row-line': '{subject} · {freq} · {time} · {n} ನಿಮಿಷ',
-  'spot.counts': '{p} ಫೋಟೋ · {i} ಚೆಕ್ ಅಂಶಗಳು',
+  'spot.count-photos.one': '1 ಫೋಟೋ',
+  'spot.count-photos.many': '{n} ಫೋಟೋ',
+  'spot.count-items.one': '1 ಚೆಕ್ ಅಂಶ',
+  'spot.count-items.many': '{n} ಚೆಕ್ ಅಂಶಗಳು',
   'spot.staff': 'ಸಿಬ್ಬಂದಿ',
   'spot.area': 'ಸ್ಥಳ',
   'spot.managers': 'ಸ್ಪಾಟ್-ಚೆಕ್ ಮ್ಯಾನೇಜರ್‌ಗಳು',
