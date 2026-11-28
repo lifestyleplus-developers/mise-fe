@@ -1,7 +1,8 @@
 import { ExpiredSessionRedirect } from '@/features/auth/expired-session-redirect';
 import { isSessionExpired, useMe } from '@/features/auth/use-me';
 import { useHomeNotice } from '@/features/home/home-notice';
-import { clockTime, dayKey } from '@/features/home/run-time';
+import { dayKey } from '@/features/home/run-time';
+import { useClockTime } from '@/shared/lib/use-clock-format';
 import { useRuns } from '@/features/home/use-runs';
 import { AnswerDisplay, type AnswerView } from '@/features/run/answer-display';
 import { CommentSheet } from '@/features/run/comment-sheet';
@@ -49,6 +50,7 @@ export function RunScreen() {
   const runId = Number(id);
   const { data: me, isError: meError, error: meErr } = useMe();
   const t = useT();
+  const clockTime = useClockTime();
   const router = useRouter();
   const now = useNow(15_000);
   const query = useRun(runId);
@@ -366,7 +368,7 @@ export function RunScreen() {
 
       {showCard && closeIso ? (
         <RunProgressCard
-          closes={countdown.label || closedLabelOf(closeIso, now, t)}
+          closes={countdown.label || closedLabelOf(closeIso, now, t, clockTime)}
           progressLabel={
             run
               ? `${format(t('run.answered'), {
@@ -563,6 +565,7 @@ function closedLabelOf(
   closeIso: string,
   now: number,
   t: ReturnType<typeof useT>,
+  clockTime: (iso: string) => string,
 ): string {
   return format(
     t(dayKey(closeIso, now, 'home.closes', 'home.closes-tomorrow')),

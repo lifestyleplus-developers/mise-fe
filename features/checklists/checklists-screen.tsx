@@ -23,6 +23,7 @@ import { Text } from '@/shared/components/ui/text';
 import { canAdminister } from '@/shared/constants/roles';
 import { useNow } from '@/shared/lib/use-now';
 import { format, useT, type MessageKey } from '@/shared/i18n';
+import { useFormatClock } from '@/shared/lib/use-clock-format';
 import { useRouter } from 'expo-router';
 import { ClipboardList, SearchX } from 'lucide-react-native';
 import * as React from 'react';
@@ -77,6 +78,7 @@ function toRow(checklist: ChecklistListItem, isAdmin: boolean): Row | null {
 export function ChecklistsScreen() {
   const { data: me } = useMe();
   const t = useT();
+  const formatClock = useFormatClock();
   const query = useChecklists();
   const outletsQuery = useOutlets();
   const [outlet, setOutlet] = React.useState<string>();
@@ -158,7 +160,7 @@ export function ChecklistsScreen() {
   function describe(row: Row) {
     const { checklist } = row;
     const schedule = format(t(SCHEDULE_KEY[checklist.recurrence]), {
-      time: checklist.st_time,
+      time: formatClock(checklist.st_time),
       day: String(checklist.day_of_month ?? ''),
       days: (checklist.weekdays ?? [])
         .map((d) => t(`wd.${d}` as MessageKey))
