@@ -688,7 +688,10 @@ export type StockOnHandReport = {
   }[];
 };
 
-/** `in` includes stock that arrived unrecorded (a COUNT above the balance). */
+/**
+ * `in` includes stock that arrived unrecorded (a COUNT above the balance). Live
+ * items, and archived ones that moved in the range.
+ */
 export type StockSummaryReport = {
   outlet_id: number;
   from: string;
@@ -701,10 +704,15 @@ export type StockSummaryReport = {
     in: number;
     out: number;
     closing: number;
+    /** An archived item, listed because it moved in the range. */
+    is_archived: boolean;
   }[];
 };
 
-/** Spend in rupees: only deliveries (ADD) that carried a unit price count. */
+/**
+ * Spend in rupees: only deliveries (ADD) that carried a unit price count, of
+ * archived items too.
+ */
 export type StockSpendReport = {
   outlet_id: number;
   from: string;
@@ -716,6 +724,8 @@ export type StockSpendReport = {
     unit: InventoryUnit;
     quantity: number;
     amount: number;
+    /** An archived item, listed because it was bought in the range. */
+    is_archived: boolean;
   }[];
 };
 
