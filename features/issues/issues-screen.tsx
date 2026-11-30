@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useMe } from '@/features/auth/use-me';
 import { FilterChip } from '@/features/home/filter-chip';
 import { TabScreen } from '@/features/shell/tab-screen';
@@ -26,6 +27,7 @@ import {
   type ResolveVariables,
 } from './issue-keys';
 import { AtRiskBlock } from './at-risk-block';
+import { AT_RISK_KEY } from './use-at-risk';
 import { CardSkeletons } from './card-skeletons';
 import { useIncidents, useIssueFilterOptions } from './use-incidents';
 
@@ -38,6 +40,7 @@ export function IssuesScreen() {
   const { data: me } = useMe();
   const t = useT();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [status, setStatus] = React.useState<IncidentStatus>('OPEN');
   const [outletId, setOutletId] = React.useState<number>();
   const [checklistId, setChecklistId] = React.useState<number>();
@@ -153,6 +156,14 @@ export function IssuesScreen() {
     <TabScreen
       title={t('tab.issues')}
       eyebrow={me.business.name}
+      onRefresh={() =>
+        Promise.all([
+          incidents.refetch(),
+          options.refetch(),
+          // The At risk block's own query, shown to ADMIN and OWNER only.
+          queryClient.refetchQueries({ queryKey: AT_RISK_KEY, type: 'active' }),
+        ])
+      }
       onEndReached={() => {
         if (incidents.hasNextPage && !incidents.isFetchingNextPage) {
           void incidents.fetchNextPage();

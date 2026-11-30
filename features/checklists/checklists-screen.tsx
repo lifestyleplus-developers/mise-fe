@@ -359,6 +359,13 @@ export function ChecklistsScreen() {
     <TabScreen
       title={t('tab.checklists')}
       eyebrow={me.business.name}
+      onRefresh={() =>
+        Promise.all([
+          query.refetch(),
+          outletsQuery.refetch(),
+          runsQuery.refetch(),
+        ])
+      }
       onEndReached={() => {
         if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
       }}
