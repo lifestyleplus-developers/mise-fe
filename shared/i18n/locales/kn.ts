@@ -136,6 +136,12 @@ export const kn = {
   'checklists.analytics': 'ಚೆಕ್‌ಲಿಸ್ಟ್ ಅನಾಲಿಟಿಕ್ಸ್',
   'checklists.open-analytics': '{name}: ಅನಾಲಿಟಿಕ್ಸ್ ತೆರೆಯಿರಿ',
   'common.dismiss': 'ಮುಚ್ಚಿ',
+
+  'error.title': 'ಏನೋ ತಪ್ಪಾಗಿದೆ',
+  'error.body':
+    'ಈ ಪರದೆಯನ್ನು ತೋರಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಮುಖಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಿ.',
+  'error.retry': 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ',
+  'error.home': 'ಮುಖಪುಟಕ್ಕೆ ಹೋಗಿ',
   'admin.new': 'ಹೊಸದು',
   'admin.save': 'ಉಳಿಸಿ',
   'admin.cancel': 'ರದ್ದುಮಾಡಿ',

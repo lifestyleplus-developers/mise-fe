@@ -17,6 +17,7 @@ import { NotoSansKannada_400Regular } from '@expo-google-fonts/noto-sans-kannada
 import { NotoSansMalayalam_400Regular } from '@expo-google-fonts/noto-sans-malayalam';
 import { PlayfairDisplay_600SemiBold } from '@expo-google-fonts/playfair-display';
 import { TapListener } from '@/features/notifications/tap-listener';
+import { ScreenError } from '@/shared/components/error-screen';
 import { ThemeTransition } from '@/shared/components/theme-transition';
 import { PortalHost } from '@rn-primitives/portal';
 import { LucideProvider } from 'lucide-react-native';
@@ -29,6 +30,11 @@ import * as React from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import '../global.css';
+
+// A fault in this layout itself shows the error screen in place of the whole
+// app, instead of a blank screen (TODO LO9). A fault in a screen is caught
+// nearer, by the Stack's screen boundary below.
+export { RootError as ErrorBoundary } from '@/shared/components/error-screen';
 
 export default function RootLayout() {
   const theme = useThemeStore((state) => state.theme);
@@ -81,6 +87,11 @@ export default function RootLayout() {
             >
               <ThemeProvider value={NAV_THEME[applied]}>
                 <Stack
+                  // A screen that throws while drawing is replaced by the error
+                  // screen alone: the tabs and Back still work, and Try again
+                  // draws that screen again (TODO LO9). It reaches the screens
+                  // of the nested navigators (the tabs) too.
+                  unstable_screenErrorBoundary={ScreenError}
                   screenOptions={{
                     headerShown: false,
                     contentStyle: { backgroundColor: 'transparent' },

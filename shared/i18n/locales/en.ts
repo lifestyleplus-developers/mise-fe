@@ -131,6 +131,11 @@ export const en = {
   'common.back': 'Back',
   'common.dismiss': 'Dismiss',
 
+  'error.title': 'Something went wrong',
+  'error.body': "This screen couldn't be shown. Try again, or go back to Home.",
+  'error.retry': 'Try again',
+  'error.home': 'Go to Home',
+
   'admin.new': 'New',
   'admin.save': 'Save',
   'admin.cancel': 'Cancel',

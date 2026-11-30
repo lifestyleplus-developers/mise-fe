@@ -136,6 +136,12 @@ export const ml = {
   'checklists.analytics': 'ചെക്ക്‌ലിസ്റ്റ് അനലിറ്റിക്സ്',
   'checklists.open-analytics': '{name}: അനലിറ്റിക്സ് തുറക്കുക',
   'common.dismiss': 'അടയ്ക്കുക',
+
+  'error.title': 'എന്തോ കുഴപ്പം സംഭവിച്ചു',
+  'error.body':
+    'ഈ സ്ക്രീൻ കാണിക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക, അല്ലെങ്കിൽ ഹോമിലേക്ക് മടങ്ങുക.',
+  'error.retry': 'വീണ്ടും ശ്രമിക്കുക',
+  'error.home': 'ഹോമിലേക്ക് പോകുക',
   'admin.new': 'പുതിയത്',
   'admin.save': 'സേവ് ചെയ്യുക',
   'admin.cancel': 'റദ്ദാക്കുക',

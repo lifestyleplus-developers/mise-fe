@@ -136,6 +136,12 @@ export const hi = {
   'checklists.analytics': 'चेकलिस्ट एनालिटिक्स',
   'checklists.open-analytics': '{name}: एनालिटिक्स खोलें',
   'common.dismiss': 'बंद करें',
+
+  'error.title': 'कुछ गड़बड़ हो गई',
+  'error.body':
+    'यह स्क्रीन दिखाई नहीं जा सकी। फिर से कोशिश करें, या होम पर वापस जाएँ।',
+  'error.retry': 'फिर से कोशिश करें',
+  'error.home': 'होम पर जाएँ',
   'admin.new': 'नया',
   'admin.save': 'सेव करें',
   'admin.cancel': 'रद्द करें',
