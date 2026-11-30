@@ -20,6 +20,7 @@ import type {
 } from '@/shared/api/types';
 
 import { inventoryKeys } from './inventory-keys';
+import { isPaged } from './use-inventory-items';
 
 const PAGE_SIZE = 25;
 
@@ -82,18 +83,33 @@ queryClient.setMutationDefaults(RECORD_KEY, {
     );
     queryClient.setQueriesData<InfiniteData<Page<InventoryItem>>>(
       { queryKey: inventoryKeys.itemLists },
+      // An old plain array left under `itemLists` is passed back untouched (B37).
       (data) =>
-        data && {
-          ...data,
-          pages: data.pages.map((page) => ({
-            ...page,
-            results: page.results.map((item) =>
+        isPaged(data)
+          ? {
+              ...data,
+              pages: data.pages.map((page) => ({
+                ...page,
+                results: page.results.map((item) =>
+                  item.id === itemId
+                    ? { ...item, balance: movement.balance_after }
+                    : item,
+                ),
+              })),
+            }
+          : data,
+    );
+    // The Movement log's own list of items carries balances too.
+    queryClient.setQueriesData<InventoryItem[]>(
+      { queryKey: inventoryKeys.allItemLists },
+      (items) =>
+        Array.isArray(items)
+          ? items.map((item) =>
               item.id === itemId
                 ? { ...item, balance: movement.balance_after }
                 : item,
-            ),
-          })),
-        },
+            )
+          : items,
     );
     void queryClient.invalidateQueries({
       queryKey: inventoryKeys.movementLists,

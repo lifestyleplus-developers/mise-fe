@@ -22,6 +22,21 @@ import { inventoryKeys } from './inventory-keys';
 
 const PAGE_SIZE = 25;
 
+/**
+ * True for a paged item list. A phone that ran the app before B37 was fixed can
+ * still hold the Movement log's plain array under `itemLists` in its persisted
+ * cache, so readers of `itemLists` skip anything without pages.
+ */
+export function isPaged(
+  data: unknown,
+): data is InfiniteData<Page<InventoryItem>> {
+  return (
+    typeof data === 'object' &&
+    data !== null &&
+    Array.isArray((data as { pages?: unknown }).pages)
+  );
+}
+
 export type ItemFilters = {
   outletId?: number;
   search: string;
@@ -84,7 +99,8 @@ export function useInventoryItem(id: number, outletId: number) {
         InfiniteData<Page<InventoryItem>>
       >({ queryKey: inventoryKeys.itemLists });
       for (const [, data] of lists) {
-        const found = data?.pages
+        if (!isPaged(data)) continue;
+        const found = data.pages
           .flatMap((page) => page.results)
           .find((item) => item.id === id);
         if (found) return found;
@@ -107,6 +123,9 @@ export function useCreateInventoryItem() {
     networkMode: 'always',
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: inventoryKeys.itemLists });
+      void queryClient.invalidateQueries({
+        queryKey: inventoryKeys.allItemLists,
+      });
     },
   });
 }
@@ -120,6 +139,9 @@ export function useUpdateInventoryItem(id: number) {
     onSuccess: (item) => {
       queryClient.setQueryData(inventoryKeys.item(id), item);
       void queryClient.invalidateQueries({ queryKey: inventoryKeys.itemLists });
+      void queryClient.invalidateQueries({
+        queryKey: inventoryKeys.allItemLists,
+      });
       void queryClient.invalidateQueries({ queryKey: inventoryKeys.reports });
     },
   });
@@ -131,7 +153,7 @@ export function useUpdateInventoryItem(id: number) {
  */
 export function useAllInventoryItems(outletId: number | undefined) {
   return useQuery({
-    queryKey: [...inventoryKeys.itemLists, 'all', outletId ?? null],
+    queryKey: inventoryKeys.allItems(outletId ?? null),
     queryFn: async (): Promise<InventoryItem[]> => {
       const all: InventoryItem[] = [];
       for (let page = 1; ; page++) {

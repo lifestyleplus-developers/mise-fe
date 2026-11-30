@@ -11,6 +11,13 @@ export const inventoryKeys = {
   itemList: (filters: Omit<InventoryItemsQuery, 'page' | 'pageSize'>) =>
     ['inventory', 'items', filters] as const,
   item: (id: number) => ['inventory', 'item', id] as const,
+  /**
+   * Every item of an outlet as one plain array (the Movement log). Kept out of
+   * `itemLists`, whose entries are all paged (TODO B37).
+   */
+  allItems: (outletId: number | null) =>
+    ['inventory', 'all-items', outletId] as const,
+  allItemLists: ['inventory', 'all-items'] as const,
   movementLists: ['inventory', 'movements'] as const,
   movementList: (filters: Omit<InventoryMovementsQuery, 'page' | 'pageSize'>) =>
     ['inventory', 'movements', filters] as const,
