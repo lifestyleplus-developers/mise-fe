@@ -166,7 +166,18 @@ export function RunScreen() {
         ? { kind: 'yes', label: t('run.yes'), comment: task.comment }
         : { kind: 'no', label: t('run.no'), comment: task.comment };
     }
-    const inRange = task.outcome !== 'FAIL';
+    // An answer the platform has not taken yet (queued or on its way) has no
+    // `answered_by`, and its `outcome` still belongs to the reading before it.
+    // Its flag is worked out from the reading shown, as the comment rule is
+    // (B35); a landed answer keeps the platform's verdict.
+    const reading = task.answer_number ?? 0;
+    const inRange =
+      task.answered_by === null
+        ? !(
+            (task.min_value !== null && reading < task.min_value) ||
+            (task.max_value !== null && reading > task.max_value)
+          )
+        : task.outcome !== 'FAIL';
     return {
       kind: 'reading',
       value: `${signed(task.answer_number ?? 0)} ${task.unit ?? ''}`.trim(),
