@@ -1,9 +1,22 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query';
 
 import { api } from '@/shared/api/client';
 import type { Outlet, UpdateOutletRequest } from '@/shared/api/types';
 
 const OUTLETS_KEY = ['outlets'] as const;
+
+/**
+ * The platform's order, name then id (`GET /outlets`). A new or renamed outlet
+ * is put in its place at once rather than left where it was (TODO B38).
+ */
+function byName(list: Outlet[]): Outlet[] {
+  return [...list].sort((a, b) => a.name.localeCompare(b.name) || a.id - b.id);
+}
 
 /** Every outlet, archived included; the screen filters. */
 export function useOutlets() {
@@ -23,14 +36,26 @@ export function useOutlet(id: number) {
   });
 }
 
+/**
+ * Asks the platform for the list again, so its own order (its collation can
+ * differ from the phone's) is the one that stays. Only the list, not each
+ * outlet's own entry.
+ */
+function refetchList(queryClient: QueryClient) {
+  return queryClient.invalidateQueries({ queryKey: OUTLETS_KEY, exact: true });
+}
+
 /** Writes a changed outlet into both caches. */
 function useStoreOutlet() {
   const queryClient = useQueryClient();
   return (outlet: Outlet) => {
-    queryClient.setQueryData<Outlet[]>(OUTLETS_KEY, (list) =>
-      list?.map((o) => (o.id === outlet.id ? outlet : o)),
+    queryClient.setQueryData<Outlet[]>(
+      OUTLETS_KEY,
+      (list) =>
+        list && byName(list.map((o) => (o.id === outlet.id ? outlet : o))),
     );
     queryClient.setQueryData([...OUTLETS_KEY, outlet.id], outlet);
+    void refetchList(queryClient);
   };
 }
 
@@ -44,10 +69,12 @@ export function useCreateOutlet() {
     mutationFn: (name: string) => api.outlets.create({ name }),
     networkMode: 'always',
     onSuccess: (outlet) => {
-      queryClient.setQueryData<Outlet[]>(OUTLETS_KEY, (list) =>
-        list ? [...list, outlet] : list,
+      queryClient.setQueryData<Outlet[]>(
+        OUTLETS_KEY,
+        (list) => list && byName([...list, outlet]),
       );
       queryClient.setQueryData([...OUTLETS_KEY, outlet.id], outlet);
+      void refetchList(queryClient);
     },
   });
 }

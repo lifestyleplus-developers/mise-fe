@@ -488,6 +488,7 @@ export async function mockListOutlets(): Promise<Outlet[]> {
   const me = resolveMe();
   return db.outlets
     .filter((outlet) => outlet.tenant_id === me.business.id)
+    .sort((a, b) => a.name.localeCompare(b.name) || a.id - b.id)
     .map(toOutlet);
 }
 
