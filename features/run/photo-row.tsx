@@ -15,11 +15,12 @@ type PhotoRowProps = {
   disabled?: boolean;
   onCapture: () => void;
   onRetake: () => void;
-  onAddComment: () => void;
 };
 
 /**
  * An image task's row (bundle: photoTaken, photoUploading, photoPending).
+ * A photograph takes no comment (Model §6, FE Spec §3.3), so there is no
+ * Add comment here: the platform refuses one (TODO B4).
  * Live capture only — the gallery is never offered, not even as a fallback
  * (FE Spec §7). On web, where there is no camera SDK, the capture input is a
  * file picker constrained to the environment's `camera` capture mode.
@@ -31,7 +32,6 @@ export function PhotoRow({
   disabled = false,
   onCapture,
   onRetake,
-  onAddComment,
 }: PhotoRowProps) {
   const t = useT();
 
@@ -63,16 +63,6 @@ export function PhotoRow({
             <RefreshCw className="text-foreground size-4" />
             <Text className="font-sans-semibold text-[13px]">
               {t('run.retake')}
-            </Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            onPress={onAddComment}
-            disabled={disabled}
-            className="border-input-edge bg-card active:bg-accent min-h-10 flex-row items-center rounded-full border px-3.5"
-          >
-            <Text className="font-sans-semibold text-[13px]">
-              {t('run.add-comment')}
             </Text>
           </Pressable>
         </View>

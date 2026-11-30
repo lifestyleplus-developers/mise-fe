@@ -1,5 +1,6 @@
 import { Text } from '@/shared/components/ui/text';
 import { useT } from '@/shared/i18n';
+import { shrinkPhoto } from '@/shared/lib/shrink-photo';
 import { cn } from '@/shared/lib/utils';
 import { CameraView } from 'expo-camera';
 import { Flashlight, FlashlightOff } from 'lucide-react-native';
@@ -52,7 +53,9 @@ export function CaptureCamera({
         quality: 0.8,
         exif: false,
       });
-      if (picture?.uri) onPhoto(picture.uri);
+      // Shrunk before it is kept, so the preview, the outbox and the upload all
+      // use the smaller file (TODO LO10).
+      if (picture?.uri) onPhoto(await shrinkPhoto(picture.uri));
       else onNoPhoto();
     } catch {
       onNoPhoto();
@@ -102,7 +105,12 @@ export function CaptureCamera({
             )}
           >
             <TorchIcon className="size-5 text-white" />
-            <Text className="font-sans-semibold text-[12px] leading-tight text-white">
+            {/* One line: on a camera opened again, Android wrapped the label in
+                a box sized for one line and cut "off" (B42). */}
+            <Text
+              numberOfLines={1}
+              className="font-sans-semibold text-[12px] leading-tight text-white"
+            >
               {t(torch ? 'cam.torch-on' : 'cam.torch-off')}
             </Text>
           </Pressable>

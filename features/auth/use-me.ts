@@ -4,12 +4,13 @@ import { api, ApiError } from '@/shared/api/client';
 import { API_ERROR_CODE } from '@/shared/api/types';
 
 /** GET /auth/me — called on every launch (§2). */
-export function useMe() {
+export function useMe(enabled = true) {
   return useQuery({
     queryKey: ['auth', 'me'],
     queryFn: () => api.auth.me(),
     retry: false,
     staleTime: 60_000,
+    enabled,
   });
 }
 

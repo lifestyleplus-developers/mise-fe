@@ -46,63 +46,63 @@
       "tenant_id": 7,
       "checklist_id": 101,
       "outlet_name": "ZamZam",
-      "score": 92
+      "score": 0.92
     },
     {
       "id": 12,
       "tenant_id": 7,
       "checklist_id": 101,
       "outlet_name": "Elegance",
-      "score": 88
+      "score": 0.88
     },
     {
       "id": 13,
       "tenant_id": 7,
       "checklist_id": 101,
       "outlet_name": "Icefruits",
-      "score": 95
+      "score": 0.95
     },
     {
       "id": 14,
       "tenant_id": 7,
       "checklist_id": 101,
       "outlet_name": "ZamZam Grande",
-      "score": 84
+      "score": 0.84
     },
     {
       "id": 21,
       "tenant_id": 7,
       "checklist_id": 102,
       "outlet_name": "ZamZam",
-      "score": 90
+      "score": 0.9
     },
     {
       "id": 22,
       "tenant_id": 7,
       "checklist_id": 102,
       "outlet_name": "Elegance",
-      "score": 86
+      "score": 0.86
     },
     {
       "id": 23,
       "tenant_id": 7,
       "checklist_id": 102,
       "outlet_name": "Icefruits",
-      "score": 93
+      "score": 0.93
     },
     {
       "id": 24,
       "tenant_id": 7,
       "checklist_id": 102,
       "outlet_name": "ZamZam Grande",
-      "score": 81
+      "score": 0.81
     },
     {
       "id": 31,
       "tenant_id": 7,
       "checklist_id": 103,
       "outlet_name": "ZamZam",
-      "score": 100
+      "score": 1
     }
   ]
 }

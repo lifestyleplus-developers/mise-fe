@@ -3,7 +3,7 @@ import { useT } from '@/shared/i18n';
 import { Archive } from 'lucide-react-native';
 import { View } from 'react-native';
 
-/** "Archived" tag shown beside an outlet's name. */
+/** "Archived" tag shown beside an outlet's name, and an archived item's in the inventory reports. */
 export function ArchivedBadge() {
   const t = useT();
   return (

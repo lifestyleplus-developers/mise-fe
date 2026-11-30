@@ -1,3 +1,4 @@
+import { ArchivedBadge } from '@/features/outlets/archived-badge';
 import { formatNumber, useFormatQuantity } from '@/features/inventory/format';
 import {
   useStockOnHand,
@@ -176,9 +177,13 @@ export function InventoryReportsScreen() {
                   index > 0 ? 'border-border border-t' : ''
                 }`}
               >
-                <Text className="font-sans-medium min-w-0 flex-1 text-[15px] leading-snug">
-                  {item.name}
-                </Text>
+                <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-x-2 gap-y-1">
+                  <Text className="font-sans-medium shrink text-[15px] leading-snug">
+                    {item.name}
+                  </Text>
+                  {/* Bought in the range, archived since (TODO LO2). */}
+                  {item.is_archived ? <ArchivedBadge /> : null}
+                </View>
                 <Text className="font-sans-semibold shrink-0 text-[15px]">
                   {rupees(item.amount)}
                 </Text>
@@ -360,9 +365,12 @@ function SummaryRow({
   ];
   return (
     <View className={`px-4 py-3 ${first ? '' : 'border-border border-t'}`}>
-      <Text className="font-sans-semibold text-[15px] leading-snug">
-        {item.name}
-      </Text>
+      <View className="flex-row flex-wrap items-center gap-x-2 gap-y-1">
+        <Text className="font-sans-semibold shrink text-[15px] leading-snug">
+          {item.name}
+        </Text>
+        {item.is_archived ? <ArchivedBadge /> : null}
+      </View>
       <View className="mt-2 flex-row flex-wrap gap-y-2">
         {figures.map(({ label, value, strong }) => (
           <View key={label} style={{ width: wide ? '25%' : '50%' }}>

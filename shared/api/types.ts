@@ -190,7 +190,7 @@ export type Checklist = {
 export type ChecklistAssignment = {
   id: number;
   outlet_name: string;
-  /** Latest finished period's score, 0–100; null before any period has closed. */
+  /** Latest finished period's score, 0–1 (shown as a percentage); null before any period has closed. */
   score: number | null;
   /** Null for an ADMIN/OWNER who is on the assignment as neither bucket. */
   my_role: 'CL_ADMIN' | 'CL_IMP' | null;
@@ -652,6 +652,12 @@ export type RecordMovementRequest = {
   quantity: number;
   unit_price?: number | null;
   note?: string | null;
+  /**
+   * The app's own id for the entry, made once when it is saved. Sent again with
+   * the same key, the platform returns the movement already booked (200) instead
+   * of booking it twice, so a lost reply can be resent safely (TODO B20).
+   */
+  client_key?: string;
 };
 
 /**
@@ -682,7 +688,10 @@ export type StockOnHandReport = {
   }[];
 };
 
-/** `in` includes stock that arrived unrecorded (a COUNT above the balance). */
+/**
+ * `in` includes stock that arrived unrecorded (a COUNT above the balance). Live
+ * items, and archived ones that moved in the range.
+ */
 export type StockSummaryReport = {
   outlet_id: number;
   from: string;
@@ -695,10 +704,15 @@ export type StockSummaryReport = {
     in: number;
     out: number;
     closing: number;
+    /** An archived item, listed because it moved in the range. */
+    is_archived: boolean;
   }[];
 };
 
-/** Spend in rupees: only deliveries (ADD) that carried a unit price count. */
+/**
+ * Spend in rupees: only deliveries (ADD) that carried a unit price count, of
+ * archived items too.
+ */
 export type StockSpendReport = {
   outlet_id: number;
   from: string;
@@ -710,6 +724,8 @@ export type StockSpendReport = {
     unit: InventoryUnit;
     quantity: number;
     amount: number;
+    /** An archived item, listed because it was bought in the range. */
+    is_archived: boolean;
   }[];
 };
 

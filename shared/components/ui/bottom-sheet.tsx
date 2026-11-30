@@ -82,17 +82,24 @@ export function BottomSheet({
       statusBarTranslucent
       onRequestClose={onDismiss}
     >
-      <View className="bg-scrim flex-1 justify-end">
+      {/* The top inset is a ceiling: with the keyboard up, a tall sheet shrinks
+          its scrolling middle rather than sliding under the status bar (TODO B25). */}
+      <View
+        className="bg-scrim flex-1 justify-end"
+        style={{ paddingTop: insets.top + 8 }}
+      >
         <Pressable
           accessibilityRole="button"
           onPress={onDismiss}
           style={StyleSheet.absoluteFill}
         />
-        <Animated.View style={{ paddingBottom: keyboardHeight }}>
-          <Animated.View style={{ transform: [{ translateY: slide }] }}>
+        <Animated.View style={{ paddingBottom: keyboardHeight, flexShrink: 1 }}>
+          <Animated.View
+            style={{ transform: [{ translateY: slide }], flexShrink: 1 }}
+          >
             <View
               accessibilityViewIsModal
-              className="border-border bg-card rounded-t-[1.75rem] border-t px-4 pt-2"
+              className="border-border bg-card shrink rounded-t-[1.75rem] border-t px-4 pt-2"
               style={{ paddingBottom: Math.max(insets.bottom, 24) }}
             >
               <View className="bg-border mx-auto mb-3 h-1.5 w-10 rounded-full" />

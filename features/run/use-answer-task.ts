@@ -1,9 +1,9 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, type Mutation } from '@tanstack/react-query';
 
 import { api } from '@/shared/api/client';
 import { ApiError } from '@/shared/api/http';
 import { queryClient } from '@/shared/api/query-client';
-import { useQueuedWrites } from '@/shared/api/query-helpers';
+import { retryLostReply, useQueuedWrites } from '@/shared/api/query-helpers';
 import type { AnswerTaskRequest, RunDetail, RunTask } from '@/shared/api/types';
 
 /**
@@ -26,6 +26,7 @@ export const ANSWER_KEY = ['run-tasks', 'answer'] as const;
 
 queryClient.setMutationDefaults(ANSWER_KEY, {
   mutationFn: answerTaskMutationFn,
+  retry: retryLostReply,
   // A replayed mutation has no hook around it, so it does not know its run:
   // find the cached run that holds this task and update that one.
   onSuccess: (task: RunTask) => {
@@ -38,6 +39,60 @@ queryClient.setMutationDefaults(ANSWER_KEY, {
     }
   },
 });
+
+type AnyMutation = Mutation<unknown, Error, unknown, unknown>;
+
+/** An answer write that has not landed: queued, in flight, or failed in transit. */
+function isUnsettled(mutation: AnyMutation): boolean {
+  const { status, error } = mutation.state;
+  if (status === 'pending') return true;
+  return status === 'error' && !(error instanceof ApiError);
+}
+
+/**
+ * The answer writes not yet landed when a run fetch starts. Taken before the
+ * request goes out, so one that lands while the fetch is on its way is still
+ * known when the (older) reply arrives.
+ */
+export function unsettledAnswers(): AnyMutation[] {
+  return queryClient
+    .getMutationCache()
+    .findAll({ mutationKey: ANSWER_KEY })
+    .filter(isUnsettled)
+    .sort((a, b) => a.state.submittedAt - b.state.submittedAt);
+}
+
+/**
+ * A fetched run with the phone's own answers laid back over it (TODO B31). The
+ * platform's copy can be older than an answer still queued or on its way, and
+ * would wipe it from the row. Per write, as it stands now:
+ * - landed: the platform's reply for that task, which the fetch may predate;
+ * - refused: nothing, the platform's copy is the truth;
+ * - still waiting: the answer as sent, exactly as the optimistic update shows it.
+ */
+export function overlayAnswers(
+  run: RunDetail,
+  writes: AnyMutation[],
+): RunDetail {
+  let tasks = run.tasks;
+  for (const write of writes) {
+    const { taskId, request } = write.state.variables as AnswerTaskVariables;
+    if (!tasks.some((task) => task.id === taskId)) continue;
+    const { status, error, data, submittedAt } = write.state;
+    if (status === 'error' && error instanceof ApiError) continue;
+    tasks = tasks.map((task) => {
+      if (task.id !== taskId) return task;
+      if (status === 'success') return data as RunTask;
+      return {
+        ...task,
+        ...request,
+        answered_by: null,
+        answered_at: new Date(submittedAt).toISOString(),
+      };
+    });
+  }
+  return tasks === run.tasks ? run : { ...run, tasks };
+}
 
 function applyAnswer(runId: number, task: RunTask): void {
   queryClient.setQueryData<RunDetail>(['runs', runId], (run) =>
@@ -123,16 +178,18 @@ export function useAnswerTask(runId: number) {
 }
 
 /**
- * How many of this run's writes are held on the phone: paused while offline, or
- * failed in transit and awaiting a retry. Both count as "waiting to send" (FE
- * Spec §6, §11) — a queued No counts once. Re-renders as the queue changes.
+ * The tasks whose answer is held on the phone: paused while offline, or failed
+ * in transit and awaiting a retry. Both are "waiting to send" (FE Spec §6, §8),
+ * distinct from saved and from refused — a queued No counts once. A write
+ * simply in flight is not listed. Re-renders as the queue changes.
  */
-export function useAnswerPendingCount(taskIds: number[]) {
+export function useWaitingAnswers(): ReadonlySet<number> {
   const writes = useQueuedWrites<AnswerTaskVariables>(ANSWER_KEY, (variables) =>
     String(variables.taskId),
   );
-  return writes.filter(
-    (write) =>
-      write.kind === 'waiting' && taskIds.includes(write.variables.taskId),
-  ).length;
+  return new Set(
+    writes
+      .filter((write) => write.kind === 'waiting' && !write.inFlight)
+      .map((write) => write.variables.taskId),
+  );
 }

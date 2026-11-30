@@ -52,6 +52,19 @@ export function RunTasks({ runId }: { runId: number }) {
     );
   }
 
+  // Never loaded and offline: the fetch is paused until the signal returns, so
+  // the placeholders would never fill in. Say why instead, as the Run screen
+  // does (B45, B36).
+  if (!query.data && query.isPaused) {
+    return (
+      <View className="px-4 pb-3">
+        <Text className="text-[14px] leading-snug">
+          {t('run.offline-not-loaded')}
+        </Text>
+      </View>
+    );
+  }
+
   if (!query.data) {
     return (
       <View

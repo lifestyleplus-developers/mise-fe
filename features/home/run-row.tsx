@@ -138,7 +138,10 @@ export function RunRow({
           {t(showTasks ? 'home.hide-tasks' : 'home.show-tasks')}
         </Text>
         <ChevronDown
-          className={cn('text-foreground size-4', showTasks && 'rotate-180')}
+          className={cn(
+            'text-foreground size-4',
+            showTasks ? 'rotate-180' : 'rotate-0',
+          )}
         />
       </Pressable>
       {showTasks ? <RunTasks runId={runId} /> : null}

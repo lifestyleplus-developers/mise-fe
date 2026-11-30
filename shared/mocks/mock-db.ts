@@ -488,6 +488,7 @@ export async function mockListOutlets(): Promise<Outlet[]> {
   const me = resolveMe();
   return db.outlets
     .filter((outlet) => outlet.tenant_id === me.business.id)
+    .sort((a, b) => a.name.localeCompare(b.name) || a.id - b.id)
     .map(toOutlet);
 }
 
@@ -1072,7 +1073,7 @@ type DbAssignment = {
   outlet_id: number;
   outlet_name: string;
   is_active: boolean;
-  /** Latest finished period's score, 0–100; null before one has closed. */
+  /** Latest finished period's score, 0–1; null before one has closed. */
   score: number | null;
 };
 
@@ -3690,10 +3691,22 @@ function reportRange(query: StockReportQuery) {
   return { from, to, ...dayRange(from, to) };
 }
 
-function reportItems(actor: InventoryActor, outletId: number) {
+/**
+ * The outlet's items, by name. Stock on hand takes the live ones only; summary and
+ * spend take archived ones too and keep those that moved in the range, as the
+ * platform does (TODO LO2).
+ */
+function reportItems(
+  actor: InventoryActor,
+  outletId: number,
+  withArchived = false,
+) {
   readableInventoryOutlet(actor, outletId);
   return inventoryState()
-    .items.filter((item) => item.outlet_id === outletId && !item.is_archived)
+    .items.filter(
+      (item) =>
+        item.outlet_id === outletId && (withArchived || !item.is_archived),
+    )
     .sort((a, b) => a.name.localeCompare(b.name) || a.id - b.id);
 }
 
@@ -3722,13 +3735,13 @@ export async function mockStockSummaryReport(
   await delay();
   const actor = inventoryActor();
   const range = reportRange(query);
-  const items = reportItems(actor, query.outletId);
+  const items = reportItems(actor, query.outletId, true);
   const movements = inventoryState().movements;
   return {
     outlet_id: query.outletId,
     from: range.from,
     to: range.to,
-    items: items.map((item) => {
+    items: items.flatMap((item) => {
       const own = movements.filter((m) => m.item_id === item.id);
       const at = (m: DbInventoryMovement) => new Date(m.recorded_at).getTime();
       const before = own.filter((m) => at(m) < range.fromMs!);
@@ -3738,12 +3751,15 @@ export async function mockStockSummaryReport(
       const opening = before.length
         ? before[before.length - 1].balance_after
         : 0;
+      // An archived item is listed only for a range it moved in.
+      if (item.is_archived && during.length === 0) return [];
       const sum = (values: (number | null)[]) =>
         round3(values.reduce<number>((total, v) => total + (v ?? 0), 0));
       return {
         item_id: item.id,
         name: item.name,
         unit: item.unit,
+        is_archived: item.is_archived,
         opening,
         // Stock that arrived unrecorded (a count above the balance) is in "in".
         in: sum(
@@ -3767,7 +3783,7 @@ export async function mockStockSpendReport(
   await delay();
   const actor = inventoryActor();
   const range = reportRange(query);
-  const items = reportItems(actor, query.outletId);
+  const items = reportItems(actor, query.outletId, true);
   const movements = inventoryState().movements;
   const rows = items
     .map((item) => {
@@ -3783,6 +3799,7 @@ export async function mockStockSpendReport(
         item_id: item.id,
         name: item.name,
         unit: item.unit,
+        is_archived: item.is_archived,
         quantity: round3(priced.reduce((total, m) => total + m.quantity, 0)),
         amount: round3(
           priced.reduce((total, m) => total + m.quantity * m.unit_price!, 0),

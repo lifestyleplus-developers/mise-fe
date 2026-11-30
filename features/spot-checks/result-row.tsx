@@ -62,22 +62,27 @@ type ResultRowProps = {
  */
 export function ResultRow({ result, onOpen, first = false }: ResultRowProps) {
   const t = useT();
+  // The text and the badge wrap within their own group; the arrow sits outside
+  // it, so a wide badge ("Needs review") never pushes it to a line of its own
+  // (TODO B16).
   const body = (
     <>
-      <View className="min-w-[10rem] flex-1 basis-[10rem]">
-        <Text className="text-[15px] leading-snug">
-          {result.assertion_text}
-        </Text>
-        <OverrideNote result={result} />
+      <View className="min-w-0 flex-1 flex-row flex-wrap items-start gap-x-3 gap-y-2">
+        <View className="min-w-[10rem] flex-1 basis-[10rem]">
+          <Text className="text-[15px] leading-snug">
+            {result.assertion_text}
+          </Text>
+          <OverrideNote result={result} />
+        </View>
+        <OutcomeBadge outcome={result.outcome} />
       </View>
-      <OutcomeBadge outcome={result.outcome} />
       {onOpen ? (
         <ChevronRight className="text-muted-foreground size-5 shrink-0" />
       ) : null}
     </>
   );
   const rowClass = cn(
-    'min-h-14 flex-row flex-wrap items-start gap-x-3 gap-y-2 px-4 py-3',
+    'min-h-14 flex-row items-start gap-3 px-4 py-3',
     !first && 'border-border border-t',
   );
   return onOpen ? (

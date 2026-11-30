@@ -233,20 +233,45 @@ function MovementSheet({
 
       {kind === 'ADD' ? (
         <View>
+          {/* Empty means empty: no grey number inside that reads as a price
+              already set. The reference price is offered under the field and
+              goes in only with a tap, never by itself (TODO B19). */}
           <TextField
             label={t('inv.unit-price')}
             value={price}
             keyboardType="decimal-pad"
-            // The reference price is a hint to type over, never filled in for them.
-            placeholder={
-              item.reference_price !== null ? String(item.reference_price) : '0'
-            }
             aria-invalid={priceInvalid}
             onChangeText={(value) => setPrice(value.replace(/[^0-9.,]/g, ''))}
           />
-          <Text className="text-muted-foreground mt-1 px-1 text-[12px] leading-snug">
-            {`₹ ${format(t('inv.per-unit'), { unit: unitLabel })}`}
-          </Text>
+          {item.reference_price !== null ? (
+            <View className="mt-1 flex-row flex-wrap items-center gap-x-3 px-1">
+              <Text className="text-muted-foreground text-[13px] leading-snug">
+                {format(t('inv.reference-hint'), {
+                  price: String(item.reference_price),
+                  unit: unitLabel,
+                })}
+              </Text>
+              {parse(price) !== item.reference_price ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${t('inv.use-reference')}: ${format(
+                    t('inv.reference-hint'),
+                    { price: String(item.reference_price), unit: unitLabel },
+                  )}`}
+                  onPress={() => setPrice(String(item.reference_price))}
+                  className="min-h-11 justify-center"
+                >
+                  <Text className="font-sans-semibold text-[14px] underline">
+                    {t('inv.use-reference')}
+                  </Text>
+                </Pressable>
+              ) : null}
+            </View>
+          ) : (
+            <Text className="text-muted-foreground mt-1 px-1 text-[12px] leading-snug">
+              {`₹ ${format(t('inv.per-unit'), { unit: unitLabel })}`}
+            </Text>
+          )}
         </View>
       ) : null}
 

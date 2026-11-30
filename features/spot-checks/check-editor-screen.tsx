@@ -287,6 +287,13 @@ function EditorForm({
   const prompts = liveRows(form.prompts);
   const items = liveRows(form.items);
   const readOnly = archivedView || locked;
+  // Where the row whose menu is open sits among the rows shown.
+  const menuRows =
+    sheet?.step === 'menu' ? (sheet.kind === 'prompt' ? prompts : items) : [];
+  const menuPosition =
+    sheet?.step === 'menu'
+      ? menuRows.findIndex((row) => row.key === sheet.row.key)
+      : -1;
 
   const footer = readOnly ? undefined : (
     <Button
@@ -554,6 +561,8 @@ function EditorForm({
           }
           onMoveUp={() => move(-1)}
           onMoveDown={() => move(1)}
+          canMoveUp={menuPosition > 0}
+          canMoveDown={menuPosition < menuRows.length - 1}
           onArchive={() =>
             setSheet({ kind: sheet.kind, step: 'archive', row: sheet.row })
           }

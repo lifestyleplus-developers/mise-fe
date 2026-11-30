@@ -85,6 +85,10 @@ type RowMenuSheetProps = {
   onEdit: () => void;
   onMoveUp: () => void;
   onMoveDown: () => void;
+  /** False on the first row: shown, but greyed out and not tappable. */
+  canMoveUp: boolean;
+  /** False on the last row. */
+  canMoveDown: boolean;
   onArchive: () => void;
   onClose: () => void;
 };
@@ -95,15 +99,34 @@ export function RowMenuSheet({
   onEdit,
   onMoveUp,
   onMoveDown,
+  canMoveUp,
+  canMoveDown,
   onArchive,
   onClose,
 }: RowMenuSheetProps) {
   const t = useT();
+  // As the checklist editor's list does: a move that cannot happen is shown
+  // disabled, not as an option that silently does nothing (TODO B13).
   const entries = [
-    { Icon: Pencil, label: t('spot.edit'), onPress: onEdit },
-    { Icon: ArrowUp, label: t('spot.move-up'), onPress: onMoveUp },
-    { Icon: ArrowDown, label: t('spot.move-down'), onPress: onMoveDown },
-    { Icon: Archive, label: t('spot.archive'), onPress: onArchive },
+    { Icon: Pencil, label: t('spot.edit'), onPress: onEdit, disabled: false },
+    {
+      Icon: ArrowUp,
+      label: t('spot.move-up'),
+      onPress: onMoveUp,
+      disabled: !canMoveUp,
+    },
+    {
+      Icon: ArrowDown,
+      label: t('spot.move-down'),
+      onPress: onMoveDown,
+      disabled: !canMoveDown,
+    },
+    {
+      Icon: Archive,
+      label: t('spot.archive'),
+      onPress: onArchive,
+      disabled: false,
+    },
   ];
   return (
     <BottomSheet
@@ -117,14 +140,16 @@ export function RowMenuSheet({
       }
     >
       <View className="border-border overflow-hidden rounded-3xl border">
-        {entries.map(({ Icon, label, onPress }, index) => (
+        {entries.map(({ Icon, label, onPress, disabled }, index) => (
           <Pressable
             key={label}
             accessibilityRole="button"
+            accessibilityState={{ disabled }}
+            disabled={disabled}
             onPress={onPress}
-            className={`active:bg-accent min-h-14 flex-row items-center gap-3 px-4 py-2 ${
-              index > 0 ? 'border-border border-t' : ''
-            }`}
+            className={`min-h-14 flex-row items-center gap-3 px-4 py-2 ${
+              disabled ? 'opacity-40' : 'active:bg-accent'
+            } ${index > 0 ? 'border-border border-t' : ''}`}
           >
             <Icon className="text-foreground size-5 shrink-0" />
             <Text className="font-sans-medium text-[16px]">{label}</Text>

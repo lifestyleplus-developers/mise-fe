@@ -42,14 +42,17 @@ function SearchField({
         style={{ paddingLeft: focused ? 20 : 44, paddingRight: 48 }}
       />
       {value ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={clearLabel}
-          onPress={() => onChange('')}
-          className="active:bg-accent absolute top-0.5 right-0.5 size-11 items-center justify-center rounded-full"
-        >
-          <X className="text-foreground size-5" />
-        </Pressable>
+        // Centred down the field, which grows at a large font size (B47).
+        <View className="absolute inset-y-0 right-0.5 justify-center">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={clearLabel}
+            onPress={() => onChange('')}
+            className="active:bg-accent size-11 items-center justify-center rounded-full"
+          >
+            <X className="text-foreground size-5" />
+          </Pressable>
+        </View>
       ) : null}
     </View>
   );

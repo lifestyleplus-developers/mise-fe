@@ -4,6 +4,9 @@ import { PendingLine } from '@/features/pending/pending-line';
 import { RetryBanner } from '@/shared/components/retry-banner';
 import { Text } from '@/shared/components/ui/text';
 import { useT } from '@/shared/i18n';
+import { INTERFACE_LANGUAGE } from '@/shared/constants/languages';
+import { cn } from '@/shared/lib/utils';
+import { useLanguageStore } from '@/shared/stores/language-store';
 import * as React from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import {
@@ -18,6 +21,11 @@ type TabScreenProps = {
   children: React.ReactNode;
   /** Fires once as the user scrolls near the bottom, for paginated lists. */
   onEndReached?: () => void;
+  /**
+   * The screen's own lists to fetch again on a pull, alongside `/auth/me`
+   * (FE Spec §10, "Pull to refresh on every list"; TODO B39).
+   */
+  onRefresh?: () => Promise<unknown>;
 };
 
 /** Frame for every tab root: header, offline banner, pending line, scroll area. */
@@ -26,11 +34,16 @@ export function TabScreen({
   eyebrow,
   children,
   onEndReached,
+  onRefresh,
 }: TabScreenProps) {
   const t = useT();
+  // Indic letters stack below the line; 1.1 clipped Kannada (TODO B11).
+  const latin = useLanguageStore(
+    (state) => state.language === INTERFACE_LANGUAGE.EN,
+  );
   const insets = useSafeAreaInsets();
   const { data, isError, isRefetching, refetch } = useMe();
-  const pull = usePullToRefresh(refetch);
+  const pull = usePullToRefresh(() => Promise.all([refetch(), onRefresh?.()]));
 
   const unreachable = isError && data !== undefined;
 
@@ -64,7 +77,13 @@ export function TabScreen({
           >
             {eyebrow ?? ''}
           </Text>
-          <Text variant="h1" className="text-left text-[34px] leading-[1.1]">
+          <Text
+            variant="h1"
+            className={cn(
+              'text-left text-[34px]',
+              latin ? 'leading-[1.1]' : 'leading-[1.4]',
+            )}
+          >
             {title}
           </Text>
         </View>

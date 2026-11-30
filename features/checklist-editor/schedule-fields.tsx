@@ -45,6 +45,8 @@ type ScheduleFieldsProps = {
   namePlaceholder?: string;
   /** Overrides the line under the frequency choice. */
   rhythmHint?: string;
+  /** Overrides the overlap refusal, e.g. attendance says "session", not "run". */
+  overlapKey?: MessageKey;
   /** Drawn between the name and the frequency, e.g. attendance's Method. */
   afterName?: React.ReactNode;
   onChange: (patch: Partial<ScheduleForm>) => void;
@@ -89,6 +91,7 @@ function ScheduleFields({
   frequencies = FREQUENCIES,
   namePlaceholder,
   rhythmHint,
+  overlapKey = 'sched.overlap',
   afterName,
   onChange,
   submitted,
@@ -104,7 +107,7 @@ function ScheduleFields({
 
   const problems = checkForm(form);
   const gap = gapMessage(form);
-  const overlapText = format(t('sched.overlap'), {
+  const overlapText = format(t(overlapKey), {
     gap: format(t(gap.key), { n: String(gap.n ?? '') }),
   });
 

@@ -1,7 +1,8 @@
 import { useMe } from '@/features/auth/use-me';
 import { FilterChip } from '@/features/home/filter-chip';
 import { useHomeNotice } from '@/features/home/home-notice';
-import { clockTime, dayKey } from '@/features/home/run-time';
+import { dayKey } from '@/features/home/run-time';
+import { useClockTime } from '@/shared/lib/use-clock-format';
 import { RunRow, type RunRowVariant } from '@/features/home/run-row';
 import { FoldList } from '@/features/home/fold-list';
 import { RunSection, RunSectionSkeleton } from '@/features/home/run-section';
@@ -39,6 +40,7 @@ type Sheet = 'outlet' | 'checklist' | null;
 export function HomeScreen() {
   const { data: me } = useMe();
   const t = useT();
+  const clockTime = useClockTime();
   const router = useRouter();
   const now = useNow();
   const runsQuery = useRuns();
@@ -246,7 +248,11 @@ export function HomeScreen() {
   const sheetValue = (sheet === 'outlet' ? outlet : checklist) ?? ALL;
 
   return (
-    <TabScreen title={t('tab.home')} eyebrow={me.business.name}>
+    <TabScreen
+      title={t('tab.home')}
+      eyebrow={me.business.name}
+      onRefresh={() => runsQuery.refetch()}
+    >
       {runsQuery.isError ? (
         <RetryBanner
           message={t('common.offline')}

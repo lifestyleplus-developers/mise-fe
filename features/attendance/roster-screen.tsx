@@ -20,6 +20,7 @@ import { SearchField } from '@/shared/components/search-field';
 import { Skeleton, SkeletonRows } from '@/shared/components/skeleton';
 import { Banner } from '@/shared/components/ui/banner';
 import { Button } from '@/shared/components/ui/button';
+import { ToggleChip } from '@/shared/components/toggle-chip';
 import { Text } from '@/shared/components/ui/text';
 import { canAdminister } from '@/shared/constants/roles';
 import { format, useT, type MessageKey } from '@/shared/i18n';
@@ -337,36 +338,5 @@ function RosterRow({
     </Pressable>
   ) : (
     <View className={frame}>{content}</View>
-  );
-}
-
-function ToggleChip({
-  label,
-  on,
-  onPress,
-}: {
-  label: string;
-  on: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="switch"
-      accessibilityState={{ checked: on }}
-      onPress={onPress}
-      className={cn(
-        'min-h-11 justify-center rounded-full border px-4',
-        on ? 'border-primary bg-primary' : 'border-input-edge bg-card',
-      )}
-    >
-      <Text
-        className={cn(
-          'font-sans-semibold text-[14px]',
-          on && 'text-primary-foreground',
-        )}
-      >
-        {label}
-      </Text>
-    </Pressable>
   );
 }

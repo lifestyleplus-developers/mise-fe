@@ -23,6 +23,7 @@ import { Text } from '@/shared/components/ui/text';
 import { canAdminister } from '@/shared/constants/roles';
 import { useNow } from '@/shared/lib/use-now';
 import { format, useT, type MessageKey } from '@/shared/i18n';
+import { useFormatClock } from '@/shared/lib/use-clock-format';
 import { useRouter } from 'expo-router';
 import { ClipboardList, SearchX } from 'lucide-react-native';
 import * as React from 'react';
@@ -77,6 +78,7 @@ function toRow(checklist: ChecklistListItem, isAdmin: boolean): Row | null {
 export function ChecklistsScreen() {
   const { data: me } = useMe();
   const t = useT();
+  const formatClock = useFormatClock();
   const query = useChecklists();
   const outletsQuery = useOutlets();
   const [outlet, setOutlet] = React.useState<string>();
@@ -158,7 +160,7 @@ export function ChecklistsScreen() {
   function describe(row: Row) {
     const { checklist } = row;
     const schedule = format(t(SCHEDULE_KEY[checklist.recurrence]), {
-      time: checklist.st_time,
+      time: formatClock(checklist.st_time),
       day: String(checklist.day_of_month ?? ''),
       days: (checklist.weekdays ?? [])
         .map((d) => t(`wd.${d}` as MessageKey))
@@ -172,7 +174,8 @@ export function ChecklistsScreen() {
       return { schedule, lines: shown.map((a) => a.outlet_name) };
     }
     // Weakest first, so the outlet that needs attention leads.
-    shown.sort((a, b) => (a.score ?? 101) - (b.score ?? 101));
+    // Scores are 0–1 (Model §9); an outlet with none yet goes last.
+    shown.sort((a, b) => (a.score ?? 2) - (b.score ?? 2));
     return {
       schedule,
       lines: shown.slice(0, MAX_OUTLET_LINES).map((a) =>
@@ -180,7 +183,7 @@ export function ChecklistsScreen() {
           ? format(t('checklists.no-score'), { outlet: a.outlet_name })
           : format(t('checklists.score'), {
               outlet: a.outlet_name,
-              score: String(a.score),
+              score: String(Math.round(a.score * 100)),
             }),
       ),
       more:
@@ -356,6 +359,13 @@ export function ChecklistsScreen() {
     <TabScreen
       title={t('tab.checklists')}
       eyebrow={me.business.name}
+      onRefresh={() =>
+        Promise.all([
+          query.refetch(),
+          outletsQuery.refetch(),
+          runsQuery.refetch(),
+        ])
+      }
       onEndReached={() => {
         if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
       }}

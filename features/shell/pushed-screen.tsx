@@ -4,6 +4,7 @@ import { Text } from '@/shared/components/ui/text';
 import { canAdminister } from '@/shared/constants/roles';
 import { useT } from '@/shared/i18n';
 import { WASH } from '@/shared/lib/theme';
+import { useKeyboardScroll } from '@/shared/lib/use-keyboard-scroll';
 import { useAppliedTheme } from '@/shared/stores/theme-store';
 import { Redirect, useRouter } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
@@ -40,7 +41,7 @@ type PushedScreenProps = {
   onRefresh?: () => void;
   refreshing?: boolean;
   /** Lets the screen scroll itself, e.g. to jump to a row. */
-  scrollRef?: React.Ref<ScrollView>;
+  scrollRef?: React.RefObject<ScrollView | null>;
   /** Called when the scroll nears the bottom, for paged lists. */
   onEndReached?: () => void;
   /** Pinned under the scrolling content, e.g. a Save button. */
@@ -72,6 +73,10 @@ export function PushedScreen({
   const t = useT();
   const theme = useAppliedTheme();
   const insets = useSafeAreaInsets();
+  const ownScroll = React.useRef<ScrollView | null>(null);
+  // The screen's ref when it has one (to jump to a row), so the keyboard uses it too.
+  const scroll = scrollRef ?? ownScroll;
+  const keyboard = useKeyboardScroll(scroll);
 
   if (!me) {
     if (isError && isSessionExpired(error)) return <ExpiredSessionRedirect />;
@@ -125,25 +130,30 @@ export function PushedScreen({
           </Text>
         </View>
         <ScrollView
-          ref={scrollRef}
+          ref={scroll}
           scrollEnabled={scrollEnabled}
           contentContainerClassName="pt-2 pb-8"
-          keyboardShouldPersistTaps="handled"
-          scrollEventThrottle={100}
-          onScroll={
-            onEndReached
-              ? ({ nativeEvent }) => {
-                  const { contentOffset, layoutMeasurement, contentSize } =
-                    nativeEvent;
-                  if (
-                    contentOffset.y + layoutMeasurement.height >=
-                    contentSize.height - 240
-                  ) {
-                    onEndReached();
-                  }
-                }
+          // Room for the Android keyboard while it is open (TODO B40).
+          contentContainerStyle={
+            keyboard.inset > 0
+              ? { paddingBottom: 32 + keyboard.inset }
               : undefined
           }
+          automaticallyAdjustKeyboardInsets
+          keyboardShouldPersistTaps="handled"
+          scrollEventThrottle={100}
+          onScroll={({ nativeEvent }) => {
+            const { contentOffset, layoutMeasurement, contentSize } =
+              nativeEvent;
+            keyboard.trackOffset(contentOffset.y);
+            if (
+              onEndReached &&
+              contentOffset.y + layoutMeasurement.height >=
+                contentSize.height - 240
+            ) {
+              onEndReached();
+            }
+          }}
           refreshControl={
             onRefresh ? (
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />

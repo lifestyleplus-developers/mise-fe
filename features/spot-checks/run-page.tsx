@@ -256,7 +256,11 @@ function RunBody({
     canCapture && next ? (
       <Button className="min-h-12 w-full" onPress={() => take(next.position)}>
         <Camera className="text-primary-foreground size-5" />
-        <Text>{format(t('spot.take-photo'), { prompt: next.prompt })}</Text>
+        {/* One line, ending in "…": the button keeps its height, and the
+            whole prompt is on the row above and on the camera (B43). */}
+        <Text numberOfLines={1} className="shrink">
+          {format(t('spot.take-photo'), { prompt: next.prompt })}
+        </Text>
       </Button>
     ) : canCapture && !next && waiting === 0 ? (
       <Text className="px-1 text-center text-[14px] leading-snug font-medium">

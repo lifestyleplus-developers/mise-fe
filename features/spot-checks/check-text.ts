@@ -23,13 +23,21 @@ export function useCheckText() {
           n: String(check.reveal_window_minutes),
         });
       },
+      /** "1 photo · 3 check items": each part singular or plural (TODO B12). */
       counts(check: SpotCheck) {
-        return format(t('spot.counts'), {
-          p: String(check.captures.length),
-          i: String(
-            check.assertions.filter((item) => !item.is_archived).length,
-          ),
-        });
+        const photos = check.captures.length;
+        const items = check.assertions.filter(
+          (item) => !item.is_archived,
+        ).length;
+        const photoText =
+          photos === 1
+            ? t('spot.count-photos.one')
+            : format(t('spot.count-photos.many'), { n: String(photos) });
+        const itemText =
+          items === 1
+            ? t('spot.count-items.one')
+            : format(t('spot.count-items.many'), { n: String(items) });
+        return `${photoText} · ${itemText}`;
       },
     }),
     [t, formatClock],

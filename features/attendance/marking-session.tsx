@@ -342,7 +342,13 @@ export function MarkingSession({ sessionId, action }: MarkingSessionProps) {
       <ConfirmDialog
         visible={markingRest}
         icon={CheckCheck}
-        title={format(t('att.mark-rest-title'), { n: String(unmarked.length) })}
+        title={
+          unmarked.length === 1
+            ? t('att.mark-rest-title.one')
+            : format(t('att.mark-rest-title.many'), {
+                n: String(unmarked.length),
+              })
+        }
         body={format(t('att.mark-rest-body'), { time: closedAt })}
         safe={{
           label: t('admin.cancel'),

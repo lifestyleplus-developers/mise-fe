@@ -44,7 +44,10 @@ export function FoldList<T>({
               : format(t('home.see-all'), { n: String(items.length) })}
           </Text>
           <ChevronDown
-            className={cn('text-foreground size-4', open && 'rotate-180')}
+            className={cn(
+              'text-foreground size-4',
+              open ? 'rotate-180' : 'rotate-0',
+            )}
           />
         </Pressable>
       ) : null}

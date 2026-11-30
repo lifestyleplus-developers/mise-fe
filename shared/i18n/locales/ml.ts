@@ -17,7 +17,7 @@ export const ml = {
     'mise-ലേക്ക് എത്താൻ കഴിയുന്നില്ല. വീണ്ടും ശ്രമിക്കുക.',
 
   'tab.home': 'ഹോം',
-  'tab.checklists': 'ചെക്ക്‌ലിസ്റ്റുകൾ',
+  'tab.checklists': 'ചെക്ക്‌ലിസ്റ്റ്',
 
   'checklists.hourly': 'ഓരോ മണിക്കൂറും · {time} മുതൽ',
   'checklists.daily': 'ദിവസവും · {time}-ന് തുറക്കും',
@@ -54,6 +54,8 @@ export const ml = {
   'run.you': 'നിങ്ങൾ',
   'run.waiting-row': 'അയയ്ക്കാൻ ബാക്കി',
   'run.closed-at': '{name} {time}-ന് അടച്ചു.',
+  'run.offline-not-loaded':
+    'നിങ്ങൾ ഓഫ്‌ലൈനിലാണ്. വീണ്ടും ഓൺലൈനിൽ വരുമ്പോൾ ടാസ്‌ക്കുകൾ കാണാം.',
   'run.closed': '{time}-ന് അടച്ചു',
   'run.not-answered-count.one': '1 ഉത്തരം ബാക്കി',
   'run.not-answered-count.many': '{n} ഉത്തരങ്ങൾ ബാക്കി',
@@ -83,6 +85,8 @@ export const ml = {
   'theme.switch-to-light': 'ലൈറ്റ് തീമിലേക്ക് മാറുക',
   'theme.switch-to-dark': 'ഡാർക്ക് തീമിലേക്ക് മാറുക',
 
+  'time.am': 'AM',
+  'time.pm': 'PM',
   'more.settings': 'ക്രമീകരണങ്ങൾ',
   'more.administration': 'ഭരണം',
   'more.outlets': 'ഔട്ട്‌ലെറ്റുകൾ',
@@ -114,9 +118,9 @@ export const ml = {
   'run.ai-pass': 'AI പരിശോധന: ശരിയാണെന്ന് തോന്നുന്നു',
   'run.ai-fail': 'AI പരിശോധന: യോജിക്കുന്നില്ല',
   'run.retake': 'വീണ്ടും എടുക്കുക',
-  'run.add-comment': 'കമന്റ് ചേർക്കുക',
   'run.uploading': 'അപ്‌ലോഡ് ചെയ്യുന്നു…',
   'run.photo-row-failed': 'അപ്‌ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല. അയക്കാൻ ബാക്കി.',
+  'run.photo-failed': 'ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.',
   'run.log-only': 'റെക്കേഡ് ചെയ്തത്',
   'run.camera-unavailable': 'ഈ ഉപകരണത്തിൽ ക്യാമറ ലഭ്യമല്ല.',
   'run.you-can-change': 'നിങ്ങൾക്ക് {time} വരെ ഉത്തരം മാറ്റാം.',
@@ -132,6 +136,12 @@ export const ml = {
   'checklists.analytics': 'ചെക്ക്‌ലിസ്റ്റ് അനലിറ്റിക്സ്',
   'checklists.open-analytics': '{name}: അനലിറ്റിക്സ് തുറക്കുക',
   'common.dismiss': 'അടയ്ക്കുക',
+
+  'error.title': 'എന്തോ കുഴപ്പം സംഭവിച്ചു',
+  'error.body':
+    'ഈ സ്ക്രീൻ കാണിക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക, അല്ലെങ്കിൽ ഹോമിലേക്ക് മടങ്ങുക.',
+  'error.retry': 'വീണ്ടും ശ്രമിക്കുക',
+  'error.home': 'ഹോമിലേക്ക് പോകുക',
   'admin.new': 'പുതിയത്',
   'admin.save': 'സേവ് ചെയ്യുക',
   'admin.cancel': 'റദ്ദാക്കുക',
@@ -667,7 +677,17 @@ export const ml = {
   'cfg.name-ph': 'ഉദാ. രാവിലെ',
   'cfg.method': 'രീതി',
   'cfg.manual': 'കൈകൊണ്ട്',
-  'cfg.edits-apply': 'മാറ്റങ്ങൾ ഇതുവരെ ഉണ്ടാക്കാത്ത സെഷനുകൾക്ക് ബാധകമാണ്.',
+  'cfg.overlap':
+    'അടുത്ത സെഷൻ തുറക്കുന്നതിന് മുമ്പ് സമയപരിധി അവസാനിക്കണം ({gap}).',
+  'cfg.edits-apply': 'മാറ്റങ്ങൾ ഇതുവരെ തുറക്കാത്ത സെഷനുകൾക്ക് ബാധകമാണ്.',
+  'cfg.archive': 'കോൺഫിഗറേഷൻ ആർക്കൈവ് ചെയ്യുക',
+  'cfg.archive-title': '{name} ആർക്കൈവ് ചെയ്യണോ?',
+  'cfg.archive-body':
+    'ഇനി പുതിയ സെഷനുകൾ ഉണ്ടാകില്ല. ഇതുവരെ തുറക്കാത്ത സെഷനുകൾ നീക്കം ചെയ്യും; മുൻ ഹാജർ രേഖപ്പെടുത്തിയതുപോലെ തുടരും.',
+  'cfg.archive-confirm': 'ആർക്കൈവ് ചെയ്യുക',
+  'cfg.archive-failed': 'ആർക്കൈവ് ചെയ്യാനായില്ല. ഇത് ഇപ്പോഴും സജീവമാണ്.',
+  'cfg.archived-note':
+    'ആർക്കൈവ് ചെയ്തു. മുൻ സെഷനുകൾ നിലനിൽക്കും; ഇത് എഡിറ്റ് ചെയ്യാനാകില്ല.',
   'cfg.managers': 'അറ്റൻഡൻസ് മാനേജർമാർ · {n}',
   'cfg.no-manager': 'ഇതുവരെ അറ്റൻഡൻസ് മാനേജർ ഇല്ല',
   'cfg.add-manager': 'അറ്റൻഡൻസ് മാനേജറെ ചേർക്കുക',
@@ -695,7 +715,8 @@ export const ml = {
   'att.saved-as-you-go': 'ഓരോന്നും ഉടൻ സേവ് ആകുന്നു',
   'att.next-is': 'അടുത്തത്: {name}, {day} {time}.',
   'att.no-roster': 'ഈ സെഷൻ തുറന്നപ്പോൾ പട്ടികയിൽ ആരും ഇല്ലായിരുന്നു.',
-  'att.mark-rest-title': '{n} പേരെ ഹാജരായി അടയാളപ്പെടുത്തണോ?',
+  'att.mark-rest-title.one': '1 പേരെ ഹാജരായി അടയാളപ്പെടുത്തണോ?',
+  'att.mark-rest-title.many': '{n} പേരെ ഹാജരായി അടയാളപ്പെടുത്തണോ?',
   'att.mark-rest-body':
     'ഇവരെ ഇതുവരെ അടയാളപ്പെടുത്തിയിട്ടില്ല. {time} വരെ ഏത് അടയാളവും മാറ്റാം.',
   'att.mark-present': 'ഹാജരായി അടയാളപ്പെടുത്തുക',
@@ -748,6 +769,8 @@ export const ml = {
   'inv.mgr-remove-body':
     '{name}-ന് ഇനി ഇവിടെ സ്റ്റോക്ക് രേഖപ്പെടുത്താനാവില്ല. പഴയ നീക്കങ്ങൾ ലോഗിൽ തുടരും.',
   'inv.per-unit': 'ഒരു {unit}',
+  'inv.reference-hint': 'റഫറൻസ് വില ₹{price} ഒരു {unit}',
+  'inv.use-reference': 'ഉപയോഗിക്കുക',
   'inv.u.KG': 'കിലോ',
   'inv.u.G': 'ഗ്രാം',
   'inv.u.L': 'ലിറ്റർ',
@@ -893,6 +916,7 @@ export const ml = {
   'spot.empty-areas': 'ഇതുവരെ ഇടങ്ങളില്ല. പരിശോധിക്കേണ്ട ഭാഗങ്ങൾ ചേർക്കുക.',
   'spot.forbidden-areas': 'ഇടങ്ങൾ ഹെഡ് ഓഫീസിന് മാത്രമേ മാറ്റാനാകൂ.',
   'spot.show-archived': 'ആർക്കൈവ് ചെയ്തവ കാണിക്കുക',
+  'spot.hide-archived': 'ആർക്കൈവ് ചെയ്തവ മറയ്ക്കുക',
   'spot.archived': 'ആർക്കൈവ് ചെയ്തു',
   'spot.archive': 'ആർക്കൈവ് ചെയ്യുക',
   'modules.spot-checks-off': '{outlet}-ൽ സ്പോട്ട് ചെക്കുകൾ ഓണാക്കിയിട്ടില്ല.',
@@ -902,7 +926,10 @@ export const ml = {
   'spot.no-managers':
     'ചെക്ക് വെളിപ്പെടുമ്പോൾ ആരെയും അറിയിക്കില്ല. ഒരു സ്പോട്ട്-ചെക്ക് മാനേജറെ ചേർക്കുക.',
   'spot.row-line': '{subject} · {freq} · {time} · {n} മിനിറ്റ്',
-  'spot.counts': '{p} ഫോട്ടോ · {i} ചെക്ക് ഇനങ്ങൾ',
+  'spot.count-photos.one': '1 ഫോട്ടോ',
+  'spot.count-photos.many': '{n} ഫോട്ടോ',
+  'spot.count-items.one': '1 ചെക്ക് ഇനം',
+  'spot.count-items.many': '{n} ചെക്ക് ഇനങ്ങൾ',
   'spot.staff': 'ജീവനക്കാർ',
   'spot.area': 'ഇടം',
   'spot.managers': 'സ്പോട്ട്-ചെക്ക് മാനേജർമാർ',
@@ -911,7 +938,7 @@ export const ml = {
   'spot.remove': 'നീക്കുക',
   'spot.empty-checks': 'ഇതുവരെ സ്പോട്ട് ചെക്കുകൾ ഇല്ല.',
   'spot.apply-next':
-    'മാറ്റങ്ങൾ അടുത്ത ചെക്ക് മുതൽ. പഴയ ഫലങ്ങൾ അവ വിലയിരുത്തിയത് നിലനിർത്തും.',
+    'മാറ്റങ്ങൾ ഇനി ഷെഡ്യൂൾ ചെയ്യുന്ന ചെക്കുകൾക്ക് ബാധകമാണ്. ഇതിനകം ഷെഡ്യൂൾ ചെയ്ത ചെക്കുകൾ (24 മണിക്കൂർ മുന്നോട്ട് വരെ) അവയുടെ നിർദ്ദേശങ്ങളും ചെക്ക് ഇനങ്ങളും അങ്ങനെ തന്നെ നിലനിർത്തും. പഴയ ഫലങ്ങൾ അവ വിലയിരുത്തിയത് നിലനിർത്തും.',
   'spot.name-ph': 'ഉദാ: ഗ്രൂമിംഗ് — അടുക്കള',
   'spot.subject': 'വിഷയം',
   'spot.subject-staff':
@@ -1023,6 +1050,7 @@ export const ml = {
   'iss.empty-body': 'നിങ്ങൾക്കായി ഒന്നും കാത്തിരിക്കുന്നില്ല.',
   'iss.empty-resolved': 'ഇതുവരെ പരിഹരിച്ച പ്രശ്നങ്ങളില്ല.',
   'iss.empty-filter': '{what} എന്നതിന് തുറന്ന പ്രശ്നങ്ങളില്ല.',
+  'iss.empty-filter-resolved': '{what} എന്നതിന് പരിഹരിച്ച പ്രശ്നങ്ങളില്ല.',
   'iss.load-failed': 'പ്രശ്നങ്ങൾ ലോഡ് ചെയ്യാനായില്ല. mise-ൽ എത്താനാകുന്നില്ല.',
   'iss.try-again': 'വീണ്ടും ശ്രമിക്കുക',
   'iss.eyebrow': 'പ്രശ്നം',

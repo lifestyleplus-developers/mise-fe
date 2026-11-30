@@ -42,6 +42,7 @@ import {
 } from 'lucide-react-native';
 import * as React from 'react';
 import { View } from 'react-native';
+import { newUuid } from '@/shared/lib/uuid';
 
 /** How many movements the page shows before "See all movements". */
 const SHOWN = 10;
@@ -379,7 +380,12 @@ export function InventoryItemScreen() {
           isFirst={nothingRecorded}
           onClose={() => setSheet(null)}
           onSave={(request) => {
-            record.mutate({ itemId: item.id, request });
+            // One key per entry, kept with it in the queue: every resend
+            // carries the same one (TODO B20).
+            record.mutate({
+              itemId: item.id,
+              request: { ...request, client_key: newUuid() },
+            });
             setSheet(null);
           }}
         />

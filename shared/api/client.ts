@@ -189,12 +189,6 @@ export { ApiError };
  */
 export class NotBuiltError extends Error {}
 
-/**
- * Whether the platform can list the movements of a whole outlet. API Contract §12
- * has the ledger per item only, so against the real platform the log is per item.
- */
-export const OUTLET_MOVEMENT_LOG = !USE_REAL_API;
-
 export const api = {
   auth: {
     /** POST /auth/login */

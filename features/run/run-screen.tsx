@@ -1,7 +1,8 @@
 import { ExpiredSessionRedirect } from '@/features/auth/expired-session-redirect';
 import { isSessionExpired, useMe } from '@/features/auth/use-me';
 import { useHomeNotice } from '@/features/home/home-notice';
-import { clockTime, dayKey } from '@/features/home/run-time';
+import { dayKey } from '@/features/home/run-time';
+import { useClockTime } from '@/shared/lib/use-clock-format';
 import { useRuns } from '@/features/home/use-runs';
 import { AnswerDisplay, type AnswerView } from '@/features/run/answer-display';
 import { CommentSheet } from '@/features/run/comment-sheet';
@@ -9,13 +10,17 @@ import { AiVerdict } from '@/features/run/ai-verdict';
 import { PhotoRow } from '@/features/run/photo-row';
 import { RunProgressCard } from '@/features/run/run-progress';
 import { TaskRow, TaskRowsSkeleton } from '@/features/run/task-row';
-import { useAnswerTask } from '@/features/run/use-answer-task';
+import {
+  useAnswerTask,
+  useWaitingAnswers,
+} from '@/features/run/use-answer-task';
 import { useCountdown } from '@/features/run/use-countdown';
 import { useImageUpload } from '@/features/run/use-image-upload';
 import { useRun } from '@/features/run/use-run';
 import { ReadingField, parseReading } from '@/features/run/reading-field';
 import { YesNo } from '@/features/run/yes-no';
 import { PushedScreen } from '@/features/shell/pushed-screen';
+import { ApiError } from '@/shared/api/http';
 import { type RunTask } from '@/shared/api/types';
 import { Banner } from '@/shared/components/ui/banner';
 import { RetryBanner } from '@/shared/components/retry-banner';
@@ -46,12 +51,14 @@ export function RunScreen() {
   const runId = Number(id);
   const { data: me, isError: meError, error: meErr } = useMe();
   const t = useT();
+  const clockTime = useClockTime();
   const router = useRouter();
   const now = useNow(15_000);
   const query = useRun(runId);
   const listed = useRuns().data?.find((run) => run.id === runId);
   const setNotice = useHomeNotice((state) => state.setNotice);
   const answer = useAnswerTask(runId);
+  const waitingIds = useWaitingAnswers();
   const scrollRef = React.useRef<ScrollView>(null);
   const rowY = React.useRef(new Map<number, number>());
   const listY = React.useRef(0);
@@ -78,6 +85,8 @@ export function RunScreen() {
   const [changing, setChanging] = React.useState<ReadonlySet<number>>(
     () => new Set(),
   );
+  /** A reading per task that is queued or being sent (TODO B29). */
+  const sentReading = React.useRef(new Map<number, number>());
   const [pendingPhotoTask, setPendingPhotoTask] = React.useState<number | null>(
     null,
   );
@@ -102,6 +111,8 @@ export function RunScreen() {
   }
 
   const answered = tasks.filter((task) => task.answered_at !== null);
+  // Shown answered on the row, but still on the phone (TODO B27).
+  const waiting = answered.filter((task) => waitingIds.has(task.id)).length;
   const unanswered = tasks.filter((task) => task.answered_at === null);
   const complete = tasks.length > 0 && unanswered.length === 0;
 
@@ -155,7 +166,18 @@ export function RunScreen() {
         ? { kind: 'yes', label: t('run.yes'), comment: task.comment }
         : { kind: 'no', label: t('run.no'), comment: task.comment };
     }
-    const inRange = task.outcome !== 'FAIL';
+    // An answer the platform has not taken yet (queued or on its way) has no
+    // `answered_by`, and its `outcome` still belongs to the reading before it.
+    // Its flag is worked out from the reading shown, as the comment rule is
+    // (B35); a landed answer keeps the platform's verdict.
+    const reading = task.answer_number ?? 0;
+    const inRange =
+      task.answered_by === null
+        ? !(
+            (task.min_value !== null && reading < task.min_value) ||
+            (task.max_value !== null && reading > task.max_value)
+          )
+        : task.outcome !== 'FAIL';
     return {
       kind: 'reading',
       value: `${signed(task.answer_number ?? 0)} ${task.unit ?? ''}`.trim(),
@@ -227,7 +249,18 @@ export function RunScreen() {
     answer.mutate(
       { taskId: task.id, request },
       {
-        onError: () => {
+        onSuccess: () => {
+          if (sentReading.current.get(task.id) === request.answer_number) {
+            sentReading.current.delete(task.id);
+          }
+        },
+        onError: (error) => {
+          // Let the same reading be sent again once it has failed.
+          sentReading.current.delete(task.id);
+          // A lost reply is not a failure: the answer stays on the row as
+          // "Waiting to send" and is sent again (TODO B20). Only a refusal
+          // reopens the row.
+          if (!(error instanceof ApiError)) return;
           // The platform's message is English only; say it in the person's language.
           const message = t('run.write-failed');
           setRowErrors((current) => ({ ...current, [task.id]: { message } }));
@@ -267,6 +300,10 @@ export function RunScreen() {
       keepAnswer(task);
       return;
     }
+    // `task` is this render's copy: the optimistic answer lands only after
+    // onMutate's await, so a second submit straight after the first (a double
+    // tap, Done then Save) still sees the old row. One reading, one write.
+    if (sentReading.current.get(task.id) === parsed) return;
     const { min_value: min, max_value: max } = task;
     const fails =
       (min !== null && parsed < min) || (max !== null && parsed > max);
@@ -276,7 +313,9 @@ export function RunScreen() {
       setSheetFor(task.id);
       return;
     }
-    writeAnswer(task, { answer_number: parsed, comment: null });
+    if (writeAnswer(task, { answer_number: parsed, comment: null })) {
+      sentReading.current.set(task.id, parsed);
+    }
   }
 
   async function saveComment(task: RunTask, text: string) {
@@ -284,6 +323,9 @@ export function RunScreen() {
       ...sheetAnswer,
       comment: text,
     });
+    if (written && sheetAnswer.answer_number !== undefined) {
+      sentReading.current.set(task.id, sheetAnswer.answer_number);
+    }
     if (written) {
       setDrafts((current) => {
         const { [task.id]: _dropping, ...rest } = current;
@@ -310,6 +352,9 @@ export function RunScreen() {
         });
 
   const showCard = Boolean(closeIso) && !(query.isError && !run);
+  // Never loaded and offline: the fetch is paused until the signal returns,
+  // so placeholder rows would never fill in. Say why instead (B36).
+  const waitingForSignal = !run && query.isPaused;
   const isAnswering = !isSupervisor && !closed && !notOpenYet;
 
   return (
@@ -329,6 +374,12 @@ export function RunScreen() {
         />
       ) : null}
 
+      {waitingForSignal ? (
+        <View className="mx-4 mb-3">
+          <Banner tone="notice" message={t('run.offline-not-loaded')} />
+        </View>
+      ) : null}
+
       {notOpenYet && openIso ? (
         <View className="mx-4 mb-3">
           <Banner
@@ -342,7 +393,7 @@ export function RunScreen() {
 
       {showCard && closeIso ? (
         <RunProgressCard
-          closes={countdown.label || closedLabelOf(closeIso, now, t)}
+          closes={countdown.label || closedLabelOf(closeIso, now, t, clockTime)}
           progressLabel={
             run
               ? `${format(t('run.answered'), {
@@ -351,10 +402,13 @@ export function RunScreen() {
                 })}${complete ? ` · ${t('home.complete')}` : ''}`
               : ''
           }
-          value={answered.length}
+          value={answered.length - waiting}
+          pending={waiting}
+          pendingLabel={format(t('home.waiting'), { n: String(waiting) })}
           total={tasks.length}
         >
-          {complete && closeIso ? (
+          {/* Only for whoever can still change them, never a watching manager (TODO B6). */}
+          {complete && isAnswering && closeIso ? (
             <Text className="text-muted-foreground mt-2 px-1 text-[13px]">
               {format(t('run.you-can-change'), {
                 time: clockTime(closeIso),
@@ -400,7 +454,7 @@ export function RunScreen() {
         </View>
       ) : null}
 
-      {!run && !query.isError ? (
+      {!run && !query.isError && !waitingForSignal ? (
         <TaskRowsSkeleton rows={5} />
       ) : run ? (
         <View
@@ -432,6 +486,11 @@ export function RunScreen() {
                     ) : undefined
                   }
                   attribution={attributionOf(task)}
+                  pendingLabel={
+                    !open && waitingIds.has(task.id)
+                      ? t('run.waiting-row')
+                      : undefined
+                  }
                   notAnsweredLabel={
                     isSupervisor && open ? t('run.not-answered') : undefined
                   }
@@ -465,6 +524,7 @@ export function RunScreen() {
                           unit={task.unit}
                           limit={limitOf(task)}
                           error={rowError?.message}
+                          savedValue={editing ? task.answer_number : null}
                           onDraftChange={(text) =>
                             setDrafts((current) => ({
                               ...current,
@@ -486,7 +546,6 @@ export function RunScreen() {
                           }
                           onCapture={() => void takePhoto(task)}
                           onRetake={() => void takePhoto(task)}
-                          onAddComment={() => setSheetFor(task.id)}
                         />
                       ) : null}
                       {editing ? (
@@ -532,6 +591,7 @@ function closedLabelOf(
   closeIso: string,
   now: number,
   t: ReturnType<typeof useT>,
+  clockTime: (iso: string) => string,
 ): string {
   return format(
     t(dayKey(closeIso, now, 'home.closes', 'home.closes-tomorrow')),

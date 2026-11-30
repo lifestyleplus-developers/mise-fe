@@ -1,3 +1,5 @@
+import { getCalendars } from 'expo-localization';
+
 /** Times of day are HH:MM, 24-hour, in the business's local time (API §1). */
 export type Clock = { hour: number; minute: number };
 
@@ -22,10 +24,19 @@ export function to24Hour(hour12: number, pm: boolean): number {
 }
 
 /**
- * Whether the phone shows a 12-hour clock. When the runtime cannot say, 12
- * hours: it is what most people reading this app expect.
+ * Whether the phone shows a 12-hour clock. Read from the phone's own setting
+ * (Android's "Use 24-hour format"), not from `Intl`, which follows the region:
+ * en-IN says 12-hour even with the switch on (TODO B34). If the phone cannot
+ * say, the region decides; if that fails too, 12 hours, which is what most
+ * people reading this app expect.
  */
 export function deviceUses12HourClock(): boolean {
+  try {
+    const uses24 = getCalendars()[0]?.uses24hourClock;
+    if (typeof uses24 === 'boolean') return !uses24;
+  } catch {
+    // Fall through to the region.
+  }
   try {
     const options = new Intl.DateTimeFormat(undefined, {
       hour: 'numeric',

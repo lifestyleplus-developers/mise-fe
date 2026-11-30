@@ -22,6 +22,21 @@ export function useFormatClock() {
   );
 }
 
+/**
+ * A moment (an ISO timestamp) as the phone shows the time, in local time: 3:30 PM
+ * on a 12-hour phone, 15:30 on a 24-hour one (TODO B7).
+ */
+export function useClockTime() {
+  const formatClock = useFormatClock();
+  return useCallback(
+    (iso: string) => {
+      const date = new Date(iso);
+      return formatClock(`${date.getHours()}:${date.getMinutes()}`);
+    },
+    [formatClock],
+  );
+}
+
 /** A window length as "1 d 2 h 30 min": days once it passes a day, then hours, then minutes. */
 export function useFormatDuration() {
   const t = useT();
