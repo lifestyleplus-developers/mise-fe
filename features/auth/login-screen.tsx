@@ -124,6 +124,11 @@ export function LoginScreen() {
           <Button
             onPress={handleSubmit}
             disabled={!canSubmit}
+            // A label of its own: without one, Android builds the description
+            // from the state alone and never clears "busy" once it ends (B33).
+            accessibilityLabel={
+              isSubmitting ? t('login.signing-in') : t('login.sign-in')
+            }
             accessibilityState={{ busy: isSubmitting }}
             className="mt-2 min-h-12 w-full"
           >
