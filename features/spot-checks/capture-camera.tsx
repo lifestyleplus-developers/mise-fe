@@ -102,7 +102,12 @@ export function CaptureCamera({
             )}
           >
             <TorchIcon className="size-5 text-white" />
-            <Text className="font-sans-semibold text-[12px] leading-tight text-white">
+            {/* One line: on a camera opened again, Android wrapped the label in
+                a box sized for one line and cut "off" (B42). */}
+            <Text
+              numberOfLines={1}
+              className="font-sans-semibold text-[12px] leading-tight text-white"
+            >
               {t(torch ? 'cam.torch-on' : 'cam.torch-off')}
             </Text>
           </Pressable>
