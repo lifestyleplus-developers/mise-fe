@@ -115,8 +115,10 @@ export function CommentSheet({
           >
             {title}
           </Text>
+          {/* Grows with its text: at a large font size the fixed height cut
+              the placeholder off (B44). Still 48 tall at the normal size. */}
           <Input
-            className="mt-3"
+            className="mt-3 h-auto min-h-12 py-2.5"
             multiline
             numberOfLines={3}
             value={draft}

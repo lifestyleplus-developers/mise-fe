@@ -39,17 +39,20 @@ const buttonVariants = cva(
         ),
         link: '',
       },
+      // A minimum height, not a fixed one: at a large font size the label is
+      // taller than the button, and a fixed height cut it off (TODO B44). At
+      // the normal size each button is exactly as tall as before.
       size: {
         default: cn(
-          'h-10 px-4 py-2 sm:h-9',
+          'min-h-10 px-4 py-2 sm:min-h-9',
           Platform.select({ web: 'has-[>svg]:px-3' }),
         ),
         sm: cn(
-          'h-9 gap-1.5 rounded-full px-3 sm:h-8',
+          'min-h-9 gap-1.5 rounded-full px-3 sm:min-h-8',
           Platform.select({ web: 'has-[>svg]:px-2.5' }),
         ),
         lg: cn(
-          'h-11 rounded-full px-6 sm:h-10',
+          'min-h-11 rounded-full px-6 py-2 sm:min-h-10',
           Platform.select({ web: 'has-[>svg]:px-4' }),
         ),
         icon: 'h-10 w-10 sm:h-9 sm:w-9',
