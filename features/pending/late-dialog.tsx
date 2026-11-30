@@ -41,9 +41,11 @@ export function LateDialog() {
           <View className="bg-warning-soft mb-4 size-12 items-center justify-center rounded-full">
             <TriangleAlert className="text-warning-soft-foreground size-6" />
           </View>
+          {/* Full width: sized to its own text in the centred card, Android
+              wrapped a title that only just fits and cut its last line (B41). */}
           <Text
             variant="h3"
-            className="text-center text-[22px] leading-tight"
+            className="w-full text-center text-[22px] leading-tight"
             accessibilityRole="header"
           >
             {title}
