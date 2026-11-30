@@ -4,6 +4,7 @@ import * as React from 'react';
 
 import { api } from '@/shared/api/client';
 import { UPLOAD_TIMEOUT_MS } from '@/shared/api/with-timeout';
+import { shrinkPhoto } from '@/shared/lib/shrink-photo';
 
 /**
  * Why an upload failed, as a code: screens decide what to say, in the person's
@@ -67,10 +68,17 @@ export function useImageUpload(options: UseImageUploadOptions = {}) {
           return null;
         }
 
-        const asset = result.assets[0];
-        if (!asset) {
+        const taken = result.assets[0];
+        if (!taken) {
           throw new UploadFailure('no_image');
         }
+        // Sent at most 1800 px on its longest side, the size the judge uses
+        // (TODO LO10). A photo that cannot be shrunk is not sent at full size.
+        const asset = {
+          uri: await shrinkPhoto(taken.uri).catch(() => {
+            throw new UploadFailure('no_image');
+          }),
+        };
 
         // The platform signs the exact size of the photograph into the upload, so
         // it must be the size of the file that is sent. `asset.fileSize` is not that
