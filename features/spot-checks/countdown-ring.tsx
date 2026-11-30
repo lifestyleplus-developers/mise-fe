@@ -34,8 +34,13 @@ export function CountdownRing({
           final ? 'border-foreground border-[6px]' : 'border-border border-2',
         )}
       >
+        {/* One line, shrunk to fit the ring when it is too wide: "265:55" or a
+            large font size wrapped the last digit onto a line of its own (B46).
+            No fixed line height: with one, Android does not shrink the text. */}
         <Text
-          className="font-sans-bold text-[44px] leading-none tracking-tight"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          className="font-sans-bold w-full px-4 text-center text-[44px] tracking-tight"
           style={{ fontVariant: ['tabular-nums'] }}
         >
           {value}

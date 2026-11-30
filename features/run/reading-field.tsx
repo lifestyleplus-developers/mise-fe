@@ -73,7 +73,7 @@ export function ReadingField({
       <View className="flex-row items-center">
         <Input
           className={cn(
-            'min-h-11 flex-1',
+            'flex-1',
             invalid &&
               'border-destructive-soft-foreground focus:border-destructive-soft-foreground focus:ring-destructive-soft-foreground',
           )}

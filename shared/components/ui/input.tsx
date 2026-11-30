@@ -7,8 +7,11 @@ function Input({
 }: React.ComponentProps<typeof TextInput> & React.RefAttributes<TextInput>) {
   return (
     <TextInput
+      // A minimum height, not a fixed one: at a large font size the text is
+      // taller than the field, and a fixed height cut it off (TODO B47). At the
+      // normal size a field is exactly as tall as before, 48.
       className={cn(
-        'border-input-edge bg-muted text-foreground placeholder:text-muted-foreground h-12 w-full flex-row items-center rounded-2xl border px-4 font-sans text-base',
+        'border-input-edge bg-muted text-foreground placeholder:text-muted-foreground min-h-12 w-full flex-row items-center rounded-2xl border px-4 font-sans text-base',
         'focus:border-ring focus:ring-ring focus:ring-2',
         props.editable === false &&
           cn(
