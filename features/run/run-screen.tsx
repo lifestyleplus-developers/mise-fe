@@ -352,6 +352,9 @@ export function RunScreen() {
         });
 
   const showCard = Boolean(closeIso) && !(query.isError && !run);
+  // Never loaded and offline: the fetch is paused until the signal returns,
+  // so placeholder rows would never fill in. Say why instead (B36).
+  const waitingForSignal = !run && query.isPaused;
   const isAnswering = !isSupervisor && !closed && !notOpenYet;
 
   return (
@@ -369,6 +372,12 @@ export function RunScreen() {
           onRetry={() => void query.refetch()}
           retrying={query.isRefetching}
         />
+      ) : null}
+
+      {waitingForSignal ? (
+        <View className="mx-4 mb-3">
+          <Banner tone="notice" message={t('run.offline-not-loaded')} />
+        </View>
       ) : null}
 
       {notOpenYet && openIso ? (
@@ -445,7 +454,7 @@ export function RunScreen() {
         </View>
       ) : null}
 
-      {!run && !query.isError ? (
+      {!run && !query.isError && !waitingForSignal ? (
         <TaskRowsSkeleton rows={5} />
       ) : run ? (
         <View

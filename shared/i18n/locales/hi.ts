@@ -53,6 +53,7 @@ export const hi = {
   'run.you': 'आप',
   'run.waiting-row': 'भेजा जाना बाकी',
   'run.closed-at': '{name} {time} बजे बंद हो गया।',
+  'run.offline-not-loaded': 'आप ऑफ़लाइन हैं। ऑनलाइन होते ही कार्य दिखेंगे।',
   'run.closed': '{time} बजे बंद हो चुका',
   'run.not-answered-count.one': '1 का जवाब बाकी',
   'run.not-answered-count.many': '{n} के जवाब बाकी',

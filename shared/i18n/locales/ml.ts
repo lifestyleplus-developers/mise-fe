@@ -54,6 +54,8 @@ export const ml = {
   'run.you': 'നിങ്ങൾ',
   'run.waiting-row': 'അയയ്ക്കാൻ ബാക്കി',
   'run.closed-at': '{name} {time}-ന് അടച്ചു.',
+  'run.offline-not-loaded':
+    'നിങ്ങൾ ഓഫ്‌ലൈനിലാണ്. വീണ്ടും ഓൺലൈനിൽ വരുമ്പോൾ ടാസ്‌ക്കുകൾ കാണാം.',
   'run.closed': '{time}-ന് അടച്ചു',
   'run.not-answered-count.one': '1 ഉത്തരം ബാക്കി',
   'run.not-answered-count.many': '{n} ഉത്തരങ്ങൾ ബാക്കി',

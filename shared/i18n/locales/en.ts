@@ -89,6 +89,8 @@ export const en = {
   'run.you': 'You',
   'run.waiting-row': 'Waiting to send',
   'run.closed-at': '{name} closed at {time}.',
+  'run.offline-not-loaded':
+    "You're offline. The tasks will show when you're back online.",
   'run.closed': 'Closed {time}',
   'run.not-answered-count.one': '1 not answered',
   'run.not-answered-count.many': '{n} not answered',

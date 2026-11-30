@@ -53,6 +53,8 @@ export const kn = {
   'run.you': 'ನೀವು',
   'run.waiting-row': 'ಕಳುಹಿಸಲು ಬಾಕಿ',
   'run.closed-at': '{name} {time} ಕ್ಕೆ ಮುಚ್ಚಿದೆ.',
+  'run.offline-not-loaded':
+    'ನೀವು ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿದ್ದೀರಿ. ಮತ್ತೆ ಆನ್‌ಲೈನ್‌ಗೆ ಬಂದಾಗ ಕಾರ್ಯಗಳು ಕಾಣಿಸುತ್ತವೆ.',
   'run.closed': '{time} ಕ್ಕೆ ಮುಚ್ಚಿದೆ',
   'run.not-answered-count.one': '1 ಉತ್ತರ ಬಾಕಿ',
   'run.not-answered-count.many': '{n} ಉತ್ತರಗಳು ಬಾಕಿ',
