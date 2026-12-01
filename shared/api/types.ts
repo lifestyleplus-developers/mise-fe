@@ -1052,6 +1052,9 @@ export type ChecklistHistoryRow = {
   missed_count: number;
   failed_count: number;
   rushed: boolean;
+  /** The issue this period raised, or null if it raised none. */
+  incident_id: number | null;
+  incident_status: IncidentStatus | null;
 };
 
 /**

@@ -4,7 +4,6 @@ import { ApiError } from '@/shared/api/client';
 import type {
   ChecklistHistoryRow,
   ChecklistOutletsReport,
-  Incident,
 } from '@/shared/api/types';
 import { EmptyState } from '@/shared/components/empty-state';
 import { RetryBanner } from '@/shared/components/retry-banner';
@@ -28,11 +27,7 @@ import { Pressable, View } from 'react-native';
 import { Skeleton } from '@/shared/components/skeleton';
 import { TaskRowsSkeleton } from '@/features/run/task-row';
 
-import {
-  useChecklistHistory,
-  useChecklistIssues,
-  useChecklistOutlets,
-} from './use-analytics';
+import { useChecklistHistory, useChecklistOutlets } from './use-analytics';
 import { ScoreChart } from './score-chart';
 
 /** A score from 0 to 1 as a whole percentage. */
@@ -280,7 +275,6 @@ function OverTime({
   const language = useLanguageStore((state) => state.language);
   const history = useChecklistHistory(checklistId, assignmentId);
   const rows = history.data?.pages.flatMap((page) => page.results) ?? [];
-  const issues = useChecklistIssues(checklistId, rows.length > 0);
 
   // A period closed at the platform's own scoring, so `score` is null only
   // while it is still being judged; those have no point on the line.
@@ -354,7 +348,6 @@ function OverTime({
                 row={row}
                 first={index === 0}
                 date={day(row)}
-                incident={issues.data?.get(row.run_id)}
               />
             ))}
           </View>
@@ -380,16 +373,16 @@ function PeriodRow({
   row,
   first,
   date,
-  incident,
 }: {
   row: ChecklistHistoryRow;
   first: boolean;
   date: string;
-  incident?: Incident;
 }) {
   const t = useT();
   const router = useRouter();
-  const resolved = incident?.status === 'RESOLVED';
+  const incidentId = row.incident_id;
+  const incident = incidentId !== null;
+  const resolved = row.incident_status === 'RESOLVED';
 
   const marks = (
     <View className="mt-0.5 flex-row flex-wrap items-center gap-x-3 gap-y-1">
@@ -438,13 +431,13 @@ function PeriodRow({
   );
   const frame = `min-h-14 flex-row items-start gap-3 px-4 py-3 ${first ? '' : 'border-border border-t'}`;
 
-  return incident ? (
+  return incidentId !== null ? (
     <Pressable
       accessibilityRole="button"
       onPress={() =>
         router.push({
           pathname: '/issues/[id]',
-          params: { id: incident.id },
+          params: { id: incidentId },
         })
       }
       className={`${frame} active:bg-accent`}
