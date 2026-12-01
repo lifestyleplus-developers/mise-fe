@@ -84,6 +84,12 @@ export type MeResponse = {
     cl_admin_assignments: number[];
     cl_imp_assignments: number[];
     attendance_configs: number[];
+    /**
+     * Archived configs the user still manages: nothing to mark, but their past
+     * sessions can be read (TODO #14). Optional only because an identity saved
+     * before the field existed may be read back from storage.
+     */
+    archived_attendance_configs?: number[];
     inventory_outlets: number[];
     spot_check_outlets: number[];
   };

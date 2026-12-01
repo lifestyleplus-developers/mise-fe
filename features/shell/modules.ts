@@ -43,7 +43,11 @@ export function moduleGroups(me: MeResponse): ModuleGroup[] {
 
   const attendanceOn = modules.attendance_outlets.length > 0;
   const attendanceManager = memberships.attendance_configs.length > 0;
+  // A manager whose configs are all archived still reads their past sessions.
+  const pastManager =
+    (memberships.archived_attendance_configs ?? []).length > 0;
   const attendanceReader = attendanceOn && (attendanceManager || admin);
+  const historyReader = attendanceReader || (attendanceOn && pastManager);
 
   const inventoryOn = modules.inventory;
   const inventoryReader =
@@ -64,7 +68,7 @@ export function moduleGroups(me: MeResponse): ModuleGroup[] {
           },
         ]
       : []),
-    ...(attendanceReader
+    ...(historyReader
       ? [
           {
             id: 'history',
@@ -72,6 +76,10 @@ export function moduleGroups(me: MeResponse): ModuleGroup[] {
             label: 'modules.history' as const,
             href: '/attendance/history' as const,
           },
+        ]
+      : []),
+    ...(attendanceReader
+      ? [
           {
             id: 'roster',
             icon: Users,

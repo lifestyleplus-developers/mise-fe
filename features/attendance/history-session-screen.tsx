@@ -44,7 +44,7 @@ export function HistorySessionScreen() {
   const language = useLanguageStore((state) => state.language);
   const formatClock = useFormatClock();
   const { data: me } = useMe();
-  const outlets = useAttendanceOutlets();
+  const outlets = useAttendanceOutlets({ includePast: true });
   const query = useAttendanceSession(Number(id));
   const pull = usePullToRefresh(query.refetch);
   const setModulesNotice = useModulesNotice((state) => state.setNotice);
