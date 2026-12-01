@@ -130,6 +130,7 @@ export function IssuesScreen() {
               key={incident.id}
               incident={incident}
               waiting={waiting.has(incident.id)}
+              showManagers={canAdminister(me.user.tenant_role)}
               onPress={() =>
                 router.push({
                   pathname: '/issues/[id]',

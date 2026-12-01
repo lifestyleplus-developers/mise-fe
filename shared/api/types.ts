@@ -994,6 +994,8 @@ export type IncidentStatus = 'OPEN' | 'RESOLVED';
 export type Incident = {
   id: number;
   run_id: number;
+  /** The checklist at this outlet: where its team is changed. Optional as `cl_admins`. */
+  assignment_id?: number;
   checklist: NamedRef;
   outlet: NamedRef;
   window_open: string;
@@ -1006,6 +1008,12 @@ export type Incident = {
   resolved_by: PersonRef | null;
   resolved_at: string | null;
   created_at: string;
+  /**
+   * The Checklist Managers who resolve it, by name; empty when there are none.
+   * Optional only because an issue saved before the field existed may be read
+   * back from storage.
+   */
+  cl_admins?: PersonRef[];
 };
 
 /** GET /incidents/{id} — adds every failed and missed task, in position order. */

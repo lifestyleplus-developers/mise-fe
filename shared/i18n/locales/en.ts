@@ -1043,6 +1043,11 @@ export const en = {
   'risk.empty': 'Nothing at risk in the last 24 hours.',
   'risk.failed': "Couldn't load. Can't reach mise.",
   'iss.no-manager': 'No Checklist Manager',
+  'iss.who-one': '{a} resolves this issue.',
+  'iss.who-two': '{a} or {b} resolves this issue.',
+  'iss.no-manager-line': 'No Checklist Manager. Add one in Team.',
+  'iss.team': 'Team',
+  'iss.forbidden': 'Only {name} can resolve this issue.',
   'ovs.today': 'Today · {date}',
   'ovs.no-score': 'No score yet',
   'ovs.empty':

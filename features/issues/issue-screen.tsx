@@ -14,7 +14,7 @@ import { formatDay, toDay } from '@/shared/lib/date-range';
 import { isoToClock } from '@/shared/lib/time';
 import { useFormatClock } from '@/shared/lib/use-clock-format';
 import { useLanguageStore } from '@/shared/stores/language-store';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   Camera,
   Check,
@@ -22,6 +22,7 @@ import {
   CircleX,
   Clock,
   Hourglass,
+  Users,
   Zap,
 } from 'lucide-react-native';
 import * as React from 'react';
@@ -146,6 +147,7 @@ export function IssueScreen() {
   const incidentId = Number(id);
   const { data: me } = useMe();
   const t = useT();
+  const router = useRouter();
   const language = useLanguageStore((state) => state.language);
   const formatClock = useFormatClock();
   const query = useIncident(incidentId);
@@ -192,6 +194,16 @@ export function IssueScreen() {
         onError: (error) => {
           if (error instanceof ApiError && error.status === 404) {
             setGoneAfterResolve(true);
+          } else if (
+            error instanceof ApiError &&
+            error.status === 403 &&
+            incident?.cl_admins?.[0]
+          ) {
+            setNotice(
+              format(t('iss.forbidden'), {
+                name: incident.cl_admins[0].full_name,
+              }),
+            );
           } else {
             setNotice(t('iss.detail-failed'));
           }
@@ -238,6 +250,30 @@ export function IssueScreen() {
   const assessing =
     incident?.tasks.filter((task) => task.outcome === 'PENDING_JUDGEMENT') ??
     [];
+
+  // Who resolves it (ISS-02), for someone who reads but does not resolve: "A or B
+  // resolves this issue.", or with nobody, a way to the team to add one.
+  const managers = incident?.cl_admins?.map((person) => person.full_name) ?? [];
+  const whoLine =
+    managers.length === 0
+      ? null
+      : managers.length === 1
+        ? format(t('iss.who-one'), { a: managers[0] })
+        : format(t('iss.who-two'), {
+            a: managers.slice(0, -1).join(', '),
+            b: managers[managers.length - 1],
+          });
+  const openTeam = () => {
+    if (incident?.assignment_id === undefined) return;
+    router.push({
+      pathname: '/assignments/[id]/members',
+      params: {
+        id: incident.assignment_id,
+        checklist: incident.checklist.name,
+        outlet: incident.outlet.name,
+      },
+    });
+  };
 
   const resolvedLine =
     incident?.status === 'RESOLVED' && incident.resolved_at ? (
@@ -344,7 +380,21 @@ export function IssueScreen() {
                   <Text>{t('iss.mark-resolved')}</Text>
                 </Button>
               </View>
-            ) : null}
+            ) : incident.cl_admins === undefined ? null : whoLine ? (
+              <Text className="text-muted-foreground text-[14px] leading-snug">
+                {whoLine}
+              </Text>
+            ) : (
+              <View className="flex-row flex-wrap items-center gap-x-3 gap-y-2">
+                <Text className="text-muted-foreground min-w-0 flex-1 text-[14px] leading-snug">
+                  {t('iss.no-manager-line')}
+                </Text>
+                <Button variant="outline" onPress={openTeam}>
+                  <Users className="text-foreground size-4" />
+                  <Text>{t('iss.team')}</Text>
+                </Button>
+              </View>
+            )}
           </View>
         </View>
       )}
