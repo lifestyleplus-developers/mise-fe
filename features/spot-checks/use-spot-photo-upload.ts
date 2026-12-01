@@ -73,37 +73,30 @@ async function transfer(draft: PhotoDraft, submit: Submit): Promise<void> {
     if (gone()) return;
 
     try {
-      // The mock hands out `mock://` locations there is nothing to PUT to; one
-      // handed out as `mock://refuse` stands for storage turning the bytes away.
-      if (sign.upload_url.startsWith('mock://refuse')) {
-        throw new Error('Upload failed');
-      }
-      if (!sign.upload_url.startsWith('mock://')) {
-        // The file is sent as it is, and the phone sets Content-Length from it;
-        // sending the signed length by hand as well risks a duplicate header.
-        const { 'Content-Length': _length, ...headers } = sign.headers;
-        let timer: ReturnType<typeof setTimeout> | undefined;
-        const timedOut = new Promise<never>((_, reject) => {
-          timer = setTimeout(
-            () => reject(new Error('Upload failed')),
-            UPLOAD_TIMEOUT_MS,
-          );
-        });
-        try {
-          const response = await Promise.race([
-            FileSystem.uploadAsync(sign.upload_url, draft.uri, {
-              httpMethod: sign.method,
-              uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT,
-              headers: { 'Content-Type': 'image/jpeg', ...headers },
-            }),
-            timedOut,
-          ]);
-          if (response.status < 200 || response.status >= 300) {
-            throw new Error('Upload failed');
-          }
-        } finally {
-          clearTimeout(timer);
+      // The file is sent as it is, and the phone sets Content-Length from it;
+      // sending the signed length by hand as well risks a duplicate header.
+      const { 'Content-Length': _length, ...headers } = sign.headers;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const timedOut = new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error('Upload failed')),
+          UPLOAD_TIMEOUT_MS,
+        );
+      });
+      try {
+        const response = await Promise.race([
+          FileSystem.uploadAsync(sign.upload_url, draft.uri, {
+            httpMethod: sign.method,
+            uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT,
+            headers: { 'Content-Type': 'image/jpeg', ...headers },
+          }),
+          timedOut,
+        ]);
+        if (response.status < 200 || response.status >= 300) {
+          throw new Error('Upload failed');
         }
+      } finally {
+        clearTimeout(timer);
       }
     } catch (error) {
       update(draft.id, {

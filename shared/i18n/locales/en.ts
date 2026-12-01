@@ -769,7 +769,6 @@ export const en = {
   'inv.mgr-add': 'Add',
   'inv.mgr-add-title': 'Add Inventory Manager',
   'inv.mgr-none': 'No Inventory Managers yet.',
-  'inv.mgr-unavailable': 'Appointing is not available yet.',
   'inv.mgr-already': 'Already an Inventory Manager here',
 
   // INV-02: item page.
@@ -1014,7 +1013,6 @@ export const en = {
   'iss.show': 'Show',
   'iss.n-failed': '{n} failed',
   'iss.n-missed': '{n} missed',
-  'iss.n-assessing': '{n} being assessed',
   'iss.rushed': 'Rushed',
   'iss.waiting': 'Resolved · waiting to send',
   'iss.resolved-by': 'Resolved by {name} · {when}',

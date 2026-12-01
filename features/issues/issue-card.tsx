@@ -12,7 +12,6 @@ import {
   CircleMinus,
   CircleX,
   Clock,
-  Hourglass,
   Zap,
 } from 'lucide-react-native';
 import * as React from 'react';
@@ -79,15 +78,6 @@ export function IssueCard({ incident, waiting, onPress }: IssueCardProps) {
   } else {
     if (incident.rushed) {
       marks.push({ key: 'rushed', icon: Zap, text: t('iss.rushed') });
-    }
-    if (incident.assessing_count) {
-      marks.push({
-        key: 'assessing',
-        icon: Hourglass,
-        text: format(t('iss.n-assessing'), {
-          n: String(incident.assessing_count),
-        }),
-      });
     }
     if (waiting) {
       marks.push({

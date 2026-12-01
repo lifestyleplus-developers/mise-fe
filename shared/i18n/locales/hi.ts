@@ -770,7 +770,6 @@ export const hi = {
   'inv.mgr-add': 'जोड़ें',
   'inv.mgr-add-title': 'इन्वेंटरी मैनेजर जोड़ें',
   'inv.mgr-none': 'अभी कोई इन्वेंटरी मैनेजर नहीं।',
-  'inv.mgr-unavailable': 'नियुक्ति अभी उपलब्ध नहीं है।',
   'inv.mgr-already': 'यहाँ पहले से इन्वेंटरी मैनेजर',
 
   // INV-02 (mockup wording where it has any, the rest stand-ins, pending Lifestyle's review).
@@ -1015,7 +1014,6 @@ export const hi = {
   'iss.show': 'दिखाएँ',
   'iss.n-failed': '{n} विफल',
   'iss.n-missed': '{n} छूटे',
-  'iss.n-assessing': '{n} का आकलन जारी',
   'iss.rushed': 'जल्दबाज़ी में',
   'iss.waiting': 'हल किया · भेजने के इंतज़ार में',
   'iss.resolved-by': '{name} ने हल किया · {when}',

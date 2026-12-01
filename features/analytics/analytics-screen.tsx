@@ -19,7 +19,6 @@ import {
   Check,
   ChevronRight,
   CircleX,
-  Hourglass,
   Zap,
   ChartNoAxesColumn,
 } from 'lucide-react-native';
@@ -415,14 +414,6 @@ function PeriodRow({
         <View className="flex-row items-center gap-1">
           <Zap className="text-foreground size-4" />
           <Text className="text-[13px]">{t('iss.rushed')}</Text>
-        </View>
-      ) : null}
-      {row.assessing_count ? (
-        <View className="flex-row items-center gap-1">
-          <Hourglass className="text-foreground size-4" />
-          <Text className="text-[13px]">
-            {format(t('iss.n-assessing'), { n: String(row.assessing_count) })}
-          </Text>
         </View>
       ) : null}
     </View>

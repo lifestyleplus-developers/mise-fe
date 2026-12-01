@@ -779,7 +779,6 @@ export const kn = {
   'inv.mgr-add': 'ಸೇರಿಸಿ',
   'inv.mgr-add-title': 'ಇನ್ವೆಂಟರಿ ಮ್ಯಾನೇಜರ್ ಸೇರಿಸಿ',
   'inv.mgr-none': 'ಇನ್ನೂ ಇನ್ವೆಂಟರಿ ಮ್ಯಾನೇಜರ್‌ಗಳಿಲ್ಲ.',
-  'inv.mgr-unavailable': 'ನೇಮಕ ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ.',
   'inv.mgr-already': 'ಇಲ್ಲಿ ಈಗಾಗಲೇ ಇನ್ವೆಂಟರಿ ಮ್ಯಾನೇಜರ್',
 
   // INV-02 (mockup wording where it has any, the rest stand-ins, pending Lifestyle's review).
@@ -1022,7 +1021,6 @@ export const kn = {
   'iss.show': 'ತೋರಿಸಿ',
   'iss.n-failed': '{n} ವಿಫಲ',
   'iss.n-missed': '{n} ತಪ್ಪಿದೆ',
-  'iss.n-assessing': '{n} ಮೌಲ್ಯಮಾಪನದಲ್ಲಿ',
   'iss.rushed': 'ಅವಸರದಲ್ಲಿ',
   'iss.waiting': 'ಬಗೆಹರಿಸಲಾಗಿದೆ · ಕಳುಹಿಸಲು ಕಾಯುತ್ತಿದೆ',
   'iss.resolved-by': '{name} ಬಗೆಹರಿಸಿದರು · {when}',

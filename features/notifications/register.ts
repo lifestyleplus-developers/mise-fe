@@ -3,7 +3,6 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { api } from '@/shared/api/client';
-import { USE_REAL_API } from '@/shared/api/http';
 
 /**
  * Remote push needs a development build: Expo Go on Android dropped it in
@@ -33,11 +32,11 @@ export async function askSystem(): Promise<boolean> {
 
 /**
  * Give the platform this phone's Expo push token. Quietly does nothing when it
- * cannot: no permission, a simulator (no token), the mock, or the platform
+ * cannot: no permission, a simulator (no token), or the platform
  * refusing. A person must still be able to use the app without notifications.
  */
 export async function registerPushToken(): Promise<void> {
-  if (!USE_REAL_API || !pushSupported) return;
+  if (!pushSupported) return;
   try {
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync('default', {

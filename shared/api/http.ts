@@ -12,19 +12,16 @@ const API_BASE_URL = (process.env.EXPO_PUBLIC_API_BASE_URL ?? '').replace(
   '',
 );
 
-/** True when a server address is set; otherwise the app runs on the mock. */
-export const USE_REAL_API = API_BASE_URL !== '';
-
-// The mock is for development only. A release build with no address would look
-// like it works, on the mock's people and its password, so it refuses to start.
-if (!__DEV__ && !USE_REAL_API) {
+// There is no offline stand-in: without an address the app cannot work, so it
+// refuses to start and says where to set it.
+if (API_BASE_URL === '') {
   throw new Error(
-    'EXPO_PUBLIC_API_BASE_URL is not set in this build. Set it in the profile env in eas.json.',
+    'EXPO_PUBLIC_API_BASE_URL is not set. Set it in .env for local work, or in the profile env in eas.json for a build.',
   );
 }
 
 /**
- * An error answer from the platform, or from the mock standing in for it.
+ * An error answer from the platform.
  * Screens switch on `body.error.code` and `status`, never on the message.
  */
 export class ApiError extends Error {

@@ -794,7 +794,6 @@ export const ml = {
   'inv.mgr-add': 'ചേർക്കുക',
   'inv.mgr-add-title': 'ഇൻവെന്ററി മാനേജരെ ചേർക്കുക',
   'inv.mgr-none': 'ഇതുവരെ ഇൻവെന്ററി മാനേജർമാരില്ല.',
-  'inv.mgr-unavailable': 'നിയമനം ഇതുവരെ ലഭ്യമല്ല.',
   'inv.mgr-already': 'ഇവിടെ ഇതിനകം ഇൻവെന്ററി മാനേജർ',
 
   // INV-02 (mockup wording where it has any, the rest stand-ins, pending Lifestyle's review).
@@ -1042,7 +1041,6 @@ export const ml = {
   'iss.show': 'കാണിക്കുക',
   'iss.n-failed': '{n} പരാജയം',
   'iss.n-missed': '{n} വിട്ടുപോയി',
-  'iss.n-assessing': '{n} വിലയിരുത്തുന്നു',
   'iss.rushed': 'തിടുക്കത്തിൽ',
   'iss.waiting': 'പരിഹരിച്ചു · അയയ്ക്കാൻ കാത്തിരിക്കുന്നു',
   'iss.resolved-by': '{name} പരിഹരിച്ചു · {when}',

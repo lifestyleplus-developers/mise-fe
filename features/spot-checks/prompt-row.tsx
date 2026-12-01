@@ -90,8 +90,7 @@ type PromptRowProps = {
   first?: boolean;
 };
 
-const drawable = (uri: string | null | undefined): uri is string =>
-  !!uri && !uri.startsWith('mock://');
+const drawable = (uri: string | null | undefined): uri is string => !!uri;
 
 function ActionPill({
   label,

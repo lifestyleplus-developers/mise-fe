@@ -98,34 +98,30 @@ export function useImageUpload(options: UseImageUploadOptions = {}) {
           content_length: size,
         });
 
-        // The mock backend hands out `mock://` locations there is nothing to
-        // PUT to; skip the transfer and keep the rest of the flow real.
-        if (!sign.upload_url.startsWith('mock://')) {
-          // The file is sent as it is, and the phone sets Content-Length from it;
-          // sending the signed length by hand as well risks a duplicate header.
-          const { 'Content-Length': _length, ...headers } = sign.headers;
-          let timer: ReturnType<typeof setTimeout> | undefined;
-          const timedOut = new Promise<never>((_, reject) => {
-            timer = setTimeout(
-              () => reject(new UploadFailure('upload_failed')),
-              UPLOAD_TIMEOUT_MS,
-            );
-          });
-          try {
-            const response = await Promise.race([
-              FileSystem.uploadAsync(sign.upload_url, asset.uri, {
-                httpMethod: sign.method,
-                uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT,
-                headers: { 'Content-Type': 'image/jpeg', ...headers },
-              }),
-              timedOut,
-            ]);
-            if (response.status < 200 || response.status >= 300) {
-              throw new UploadFailure('upload_failed');
-            }
-          } finally {
-            clearTimeout(timer);
+        // The file is sent as it is, and the phone sets Content-Length from it;
+        // sending the signed length by hand as well risks a duplicate header.
+        const { 'Content-Length': _length, ...headers } = sign.headers;
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const timedOut = new Promise<never>((_, reject) => {
+          timer = setTimeout(
+            () => reject(new UploadFailure('upload_failed')),
+            UPLOAD_TIMEOUT_MS,
+          );
+        });
+        try {
+          const response = await Promise.race([
+            FileSystem.uploadAsync(sign.upload_url, asset.uri, {
+              httpMethod: sign.method,
+              uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT,
+              headers: { 'Content-Type': 'image/jpeg', ...headers },
+            }),
+            timedOut,
+          ]);
+          if (response.status < 200 || response.status >= 300) {
+            throw new UploadFailure('upload_failed');
           }
+        } finally {
+          clearTimeout(timer);
         }
 
         setState((prev) => ({

@@ -4,7 +4,6 @@ import {
   useRemoveInventoryManager,
 } from '@/features/inventory/use-inventory-managers';
 import { useUsers } from '@/features/users/use-users';
-import { NotBuiltError } from '@/shared/api/client';
 import type { InventoryManager } from '@/shared/api/types';
 import { Avatar } from '@/shared/components/avatar';
 import { ConfirmDialog } from '@/shared/components/confirm-dialog';
@@ -33,8 +32,6 @@ function ManagersSheet({ outletId, outletName, onClose }: ManagersSheetProps) {
   const [picking, setPicking] = React.useState(false);
   const [removing, setRemoving] = React.useState<InventoryManager | null>(null);
 
-  // Appointing has no endpoint on the platform yet: say so, and leave it off.
-  const unavailable = managers.error instanceof NotBuiltError;
   const list = managers.data ?? [];
 
   if (picking) {
@@ -55,14 +52,7 @@ function ManagersSheet({ outletId, outletName, onClose }: ManagersSheetProps) {
         onDismiss={onClose}
         footer={
           <View className="gap-2">
-            {unavailable ? (
-              <Banner tone="notice" message={t('inv.mgr-unavailable')} />
-            ) : null}
-            <Button
-              className="w-full"
-              disabled={unavailable}
-              onPress={() => setPicking(true)}
-            >
+            <Button className="w-full" onPress={() => setPicking(true)}>
               <UserPlus className="text-primary-foreground size-5" />
               <Text>{t('inv.mgr-add')}</Text>
             </Button>
@@ -74,7 +64,7 @@ function ManagersSheet({ outletId, outletName, onClose }: ManagersSheetProps) {
       >
         {managers.isPending ? (
           <ActivityIndicator />
-        ) : managers.isError && !unavailable ? (
+        ) : managers.isError ? (
           <Banner
             tone="error"
             message={`${t('admin.save-failed')} ${t('common.offline')}`}
@@ -99,7 +89,7 @@ function ManagersSheet({ outletId, outletName, onClose }: ManagersSheetProps) {
                 <Button
                   variant="outline"
                   size="sm"
-                  disabled={unavailable || remove.isPending}
+                  disabled={remove.isPending}
                   accessibilityLabel={format(t('inv.mgr-remove-title'), {
                     name: person.full_name,
                     outlet: outletName,
