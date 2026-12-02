@@ -53,7 +53,9 @@ export async function registerPushToken(): Promise<void> {
       projectId ? { projectId } : undefined,
     );
     await api.auth.setPushToken(data);
-  } catch {
-    // Offline, a simulator, or no Firebase/APNs credentials yet.
+  } catch (error) {
+    // Offline, a simulator, or no Firebase/APNs credentials yet. Never block the
+    // user, but say why in development so a missing token is not invisible.
+    if (__DEV__) console.warn('Push token registration failed:', error);
   }
 }

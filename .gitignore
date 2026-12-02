@@ -41,3 +41,8 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Firebase: client config and the FCM service-account key (a real secret)
+google-services.json
+*-firebase-adminsdk-*.json
+mise-*-*.json
