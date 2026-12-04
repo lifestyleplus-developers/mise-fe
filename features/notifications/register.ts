@@ -30,13 +30,37 @@ export async function askSystem(): Promise<boolean> {
   return status === 'granted';
 }
 
+/** The device token last seen, so a repeat of the same one is ignored. */
+let lastDeviceToken: string | null = null;
+let inFlight: Promise<void> | null = null;
+
+/**
+ * For `addPushTokenListener`. On iOS every token fetch makes the system hand the
+ * token over again, which fires this listener. Re-registering on every call
+ * looped forever, so only a token that is actually new is sent.
+ */
+export function onDevicePushToken(token: Notifications.DevicePushToken): void {
+  const value = String(token.data);
+  if (value === lastDeviceToken) return;
+  lastDeviceToken = value;
+  void registerPushToken();
+}
+
 /**
  * Give the platform this phone's Expo push token. Quietly does nothing when it
  * cannot: no permission, a simulator (no token), or the platform
  * refusing. A person must still be able to use the app without notifications.
  */
-export async function registerPushToken(): Promise<void> {
-  if (!pushSupported) return;
+export function registerPushToken(): Promise<void> {
+  if (!pushSupported) return Promise.resolve();
+  // Calls that overlap share one round trip.
+  inFlight ??= sendPushToken().finally(() => {
+    inFlight = null;
+  });
+  return inFlight;
+}
+
+async function sendPushToken(): Promise<void> {
   try {
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync('default', {
@@ -49,9 +73,13 @@ export async function registerPushToken(): Promise<void> {
       Constants.expoConfig?.extra as
         { eas?: { projectId?: string } } | undefined
     )?.eas?.projectId;
-    const { data } = await Notifications.getExpoPushTokenAsync(
-      projectId ? { projectId } : undefined,
-    );
+    const devicePushToken = await Notifications.getDevicePushTokenAsync();
+    lastDeviceToken = String(devicePushToken.data);
+    // Passing the device token stops Expo from fetching it a second time.
+    const { data } = await Notifications.getExpoPushTokenAsync({
+      ...(projectId ? { projectId } : {}),
+      devicePushToken,
+    });
     await api.auth.setPushToken(data);
   } catch (error) {
     // Offline, a simulator, or no Firebase/APNs credentials yet. Never block the
