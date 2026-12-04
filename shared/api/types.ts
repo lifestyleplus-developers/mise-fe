@@ -40,7 +40,7 @@ export type LoginRequest = {
   tenant_id?: number;
 };
 
-/** POST /auth/login → 200. Real tokens; the mock issues opaque placeholders. */
+/** POST /auth/login → 200. */
 export type LoginResponse = {
   access: string;
   refresh: string;
@@ -84,6 +84,12 @@ export type MeResponse = {
     cl_admin_assignments: number[];
     cl_imp_assignments: number[];
     attendance_configs: number[];
+    /**
+     * Archived configs the user still manages: nothing to mark, but their past
+     * sessions can be read (TODO #14). Optional only because an identity saved
+     * before the field existed may be read back from storage.
+     */
+    archived_attendance_configs?: number[];
     inventory_outlets: number[];
     spot_check_outlets: number[];
   };
@@ -747,8 +753,7 @@ export type InventoryManager = {
 };
 
 // ---------------------------------------------------------------------------
-// Week 9 — spot checks (API Contract §13, and Lamax's `apps/spotchecks`). Marked
-// "mock only" where the platform does not have the field.
+// Week 9 — spot checks (API Contract §13, and Lamax's `apps/spotchecks`).
 // ---------------------------------------------------------------------------
 
 /** An inspectable part of an outlet (Schema `area`): `/outlets/{id}/areas` and `/areas/{id}`. */
@@ -788,7 +793,7 @@ export type SpotCheckRecurrence = 'DAILY' | 'WEEKLY' | 'MONTHLY';
 
 /** What the manager is told to photograph, in order. */
 export type SpotCheckCapture = {
-  /** The platform's id, sent back on a save so the prompt stays the same one. The mock has none. */
+  /** The platform's id, sent back on a save so the prompt stays the same one. A new prompt has none. */
   id?: number;
   position: number;
   prompt: string;
@@ -799,7 +804,7 @@ export type SpotCheckCapture = {
  * the whole set. The platform lists only live items, so `is_archived` is false there.
  */
 export type SpotCheckAssertion = {
-  /** The platform's id, sent back on a save so the item stays the same one. The mock has none. */
+  /** The platform's id, sent back on a save so the item stays the same one. A new item has none. */
   id?: number;
   position: number;
   text: string;
@@ -989,6 +994,8 @@ export type IncidentStatus = 'OPEN' | 'RESOLVED';
 export type Incident = {
   id: number;
   run_id: number;
+  /** The checklist at this outlet: where its team is changed. Optional as `cl_admins`. */
+  assignment_id?: number;
   checklist: NamedRef;
   outlet: NamedRef;
   window_open: string;
@@ -1002,11 +1009,11 @@ export type Incident = {
   resolved_at: string | null;
   created_at: string;
   /**
-   * Mock only: photographs of the run still being assessed (the "1 being
-   * assessed" mark). The platform sends no such field, so it is undefined
-   * against it and the mark is simply not shown.
+   * The Checklist Managers who resolve it, by name; empty when there are none.
+   * Optional only because an issue saved before the field existed may be read
+   * back from storage.
    */
-  assessing_count?: number;
+  cl_admins?: PersonRef[];
 };
 
 /** GET /incidents/{id} — adds every failed and missed task, in position order. */
@@ -1053,8 +1060,9 @@ export type ChecklistHistoryRow = {
   missed_count: number;
   failed_count: number;
   rushed: boolean;
-  /** Mock only, like `Incident.assessing_count`. */
-  assessing_count?: number;
+  /** The issue this period raised, or null if it raised none. */
+  incident_id: number | null;
+  incident_status: IncidentStatus | null;
 };
 
 /**

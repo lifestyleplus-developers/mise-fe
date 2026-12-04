@@ -794,7 +794,6 @@ export const ml = {
   'inv.mgr-add': 'ചേർക്കുക',
   'inv.mgr-add-title': 'ഇൻവെന്ററി മാനേജരെ ചേർക്കുക',
   'inv.mgr-none': 'ഇതുവരെ ഇൻവെന്ററി മാനേജർമാരില്ല.',
-  'inv.mgr-unavailable': 'നിയമനം ഇതുവരെ ലഭ്യമല്ല.',
   'inv.mgr-already': 'ഇവിടെ ഇതിനകം ഇൻവെന്ററി മാനേജർ',
 
   // INV-02 (mockup wording where it has any, the rest stand-ins, pending Lifestyle's review).
@@ -1042,7 +1041,6 @@ export const ml = {
   'iss.show': 'കാണിക്കുക',
   'iss.n-failed': '{n} പരാജയം',
   'iss.n-missed': '{n} വിട്ടുപോയി',
-  'iss.n-assessing': '{n} വിലയിരുത്തുന്നു',
   'iss.rushed': 'തിടുക്കത്തിൽ',
   'iss.waiting': 'പരിഹരിച്ചു · അയയ്ക്കാൻ കാത്തിരിക്കുന്നു',
   'iss.resolved-by': '{name} പരിഹരിച്ചു · {when}',
@@ -1073,6 +1071,11 @@ export const ml = {
   'risk.empty': 'കഴിഞ്ഞ 24 മണിക്കൂറിൽ ഒന്നും അപകടത്തിലില്ല.',
   'risk.failed': 'ലോഡ് ചെയ്യാനായില്ല. mise-ൽ എത്താനാകുന്നില്ല.',
   'iss.no-manager': 'ചെക്ക്‌ലിസ്റ്റ് മാനേജർ ഇല്ല',
+  'iss.who-one': '{a} ഈ പ്രശ്നം പരിഹരിക്കുന്നു.',
+  'iss.who-two': '{a} അല്ലെങ്കിൽ {b} ഈ പ്രശ്നം പരിഹരിക്കുന്നു.',
+  'iss.no-manager-line': 'ചെക്ക്‌ലിസ്റ്റ് മാനേജർ ഇല്ല. ടീമിൽ ചേർക്കുക.',
+  'iss.team': 'ടീം',
+  'iss.forbidden': '{name}-ന് മാത്രമേ ഈ പ്രശ്നം പരിഹരിക്കാനാകൂ.',
   'ovs.today': 'ഇന്ന് · {date}',
   'ovs.no-score': 'ഇതുവരെ സ്കോർ ഇല്ല',
   'ovs.empty': 'ഇതുവരെ അടച്ച കാലയളവുകളില്ല. ആദ്യ റൺ അടച്ചശേഷം സ്കോറുകൾ കാണാം.',

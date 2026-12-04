@@ -769,7 +769,6 @@ export const en = {
   'inv.mgr-add': 'Add',
   'inv.mgr-add-title': 'Add Inventory Manager',
   'inv.mgr-none': 'No Inventory Managers yet.',
-  'inv.mgr-unavailable': 'Appointing is not available yet.',
   'inv.mgr-already': 'Already an Inventory Manager here',
 
   // INV-02: item page.
@@ -1014,7 +1013,6 @@ export const en = {
   'iss.show': 'Show',
   'iss.n-failed': '{n} failed',
   'iss.n-missed': '{n} missed',
-  'iss.n-assessing': '{n} being assessed',
   'iss.rushed': 'Rushed',
   'iss.waiting': 'Resolved · waiting to send',
   'iss.resolved-by': 'Resolved by {name} · {when}',
@@ -1045,6 +1043,11 @@ export const en = {
   'risk.empty': 'Nothing at risk in the last 24 hours.',
   'risk.failed': "Couldn't load. Can't reach mise.",
   'iss.no-manager': 'No Checklist Manager',
+  'iss.who-one': '{a} resolves this issue.',
+  'iss.who-two': '{a} or {b} resolves this issue.',
+  'iss.no-manager-line': 'No Checklist Manager. Add one in Team.',
+  'iss.team': 'Team',
+  'iss.forbidden': 'Only {name} can resolve this issue.',
   'ovs.today': 'Today · {date}',
   'ovs.no-score': 'No score yet',
   'ovs.empty':

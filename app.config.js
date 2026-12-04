@@ -30,5 +30,9 @@ module.exports = ({ config }) => ({
     ...config.android,
     package: id,
     permissions: ['CAMERA'],
+    // FCM config, needed for Android push tokens. EAS builds read it from the
+    // GOOGLE_SERVICES_JSON file variable; locally it is the gitignored file.
+    googleServicesFile:
+      process.env.GOOGLE_SERVICES_JSON ?? './google-services.json',
   },
 });

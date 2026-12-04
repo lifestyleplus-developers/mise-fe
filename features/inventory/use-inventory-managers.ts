@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { api, NotBuiltError } from '@/shared/api/client';
+import { api } from '@/shared/api/client';
 import { retryTransient } from '@/shared/api/query-helpers';
 
 const managersKey = (outletId: number) =>
@@ -12,8 +12,7 @@ export function useInventoryManagers(outletId: number, enabled = true) {
     queryKey: managersKey(outletId),
     queryFn: () => api.inventory.managers(outletId),
     enabled,
-    retry: (count, error) =>
-      error instanceof NotBuiltError ? false : retryTransient(count, error),
+    retry: retryTransient,
   });
 }
 

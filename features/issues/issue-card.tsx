@@ -12,7 +12,7 @@ import {
   CircleMinus,
   CircleX,
   Clock,
-  Hourglass,
+  Users,
   Zap,
 } from 'lucide-react-native';
 import * as React from 'react';
@@ -22,6 +22,8 @@ type IssueCardProps = {
   incident: Incident;
   /** A resolve that has not reached the platform yet: shown, never as failed. */
   waiting: boolean;
+  /** ADMIN and OWNER see who resolves each issue (ISS-01); a manager knows it is theirs. */
+  showManagers?: boolean;
   onPress: () => void;
 };
 
@@ -41,7 +43,12 @@ export function scorePercent(score: number): string {
  * One imperfect run (§9): the checklist, where and when, its score, what failed,
  * and any marks. A resolved one reads quieter, with who resolved it and when.
  */
-export function IssueCard({ incident, waiting, onPress }: IssueCardProps) {
+export function IssueCard({
+  incident,
+  waiting,
+  showManagers = false,
+  onPress,
+}: IssueCardProps) {
   const t = useT();
   const language = useLanguageStore((state) => state.language);
   const formatClock = useFormatClock();
@@ -80,15 +87,6 @@ export function IssueCard({ incident, waiting, onPress }: IssueCardProps) {
     if (incident.rushed) {
       marks.push({ key: 'rushed', icon: Zap, text: t('iss.rushed') });
     }
-    if (incident.assessing_count) {
-      marks.push({
-        key: 'assessing',
-        icon: Hourglass,
-        text: format(t('iss.n-assessing'), {
-          n: String(incident.assessing_count),
-        }),
-      });
-    }
     if (waiting) {
       marks.push({
         key: 'waiting',
@@ -99,6 +97,12 @@ export function IssueCard({ incident, waiting, onPress }: IssueCardProps) {
     }
   }
 
+  const managers = showManagers
+    ? (incident.cl_admins ?? []).length > 0
+      ? (incident.cl_admins ?? []).map((person) => person.full_name).join(', ')
+      : t('iss.no-manager')
+    : null;
+
   const score = scorePercent(incident.score);
   const sub = `${incident.outlet.name} · ${formatDay(toDay(new Date(incident.window_open)), language)}`;
   const spoken = [
@@ -106,6 +110,7 @@ export function IssueCard({ incident, waiting, onPress }: IssueCardProps) {
     sub,
     score,
     ...counts.map((line) => line.text),
+    ...(managers ? [managers] : []),
     ...marks.map((line) => line.text),
   ].join(', ');
 
@@ -137,6 +142,14 @@ export function IssueCard({ incident, waiting, onPress }: IssueCardProps) {
             </View>
           ))}
         </View>
+        {managers ? (
+          <View className="mt-1 flex-row items-start gap-1.5">
+            <Users className="text-foreground mt-0.5 size-4 shrink-0" />
+            <Text className="min-w-0 flex-1 text-[13px] leading-snug">
+              {managers}
+            </Text>
+          </View>
+        ) : null}
         {marks.map((line) => (
           <View key={line.key} className="mt-1 flex-row items-center gap-1.5">
             <line.icon className="text-foreground size-4 shrink-0" />

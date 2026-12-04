@@ -35,25 +35,3 @@ export function useChecklistHistory(
     retry: retryTransient,
   });
 }
-
-/**
- * This checklist's issues, either status, by run, so a period can say "Issue"
- * or "Resolved" and open it. The history rows carry no incident of their own.
- * The key sits under the issue lists, so resolving one refreshes it.
- */
-export function useChecklistIssues(checklistId: number, enabled: boolean) {
-  return useQuery({
-    queryKey: ['incidents', 'list', 'by-checklist', checklistId],
-    queryFn: async () => {
-      const { results } = await api.incidents.list({
-        status: 'ALL',
-        checklistId,
-        page: 1,
-        pageSize: 100,
-      });
-      return new Map(results.map((incident) => [incident.run_id, incident]));
-    },
-    enabled,
-    retry: retryTransient,
-  });
-}

@@ -779,7 +779,6 @@ export const kn = {
   'inv.mgr-add': 'ಸೇರಿಸಿ',
   'inv.mgr-add-title': 'ಇನ್ವೆಂಟರಿ ಮ್ಯಾನೇಜರ್ ಸೇರಿಸಿ',
   'inv.mgr-none': 'ಇನ್ನೂ ಇನ್ವೆಂಟರಿ ಮ್ಯಾನೇಜರ್‌ಗಳಿಲ್ಲ.',
-  'inv.mgr-unavailable': 'ನೇಮಕ ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ.',
   'inv.mgr-already': 'ಇಲ್ಲಿ ಈಗಾಗಲೇ ಇನ್ವೆಂಟರಿ ಮ್ಯಾನೇಜರ್',
 
   // INV-02 (mockup wording where it has any, the rest stand-ins, pending Lifestyle's review).
@@ -1022,7 +1021,6 @@ export const kn = {
   'iss.show': 'ತೋರಿಸಿ',
   'iss.n-failed': '{n} ವಿಫಲ',
   'iss.n-missed': '{n} ತಪ್ಪಿದೆ',
-  'iss.n-assessing': '{n} ಮೌಲ್ಯಮಾಪನದಲ್ಲಿ',
   'iss.rushed': 'ಅವಸರದಲ್ಲಿ',
   'iss.waiting': 'ಬಗೆಹರಿಸಲಾಗಿದೆ · ಕಳುಹಿಸಲು ಕಾಯುತ್ತಿದೆ',
   'iss.resolved-by': '{name} ಬಗೆಹರಿಸಿದರು · {when}',
@@ -1053,6 +1051,11 @@ export const kn = {
   'risk.empty': 'ಕಳೆದ 24 ಗಂಟೆಗಳಲ್ಲಿ ಯಾವುದೂ ಅಪಾಯದಲ್ಲಿಲ್ಲ.',
   'risk.failed': 'ಲೋಡ್ ಆಗಲಿಲ್ಲ. mise ತಲುಪಲಾಗುತ್ತಿಲ್ಲ.',
   'iss.no-manager': 'ಚೆಕ್‌ಲಿಸ್ಟ್ ಮ್ಯಾನೇಜರ್ ಇಲ್ಲ',
+  'iss.who-one': '{a} ಈ ಸಮಸ್ಯೆಯನ್ನು ಬಗೆಹರಿಸುತ್ತಾರೆ.',
+  'iss.who-two': '{a} ಅಥವಾ {b} ಈ ಸಮಸ್ಯೆಯನ್ನು ಬಗೆಹರಿಸುತ್ತಾರೆ.',
+  'iss.no-manager-line': 'ಚೆಕ್‌ಲಿಸ್ಟ್ ಮ್ಯಾನೇಜರ್ ಇಲ್ಲ. ತಂಡದಲ್ಲಿ ಸೇರಿಸಿ.',
+  'iss.team': 'ತಂಡ',
+  'iss.forbidden': 'ಈ ಸಮಸ್ಯೆಯನ್ನು {name} ಮಾತ್ರ ಬಗೆಹರಿಸಬಹುದು.',
   'ovs.today': 'ಇಂದು · {date}',
   'ovs.no-score': 'ಇನ್ನೂ ಸ್ಕೋರ್ ಇಲ್ಲ',
   'ovs.empty':

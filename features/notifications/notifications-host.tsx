@@ -15,6 +15,7 @@ import { useNotificationPrefs } from './prefs-store';
 import {
   askSystem,
   isAllowed,
+  onDevicePushToken,
   pushSupported,
   registerPushToken,
 } from './register';
@@ -52,12 +53,11 @@ export function NotificationsHost({ userId }: { userId: number }) {
     };
   }, [hydrated, asked, userId]);
 
-  // Expo can hand out a new token; the platform must hear of it.
+  // Expo can hand out a new token; the platform must hear of it. Only a new
+  // one: iOS fires this on every fetch, so re-sending each time loops.
   React.useEffect(() => {
     if (!pushSupported) return;
-    const subscription = Notifications.addPushTokenListener(() => {
-      void registerPushToken();
-    });
+    const subscription = Notifications.addPushTokenListener(onDevicePushToken);
     return () => subscription.remove();
   }, []);
 

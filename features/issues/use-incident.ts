@@ -26,6 +26,10 @@ queryClient.setMutationDefaults(RESOLVE_KEY, {
     );
     // Open and Resolved both change, and so do the at-risk and report views.
     void queryClient.invalidateQueries({ queryKey: issueKeys.lists });
+    // Over time marks each period "Issue" or "Resolved" from the report itself.
+    void queryClient.invalidateQueries({
+      queryKey: ['reports', 'checklist', incident.checklist.id, 'history'],
+    });
   },
 });
 

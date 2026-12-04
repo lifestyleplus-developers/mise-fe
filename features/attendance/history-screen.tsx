@@ -47,7 +47,7 @@ export function HistoryScreen() {
   const router = useRouter();
   const language = useLanguageStore((state) => state.language);
   const { data: me } = useMe();
-  const outlets = useAttendanceOutlets();
+  const outlets = useAttendanceOutlets({ includePast: true });
   const setModulesNotice = useModulesNotice((state) => state.setNotice);
 
   const [range, setRange] = React.useState<DateRange>(() => rangeFor('last7'));

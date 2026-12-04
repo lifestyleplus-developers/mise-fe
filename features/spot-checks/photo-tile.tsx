@@ -11,12 +11,11 @@ type PhotoTileProps = {
   label: string;
   /** The prompt it answers, short. */
   sub?: string;
-  /** The picture. The mock's `mock://` locations have nothing to draw, so a stand-in shows. */
+  /** The picture. Without one, a stand-in shows. */
   uri?: string | null;
 };
 
-const drawable = (uri: string | null | undefined): uri is string =>
-  !!uri && !uri.startsWith('mock://');
+const drawable = (uri: string | null | undefined): uri is string => !!uri;
 
 /**
  * One photograph of a run, with its caption. A retake leaves the earlier photograph
