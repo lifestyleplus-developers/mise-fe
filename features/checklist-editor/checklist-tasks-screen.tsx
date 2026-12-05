@@ -1,3 +1,4 @@
+import { ManagersPicker } from '@/features/assignments/managers-picker';
 import { useAssignments } from '@/features/assignments/use-assignments';
 import {
   classifyEditorError,
@@ -31,10 +32,11 @@ import { RetryBanner } from '@/shared/components/retry-banner';
 import { SkeletonRows } from '@/shared/components/skeleton';
 import { SortableList } from '@/shared/components/sortable-list';
 import { Banner } from '@/shared/components/ui/banner';
+import { BottomSheet } from '@/shared/components/ui/bottom-sheet';
 import { Button } from '@/shared/components/ui/button';
 import { Text } from '@/shared/components/ui/text';
 import { format, useT, type MessageKey } from '@/shared/i18n';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { Archive, Info, ListChecks, Plus, Trash } from 'lucide-react-native';
 import * as React from 'react';
 import { AccessibilityInfo, Pressable, View } from 'react-native';
@@ -45,7 +47,6 @@ type Failure = 'reorder' | 'remove' | null;
 /** CHK-09: the tasks of one checklist, in order. */
 export function ChecklistTasksScreen() {
   const t = useT();
-  const router = useRouter();
   const params = useLocalSearchParams<{ id: string }>();
   const checklistId = Number(params.id);
 
@@ -59,6 +60,8 @@ export function ChecklistTasksScreen() {
   const reorder = useReorderTasks(checklistId);
 
   const [sheet, setSheet] = React.useState<Sheet | null>(null);
+  /** The one outlet whose managers sheet is open, from Start. */
+  const [startOutlet, setStartOutlet] = React.useState<number | null>(null);
   const [sheetFailed, setSheetFailed] = React.useState(false);
   const [textRejected, setTextRejected] = React.useState(false);
   const [removeId, setRemoveId] = React.useState<number | null>(null);
@@ -150,14 +153,11 @@ export function ChecklistTasksScreen() {
     remove.mutate(id, { onError: () => setFailure('remove') });
   }
 
-  /** Opens the managers list: the outlet is added with its managers there. */
+  /** Opens the managers sheet: the outlet is added with its managers there. */
   function startRunning() {
     const outlet = liveOutlets[0];
     if (!outlet) return;
-    router.push({
-      pathname: '/checklists/[id]/add-outlet',
-      params: { id: checklistId, outlet: outlet.id },
-    });
+    setStartOutlet(outlet.id);
   }
 
   const addButton = (variant: 'default' | 'outline') => (
@@ -357,6 +357,22 @@ export function ChecklistTasksScreen() {
           onPress: () => removeId !== null && removeNow(removeId),
         }}
       />
+      <BottomSheet
+        visible={startOutlet !== null}
+        title={t('addout.heading')}
+        onDismiss={() => setStartOutlet(null)}
+      >
+        {startOutlet !== null ? (
+          <ManagersPicker
+            key={startOutlet}
+            checklistId={checklistId}
+            outletId={startOutlet}
+            onAdded={() => setStartOutlet(null)}
+            onCancel={() => setStartOutlet(null)}
+            cancelLabel={t('admin.cancel')}
+          />
+        ) : null}
+      </BottomSheet>
     </PushedScreen>
   );
 }

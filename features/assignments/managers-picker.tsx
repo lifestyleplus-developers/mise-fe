@@ -18,7 +18,6 @@ import { useMembers } from '@/features/assignments/use-members';
 import { classifyEditorError } from '@/features/checklist-editor/checklist-errors';
 import { useChecklist } from '@/features/checklist-editor/use-checklist';
 import { useOutlets } from '@/features/outlets/use-outlets';
-import { PushedScreen } from '@/features/shell/pushed-screen';
 import { useUsers } from '@/features/users/use-users';
 import { Avatar } from '@/shared/components/avatar';
 import { RetryBanner } from '@/shared/components/retry-banner';
@@ -33,23 +32,43 @@ import { THEME } from '@/shared/lib/theme';
 import { useDebouncedValue } from '@/shared/lib/use-debounced-value';
 import { cn } from '@/shared/lib/utils';
 import { useAppliedTheme } from '@/shared/stores/theme-store';
-import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Check, Info } from 'lucide-react-native';
 import * as React from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+
+type ManagersPickerProps = {
+  checklistId: number;
+  outletId: number;
+  /** Called once the outlet and its managers are saved. */
+  onAdded: () => void;
+  /** Closes the sheet, or goes back to the outlet list. */
+  onCancel: () => void;
+  cancelLabel: string;
+};
 
 /**
- * CHK-07b: name the Checklist Managers of an outlet being added, then "Add
- * {outlet}" saves both in one call. An outlet that ran before keeps its team:
- * its managers start ticked, and the ticked list is the final set.
+ * CHK-07b, shown inside a half sheet (title "Choose the Checklist Managers"):
+ * name the Checklist Managers of an outlet being added, then "Add {outlet}"
+ * saves both in one call. An outlet that ran before keeps its team: its
+ * managers start ticked, and the ticked list is the final set. Mount it with
+ * `key={outletId}` so each outlet starts fresh.
  */
-export function AddOutletScreen() {
+export function ManagersPicker({
+  checklistId,
+  outletId,
+  onAdded,
+  onCancel,
+  cancelLabel,
+}: ManagersPickerProps) {
   const t = useT();
   const theme = useAppliedTheme();
-  const router = useRouter();
-  const params = useLocalSearchParams<{ id: string; outlet: string }>();
-  const checklistId = Number(params.id);
-  const outletId = Number(params.outlet);
+  const { height } = useWindowDimensions();
 
   const checklist = useChecklist(checklistId);
   const assignments = useAssignments(checklistId);
@@ -121,7 +140,7 @@ export function AddOutletScreen() {
       {
         onSuccess: () => {
           markAdded(checklistId, outletId);
-          router.back();
+          onAdded();
         },
         onError: (error) => {
           const next = classifyAddOutletError(error);
@@ -165,64 +184,36 @@ export function AddOutletScreen() {
   }
 
   return (
-    <PushedScreen
-      title={outletName}
-      eyebrow={checklist.data?.name}
-      adminOnly
-      backHref="/checklists/admin"
-      onEndReached={() => {
-        if (users.hasNextPage && !users.isFetchingNextPage) {
-          void users.fetchNextPage();
-        }
-      }}
-      footer={
-        loadFailure || locked ? undefined : (
-          <Button className="w-full" disabled={!canAdd} onPress={save}>
-            {add.isPending ? (
-              <ActivityIndicator
-                size="small"
-                color={THEME[theme].primaryForeground}
-              />
-            ) : null}
-            <Text>{format(t('addout.add'), { outlet: outletName })}</Text>
-          </Button>
-        )
-      }
-    >
-      <View className="gap-3 px-4 pb-3">
-        <Text className="font-sans-semibold text-[17px]">
-          {t('addout.heading')}
-        </Text>
-        <Text className="text-[14px] leading-snug">{t('addout.lead')}</Text>
-        {firstRun ? (
-          <Text className="text-muted-foreground text-[13px]">{firstRun}</Text>
-        ) : null}
-        {loadFailure === 'gone' ? (
-          <Banner tone="error" message={t('sched.gone')} />
-        ) : null}
-        {loadFailure === 'forbidden' ? (
-          <Banner tone="error" message={t('out.forbidden')} />
-        ) : null}
-        {alreadyRunning ? (
-          <Banner
-            tone="notice"
-            message={format(t('addout.already'), { outlet: outletName })}
-          />
-        ) : null}
-        {failure ? (
-          <View accessibilityLiveRegion="polite">
-            <Banner tone="error" message={failureText(failure)} />
-          </View>
-        ) : null}
-        {loadFailure ? null : (
-          <SearchField
-            value={search}
-            onChange={setSearch}
-            placeholder={t('people.search')}
-            clearLabel={t('people.clear')}
-          />
-        )}
-      </View>
+    <View className="shrink gap-3">
+      <Text className="text-muted-foreground px-1 text-[14px] leading-snug">
+        {firstRun ? `${outletName} · ${firstRun}` : outletName}
+      </Text>
+      <Text className="px-1 text-[14px] leading-snug">{t('addout.lead')}</Text>
+      {loadFailure === 'gone' ? (
+        <Banner tone="error" message={t('sched.gone')} />
+      ) : null}
+      {loadFailure === 'forbidden' ? (
+        <Banner tone="error" message={t('out.forbidden')} />
+      ) : null}
+      {alreadyRunning ? (
+        <Banner
+          tone="notice"
+          message={format(t('addout.already'), { outlet: outletName })}
+        />
+      ) : null}
+      {failure ? (
+        <View accessibilityLiveRegion="polite">
+          <Banner tone="error" message={failureText(failure)} />
+        </View>
+      ) : null}
+      {loadFailure ? null : (
+        <SearchField
+          value={search}
+          onChange={setSearch}
+          placeholder={t('people.search')}
+          clearLabel={t('people.clear')}
+        />
+      )}
 
       {loadFailure === 'failed' ? (
         <RetryBanner
@@ -236,9 +227,22 @@ export function AddOutletScreen() {
           }}
         />
       ) : loadFailure ? null : loading ? (
-        <SkeletonRows count={5} />
+        <SkeletonRows count={4} />
       ) : (
-        <>
+        // A half sheet: the list scrolls within half the screen.
+        <ScrollView
+          style={{ maxHeight: height * 0.45, flexShrink: 1 }}
+          keyboardShouldPersistTaps="handled"
+          scrollEventThrottle={200}
+          onScroll={({ nativeEvent: e }) => {
+            const nearEnd =
+              e.layoutMeasurement.height + e.contentOffset.y >=
+              e.contentSize.height - 200;
+            if (nearEnd && users.hasNextPage && !users.isFetchingNextPage) {
+              void users.fetchNextPage();
+            }
+          }}
+        >
           {users.isError ? (
             <RetryBanner
               message={t('common.offline')}
@@ -247,13 +251,13 @@ export function AddOutletScreen() {
             />
           ) : null}
           {rows.length === 0 && !users.isPending ? (
-            <Text className="text-muted-foreground px-5 py-4 text-center text-[14px]">
+            <Text className="text-muted-foreground px-1 py-4 text-center text-[14px]">
               {search.trim()
                 ? format(t('people.no-result'), { name: search.trim() })
                 : t('people.none')}
             </Text>
           ) : (
-            <View className="shadow-card border-border bg-card mx-4 overflow-hidden rounded-3xl border">
+            <View className="border-border bg-card overflow-hidden rounded-3xl border">
               {rows.map((person, index) => (
                 <ManagerChoice
                   key={person.id}
@@ -279,8 +283,30 @@ export function AddOutletScreen() {
               <ActivityIndicator size="small" color={THEME[theme].foreground} />
             </View>
           ) : null}
-        </>
+        </ScrollView>
       )}
+
+      <View className="mt-1 gap-2">
+        {loadFailure || locked ? null : (
+          <Button className="w-full" disabled={!canAdd} onPress={save}>
+            {add.isPending ? (
+              <ActivityIndicator
+                size="small"
+                color={THEME[theme].primaryForeground}
+              />
+            ) : null}
+            <Text>{format(t('addout.add'), { outlet: outletName })}</Text>
+          </Button>
+        )}
+        <Button
+          variant="outline"
+          className="w-full"
+          disabled={add.isPending}
+          onPress={onCancel}
+        >
+          <Text>{cancelLabel}</Text>
+        </Button>
+      </View>
 
       <ModalDialog
         visible={info !== null}
@@ -292,7 +318,7 @@ export function AddOutletScreen() {
         actionLabel={t('common.ok')}
         onDismiss={() => setInfo(null)}
       />
-    </PushedScreen>
+    </View>
   );
 }
 

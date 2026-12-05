@@ -1,4 +1,5 @@
 import { useJustAdded } from '@/features/assignments/just-added';
+import { ManagersPicker } from '@/features/assignments/managers-picker';
 import { OutletRow } from '@/features/assignments/outlet-row';
 import { useAssignments } from '@/features/assignments/use-assignments';
 import { useFirstRunText } from '@/features/assignments/use-first-run-text';
@@ -22,7 +23,7 @@ import { View } from 'react-native';
 /**
  * CHK-07: the outlets a checklist runs at. Tapping one opens its team, where
  * it can be stopped. "Add outlet" opens a sheet of the outlets it does not run
- * at; picking one opens its managers list (CHK-07b).
+ * at; picking one turns the same sheet into its managers list (CHK-07b).
  */
 export function ChecklistOutletsScreen() {
   const t = useT();
@@ -41,6 +42,8 @@ export function ChecklistOutletsScreen() {
   );
   const firstRun = useFirstRunText(checklist.data);
   const [sheetOpen, setSheetOpen] = React.useState(false);
+  /** The outlet whose managers the sheet shows; null shows the outlet list. */
+  const [picked, setPicked] = React.useState<number | null>(null);
 
   const name = checklist.data?.name ?? '';
   const noTasks =
@@ -80,12 +83,9 @@ export function ChecklistOutletsScreen() {
     });
   }
 
-  function openAdd(outletId: number) {
+  function closeSheet() {
     setSheetOpen(false);
-    router.push({
-      pathname: '/checklists/[id]/add-outlet',
-      params: { id: checklistId, outlet: outletId },
-    });
+    setPicked(null);
   }
 
   return (
@@ -99,7 +99,10 @@ export function ChecklistOutletsScreen() {
           <Button
             className="w-full"
             disabled={noTasks || checklist.data?.is_archived === true}
-            onPress={() => setSheetOpen(true)}
+            onPress={() => {
+              setPicked(null);
+              setSheetOpen(true);
+            }}
           >
             <Plus className="text-primary-foreground size-4" />
             <Text>{t('out.add')}</Text>
@@ -173,19 +176,26 @@ export function ChecklistOutletsScreen() {
 
       <BottomSheet
         visible={sheetOpen}
-        title={t('out.add-sheet')}
-        onDismiss={() => setSheetOpen(false)}
+        title={t(picked === null ? 'out.add-sheet' : 'addout.heading')}
+        onDismiss={closeSheet}
         footer={
-          <Button
-            variant="outline"
-            className="w-full"
-            onPress={() => setSheetOpen(false)}
-          >
-            <Text>{t('admin.cancel')}</Text>
-          </Button>
+          picked === null ? (
+            <Button variant="outline" className="w-full" onPress={closeSheet}>
+              <Text>{t('admin.cancel')}</Text>
+            </Button>
+          ) : undefined
         }
       >
-        {addable.length === 0 ? (
+        {picked !== null ? (
+          <ManagersPicker
+            key={picked}
+            checklistId={checklistId}
+            outletId={picked}
+            onAdded={closeSheet}
+            onCancel={() => setPicked(null)}
+            cancelLabel={t('common.back')}
+          />
+        ) : addable.length === 0 ? (
           <Text className="text-muted-foreground px-1 py-4 text-center text-[14px] leading-snug">
             {t('out.add-sheet-empty')}
           </Text>
@@ -199,7 +209,7 @@ export function ChecklistOutletsScreen() {
                 status={t(
                   stoppedIds.has(outlet.id) ? 'out.ran-before' : 'out.new',
                 )}
-                onPress={() => openAdd(outlet.id)}
+                onPress={() => setPicked(outlet.id)}
               />
             ))}
           </View>
