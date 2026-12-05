@@ -494,7 +494,6 @@ export const en = {
   'out.new': 'New here',
   'out.ran-before': 'Ran before · its team comes back',
   'addout.heading': 'Choose the Checklist Managers',
-  'addout.lead': 'Tick one or more. They add their Team Members afterwards.',
   'addout.first-run': 'First run {when}',
   'addout.manager-here': 'Checklist Manager here',
   'addout.member-here': 'Team Member here',
@@ -504,7 +503,7 @@ export const en = {
   'addout.info-title': 'Account deactivated',
   'addout.info-body':
     "{name}'s account is deactivated. Tick an active manager to add {outlet} back. {name} will be taken off the team.",
-  'addout.add': 'Add {outlet}',
+  'addout.add': 'Add to Outlet',
   'addout.already': 'This checklist already runs at {outlet}.',
   'addout.unavailable':
     "{outlet} can't be added now. It was archived, or someone else just added it.",

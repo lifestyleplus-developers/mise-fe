@@ -188,7 +188,6 @@ export function ManagersPicker({
       <Text className="text-muted-foreground px-1 text-[14px] leading-snug">
         {firstRun ? `${outletName} · ${firstRun}` : outletName}
       </Text>
-      <Text className="px-1 text-[14px] leading-snug">{t('addout.lead')}</Text>
       {loadFailure === 'gone' ? (
         <Banner tone="error" message={t('sched.gone')} />
       ) : null}
@@ -286,25 +285,27 @@ export function ManagersPicker({
         </ScrollView>
       )}
 
-      <View className="mt-1 gap-2">
+      {/* Side by side; on a narrow phone a label wraps onto a second line
+          (the buttons grow taller) rather than being cut off. */}
+      <View className="mt-1 flex-row gap-2">
         {loadFailure || locked ? null : (
-          <Button className="w-full" disabled={!canAdd} onPress={save}>
+          <Button className="h-auto flex-1" disabled={!canAdd} onPress={save}>
             {add.isPending ? (
               <ActivityIndicator
                 size="small"
                 color={THEME[theme].primaryForeground}
               />
             ) : null}
-            <Text>{format(t('addout.add'), { outlet: outletName })}</Text>
+            <Text className="shrink text-center">{t('addout.add')}</Text>
           </Button>
         )}
         <Button
           variant="outline"
-          className="w-full"
+          className="h-auto flex-1"
           disabled={add.isPending}
           onPress={onCancel}
         >
-          <Text>{cancelLabel}</Text>
+          <Text className="shrink text-center">{cancelLabel}</Text>
         </Button>
       </View>
 
