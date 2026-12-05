@@ -4,9 +4,11 @@ import { checklistKeys } from '@/features/checklists/checklist-keys';
 import { api } from '@/shared/api/client';
 import type { OutletAssignment } from '@/shared/api/types';
 
+import { currentMembers } from './team';
+
 /**
  * Every outlet the checklist runs or ran at. Stopped ones come back flagged
- * `is_active: false`, so a re-tick can find the people it had.
+ * `is_active: false`, so adding one back can find the people it had.
  */
 export function useAssignments(
   checklistId: number,
@@ -35,14 +37,32 @@ function useRefreshAfterAssignmentChange(checklistId: number) {
   };
 }
 
-/** Tick outlets, in bulk. Fails now rather than pausing offline. */
-export function useAssignOutlets(checklistId: number) {
+/**
+ * Adds one outlet, or switches a stopped one back on, with its Checklist
+ * Managers, in one save. Fails now rather than pausing offline: a save that
+ * hangs invisibly is worse than "Couldn't save", which can be tapped again.
+ */
+export function useAddOutletWithManagers(checklistId: number) {
+  const queryClient = useQueryClient();
   const refresh = useRefreshAfterAssignmentChange(checklistId);
   return useMutation({
-    mutationFn: (outletIds: number[]) =>
-      api.checklists.assign(checklistId, { outlet_ids: outletIds }),
+    mutationFn: (request: { outletId: number; managerIds: number[] }) =>
+      api.checklists.addWithManagers(checklistId, {
+        outlet_id: request.outletId,
+        cl_admin_ids: request.managerIds,
+      }),
     networkMode: 'always',
-    onSuccess: refresh,
+    onSuccess: ({ assignment, members }) => {
+      // The platform answers with the team as it now stands.
+      queryClient.setQueryData(
+        checklistKeys.members(assignment.id),
+        currentMembers(members),
+      );
+      void queryClient.invalidateQueries({
+        queryKey: checklistKeys.pastMembers(assignment.id),
+      });
+      refresh();
+    },
   });
 }
 

@@ -1,7 +1,4 @@
-import {
-  useAssignOutlets,
-  useAssignments,
-} from '@/features/assignments/use-assignments';
+import { useAssignments } from '@/features/assignments/use-assignments';
 import {
   classifyEditorError,
   isTextRejected,
@@ -60,7 +57,6 @@ export function ChecklistTasksScreen() {
   const update = useUpdateTask(checklistId);
   const remove = useRemoveTask(checklistId);
   const reorder = useReorderTasks(checklistId);
-  const assign = useAssignOutlets(checklistId);
 
   const [sheet, setSheet] = React.useState<Sheet | null>(null);
   const [sheetFailed, setSheetFailed] = React.useState(false);
@@ -69,7 +65,6 @@ export function ChecklistTasksScreen() {
   const [failure, setFailure] = React.useState<Failure>(null);
   const [retryOrder, setRetryOrder] = React.useState<number[]>([]);
   const [dragging, setDragging] = React.useState(false);
-  const [startFailed, setStartFailed] = React.useState(false);
 
   const tasks = tasksQuery.data ?? [];
   const name = checklist.data?.name ?? '';
@@ -155,24 +150,13 @@ export function ChecklistTasksScreen() {
     remove.mutate(id, { onError: () => setFailure('remove') });
   }
 
+  /** Opens the managers list: the outlet is added with its managers there. */
   function startRunning() {
     const outlet = liveOutlets[0];
     if (!outlet) return;
-    setStartFailed(false);
-    assign.mutate([outlet.id], {
-      onError: () => setStartFailed(true),
-      onSuccess: (rows) => {
-        // The reply lists every assignment of the checklist, not only this one.
-        const row = rows.find((r) => r.outlet.id === outlet.id);
-        if (!row) {
-          setStartFailed(true);
-          return;
-        }
-        router.push({
-          pathname: '/assignments/[id]/members',
-          params: { id: row.id, checklist: name, outlet: outlet.name },
-        });
-      },
+    router.push({
+      pathname: '/checklists/[id]/add-outlet',
+      params: { id: checklistId, outlet: outlet.id },
     });
   }
 
@@ -189,16 +173,10 @@ export function ChecklistTasksScreen() {
 
   const footer = readOnly ? undefined : startMode ? (
     <View className="gap-2">
-      {startFailed ? (
-        <Banner
-          tone="error"
-          message={`${t('admin.save-failed')} ${t('common.offline')}`}
-        />
-      ) : null}
       <Button
         className="w-full"
         variant={tasks.length === 0 ? 'outline' : 'default'}
-        disabled={tasks.length === 0 || assign.isPending}
+        disabled={tasks.length === 0}
         onPress={startRunning}
       >
         <Text>{t('task.start-running')}</Text>

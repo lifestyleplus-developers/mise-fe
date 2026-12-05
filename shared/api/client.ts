@@ -21,7 +21,6 @@ import type {
   Checklist,
   ChecklistDetail,
   ChecklistListItem,
-  CreateAssignmentsRequest,
   CreateAttendanceConfigRequest,
   CreateChecklistRequest,
   CreateInventoryItemRequest,
@@ -82,6 +81,8 @@ import type {
   SubmitSpotCheckPhotoRequest,
   UpdateAreaRequest,
   UpdateSpotCheckRequest,
+  AddOutletWithManagersRequest,
+  AddedOutlet,
 } from './types';
 
 import { loginRequest, logoutRequest, pushTokenRequest } from './auth-api';
@@ -260,12 +261,16 @@ export const api = {
       return requestAll<OutletAssignment>(`/checklists/${id}/assignments`);
     },
 
-    /** POST /checklists/{id}/assignments — bulk. */
-    assign(
+    /**
+     * POST /checklists/{id}/assignments/with-managers — one outlet, added or
+     * switched back on, with the final set of its Checklist Managers, in one
+     * save. A listed Team Member moves up; a manager not listed is taken off.
+     */
+    addWithManagers(
       id: number,
-      request: CreateAssignmentsRequest,
-    ): Promise<OutletAssignment[]> {
-      return call<OutletAssignment[]>(`/checklists/${id}/assignments`, {
+      request: AddOutletWithManagersRequest,
+    ): Promise<AddedOutlet> {
+      return call<AddedOutlet>(`/checklists/${id}/assignments/with-managers`, {
         method: 'POST',
         body: request,
       });

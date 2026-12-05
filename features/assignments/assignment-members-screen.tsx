@@ -42,17 +42,11 @@ export function AssignmentMembersScreen() {
     id: string;
     checklist?: string;
     outlet?: string;
-    /** User ids (comma-separated) who came back when this outlet was started again. */
-    returning?: string;
   }>();
   const assignmentId = Number(params.id);
   // Both are authored content, shown exactly as typed.
   const checklistName = params.checklist ?? '';
   const outletName = params.outlet ?? '';
-  // Told once, by the screen that started the outlet; gone when this screen is left.
-  const returning = new Set(
-    (params.returning ?? '').split(',').filter(Boolean).map(Number),
-  );
 
   const { data: me } = useMe();
   const outlets = useOutlets();
@@ -196,11 +190,6 @@ export function AssignmentMembersScreen() {
                 first={index === 0}
                 spinning={
                   remove.isPending && remove.variables === member.user_id
-                }
-                note={
-                  returning.has(member.user_id)
-                    ? t('team.from-before')
-                    : undefined
                 }
                 onRemove={canRemove ? () => setRemoving(member) : undefined}
               />
@@ -444,14 +433,11 @@ function MemberRow({
   member,
   first,
   spinning,
-  note,
   onRemove,
 }: {
   member: AssignmentMember;
   first: boolean;
   spinning: boolean;
-  /** A line under the name, e.g. that they came back with a restarted outlet. */
-  note?: string;
   onRemove?: () => void;
 }) {
   const t = useT();
@@ -475,9 +461,6 @@ function MemberRow({
             </Text>
           </View>
         )}
-        {note ? (
-          <Text className="mt-0.5 text-[13px] leading-snug">{note}</Text>
-        ) : null}
       </View>
       {spinning ? <ActivityIndicator size="small" /> : null}
       {onRemove ? (

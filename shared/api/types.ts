@@ -265,13 +265,6 @@ export type UpdateTaskRequest = Partial<Omit<CreateTaskRequest, 'answer_type'>>;
 /** POST /checklists/{id}/tasks/reorder. */
 export type ReorderTasksRequest = { task_ids: number[] };
 
-/** Someone who was still on an assignment when it was switched back on. */
-export type ReturningMember = {
-  user_id: number;
-  full_name: string;
-  role: 'CL_ADMIN' | 'CL_IMP';
-};
-
 /**
  * GET /checklists/{id}/assignments — one outlet a checklist runs, or ran, at.
  * An inactive row is history: no further runs, and its people are kept.
@@ -281,15 +274,16 @@ export type OutletAssignment = {
   checklist_id: number;
   outlet: { id: number; name: string };
   is_active: boolean;
-  /**
-   * Only on the answer to POST /checklists/{id}/assignments, and only on a row that
-   * call switched back on: the people who came back with it. Empty otherwise.
-   */
-  returning_members?: ReturningMember[];
 };
 
-/** POST /checklists/{id}/assignments — bulk. */
-export type CreateAssignmentsRequest = { outlet_ids: number[] };
+/**
+ * POST /checklists/{id}/assignments/with-managers. `cl_admin_ids` is the final
+ * set of managers: active people, never an owner, at least one.
+ */
+export type AddOutletWithManagersRequest = {
+  outlet_id: number;
+  cl_admin_ids: number[];
+};
 
 export type AssignmentRole = 'CL_ADMIN' | 'CL_IMP';
 
@@ -333,6 +327,9 @@ export type Team = {
   cl_imps: TeamPerson[];
   removed?: RemovedTeamPerson[];
 };
+
+/** The answer to POST /checklists/{id}/assignments/with-managers. */
+export type AddedOutlet = { assignment: OutletAssignment; members: Team };
 
 /**
  * One person on a team as the screens use them: a `Team` flattened, with the
