@@ -8,8 +8,8 @@ import {
   ScheduleFields,
   ScheduleSummary,
 } from '@/features/checklist-editor/schedule-fields';
+import { NewChecklistScreen } from '@/features/checklist-editor/new-checklist-screen';
 import {
-  EMPTY_FORM,
   checkForm,
   formFromChecklist,
   hasProblems,
@@ -25,7 +25,6 @@ import {
 import {
   useArchiveChecklist,
   useChecklist,
-  useCreateChecklist,
   useUpdateChecklist,
 } from '@/features/checklist-editor/use-checklist';
 import { useChecklistNotice } from '@/features/checklists/checklist-notice';
@@ -50,11 +49,11 @@ import { ActivityIndicator, View } from 'react-native';
 
 /**
  * CHK-06: a checklist's name and schedule. Reached with an id to edit one,
- * without to write a new one.
+ * without to write a new one (`NewChecklistScreen`).
  */
 export function ChecklistEditorScreen() {
   const { id, name } = useLocalSearchParams<{ id?: string; name?: string }>();
-  if (id === undefined) return <EditorForm checklist={null} />;
+  if (id === undefined) return <NewChecklistScreen />;
   return <LoadedEditor id={Number(id)} nameHint={name} />;
 }
 
@@ -101,16 +100,15 @@ function LoadedEditor({ id, nameHint }: { id: number; nameHint?: string }) {
   );
 }
 
-function EditorForm({ checklist }: { checklist: ChecklistDetail | null }) {
+function EditorForm({ checklist }: { checklist: ChecklistDetail }) {
   const t = useT();
   const theme = useAppliedTheme();
   const router = useRouter();
   const setListNotice = useChecklistNotice((state) => state.setNotice);
 
-  const isNew = checklist === null;
-  const id = checklist?.id ?? 0;
-  const archivedView = checklist?.is_archived ?? false;
-  const initial = checklist ? formFromChecklist(checklist) : EMPTY_FORM;
+  const id = checklist.id;
+  const archivedView = checklist.is_archived;
+  const initial = formFromChecklist(checklist);
 
   const [form, setForm] = React.useState<ScheduleForm>(initial);
   const [submitted, setSubmitted] = React.useState(false);
@@ -120,10 +118,9 @@ function EditorForm({ checklist }: { checklist: ChecklistDetail | null }) {
   const [confirmArchive, setConfirmArchive] = React.useState(false);
   const [archiveFailed, setArchiveFailed] = React.useState(false);
 
-  const create = useCreateChecklist();
   const update = useUpdateChecklist(id);
   const archive = useArchiveChecklist(id);
-  const saving = create.isPending || update.isPending;
+  const saving = update.isPending;
 
   const guard = useUnsavedChanges({
     initial: normalizeForm(initial),
@@ -131,7 +128,7 @@ function EditorForm({ checklist }: { checklist: ChecklistDetail | null }) {
     saving,
   });
 
-  const assignments = useAssignments(id, { enabled: !isNew });
+  const assignments = useAssignments(id);
   const outlets = useOutlets();
   const running = (assignments.data ?? []).filter((a) => a.is_active);
   const singleOutlet = outlets.data
@@ -169,27 +166,13 @@ function EditorForm({ checklist }: { checklist: ChecklistDetail | null }) {
       if (kind === 'overlap') setConflict(true);
       else setFailure(kind);
     };
-    if (isNew) {
-      create.mutate(request, {
-        onError,
-        // Straight on to the tasks: a checklist with none cannot run.
-        onSuccess: (created) =>
-          guard.leave(() =>
-            router.replace({
-              pathname: '/checklists/[id]/tasks',
-              params: { id: created.id },
-            }),
-          ),
-      });
-    } else {
-      update.mutate(request, {
-        onError,
-        onSuccess: (saved) => {
-          setForm(formFromChecklist(saved));
-          setSavedNotice(t('sched.saved'));
-        },
-      });
-    }
+    update.mutate(request, {
+      onError,
+      onSuccess: (saved) => {
+        setForm(formFromChecklist(saved));
+        setSavedNotice(t('sched.saved'));
+      },
+    });
   }
 
   /** Back to the admin list, without the "discard?" question. */
@@ -200,7 +183,7 @@ function EditorForm({ checklist }: { checklist: ChecklistDetail | null }) {
     });
   }
 
-  const name = form.name.trim() || checklist?.name || '';
+  const name = form.name.trim() || checklist.name;
 
   function confirmArchiveNow() {
     setConfirmArchive(false);
@@ -214,73 +197,72 @@ function EditorForm({ checklist }: { checklist: ChecklistDetail | null }) {
     });
   }
 
-  const taskCount = checklist?.tasks.length ?? 0;
+  const taskCount = checklist.tasks.length;
   const rows: SummaryRow[] = [];
-  if (checklist) {
+  rows.push({
+    id: 'tasks',
+    icon: ListChecks,
+    label: t('sched.tasks'),
+    value:
+      taskCount === 0
+        ? t('chk-list.no-tasks')
+        : taskCount === 1
+          ? t('chk-list.task-one')
+          : format(t('chk-list.task-many'), { n: String(taskCount) }),
+    onPress: () =>
+      router.push({
+        pathname: '/checklists/[id]/tasks',
+        params: { id: checklist.id },
+      }),
+  });
+  // Every business gets it, one outlet too: that is where an outlet is added.
+  if (assignments.data) {
     rows.push({
-      id: 'tasks',
-      icon: ListChecks,
-      label: t('sched.tasks'),
+      id: 'outlets',
+      icon: Store,
+      label: t('sched.outlets'),
       value:
-        taskCount === 0
-          ? t('chk-list.no-tasks')
-          : taskCount === 1
-            ? t('chk-list.task-one')
-            : format(t('chk-list.task-many'), { n: String(taskCount) }),
+        running.length === 0
+          ? t('sched.nowhere')
+          : running.length === 1
+            ? t('sched.runs-at-one')
+            : format(t('sched.runs-at-n'), { n: String(running.length) }),
       onPress: () =>
         router.push({
-          pathname: '/checklists/[id]/tasks',
+          pathname: '/checklists/[id]/outlets',
           params: { id: checklist.id },
         }),
     });
-    if (!singleOutlet && assignments.data) {
-      rows.push({
-        id: 'outlets',
-        icon: Store,
-        label: t('sched.outlets'),
-        value:
-          running.length === 0
-            ? t('sched.nowhere')
-            : running.length === 1
-              ? t('sched.runs-at-one')
-              : format(t('sched.runs-at-n'), { n: String(running.length) }),
-        onPress: () =>
-          router.push({
-            pathname: '/checklists/[id]/outlets',
-            params: { id: checklist.id },
-          }),
-      });
-    }
-    if (teamAssignment && members.data) {
-      const managers = members.data
-        .filter((m) => m.role === 'CL_ADMIN')
-        .map((m) => m.full_name);
-      const team = members.data.filter((m) => m.role === 'CL_IMP').length;
-      const value =
-        managers.length > 0
-          ? format(
-              t(team === 1 ? 'sched.team-value-one' : 'sched.team-value'),
-              { who: managers.join(', '), n: String(team) },
-            )
-          : format(t(team === 1 ? 'sched.team-none-one' : 'sched.team-none'), {
-              n: String(team),
-            });
-      rows.push({
-        id: 'team',
-        icon: Users,
-        label: t('sched.team'),
-        value,
-        onPress: () =>
-          router.push({
-            pathname: '/assignments/[id]/members',
-            params: {
-              id: teamAssignment.id,
-              checklist: checklist.name,
-              outlet: teamAssignment.outlet.name,
-            },
-          }),
-      });
-    }
+  }
+  if (teamAssignment && members.data) {
+    const managers = members.data
+      .filter((m) => m.role === 'CL_ADMIN')
+      .map((m) => m.full_name);
+    const team = members.data.filter((m) => m.role === 'CL_IMP').length;
+    const value =
+      managers.length > 0
+        ? format(t(team === 1 ? 'sched.team-value-one' : 'sched.team-value'), {
+            who: managers.join(', '),
+            n: String(team),
+          })
+        : format(t(team === 1 ? 'sched.team-none-one' : 'sched.team-none'), {
+            n: String(team),
+          });
+    rows.push({
+      id: 'team',
+      icon: Users,
+      label: t('sched.team'),
+      value,
+      onPress: () =>
+        router.push({
+          pathname: '/assignments/[id]/members',
+          params: {
+            id: teamAssignment.id,
+            checklist: checklist.name,
+            outlet: teamAssignment.outlet.name,
+          },
+        }),
+    });
   }
 
   const spinner = (
@@ -292,11 +274,11 @@ function EditorForm({ checklist }: { checklist: ChecklistDetail | null }) {
     locked || archivedView ? undefined : (
       <Button
         className="w-full"
-        disabled={saving || (!isNew && !guard.changed)}
+        disabled={saving || !guard.changed}
         onPress={save}
       >
         {saving ? spinner : null}
-        <Text>{t(isNew ? 'sched.save-add' : 'admin.save')}</Text>
+        <Text>{t('admin.save')}</Text>
       </Button>
     );
 
@@ -309,7 +291,7 @@ function EditorForm({ checklist }: { checklist: ChecklistDetail | null }) {
 
   return (
     <PushedScreen
-      title={isNew ? t('editor.new-title') : name}
+      title={name}
       adminOnly
       backHref="/checklists/admin"
       footer={footer}
@@ -331,7 +313,7 @@ function EditorForm({ checklist }: { checklist: ChecklistDetail | null }) {
         {archivedView ? (
           <Notice tone="notice" text={t('sched.archived')} icon={Archive} />
         ) : null}
-        {!isNew && !archivedView && running.length > 0 ? (
+        {!archivedView && running.length > 0 ? (
           <View className="mx-4 flex-row items-start gap-2 px-1">
             <Info className="text-foreground mt-px size-4 shrink-0" />
             <Text className="min-w-0 flex-1 text-[13px] leading-snug">
@@ -354,7 +336,7 @@ function EditorForm({ checklist }: { checklist: ChecklistDetail | null }) {
 
       {rows.length > 0 ? <SummaryRows rows={rows} disabled={disabled} /> : null}
 
-      {!isNew && !archivedView && !locked ? (
+      {!archivedView && !locked ? (
         <View className="mx-4 mt-8 gap-3">
           {archiveFailed ? (
             <Banner

@@ -2,6 +2,7 @@ import {
   classifyAddOutletError,
   type AddOutletFailure,
 } from '@/features/assignments/add-outlet-errors';
+import type { Schedule } from '@/features/assignments/first-run';
 import { useJustAdded } from '@/features/assignments/just-added';
 import {
   managerRows,
@@ -15,10 +16,14 @@ import {
 } from '@/features/assignments/use-assignments';
 import { useFirstRunText } from '@/features/assignments/use-first-run-text';
 import { useMembers } from '@/features/assignments/use-members';
-import { classifyEditorError } from '@/features/checklist-editor/checklist-errors';
+import {
+  classifyEditorError,
+  type EditorFailure,
+} from '@/features/checklist-editor/checklist-errors';
 import { useChecklist } from '@/features/checklist-editor/use-checklist';
 import { useOutlets } from '@/features/outlets/use-outlets';
 import { useUsers } from '@/features/users/use-users';
+import type { AssignmentMember } from '@/shared/api/types';
 import { Avatar } from '@/shared/components/avatar';
 import { RetryBanner } from '@/shared/components/retry-banner';
 import { SearchField } from '@/shared/components/search-field';
@@ -54,7 +59,7 @@ type ManagersPickerProps = {
 
 /**
  * CHK-07b, shown inside a half sheet (title "Choose the Checklist Managers"):
- * name the Checklist Managers of an outlet being added, then "Add {outlet}"
+ * name the Checklist Managers of an outlet being added, then "Add to Outlet"
  * saves both in one call. An outlet that ran before keeps its team: its
  * managers start ticked, and the ticked list is the final set. Mount it with
  * `key={outletId}` so each outlet starts fresh.
@@ -67,9 +72,6 @@ export function ManagersPicker({
   cancelLabel,
 }: ManagersPickerProps) {
   const t = useT();
-  const theme = useAppliedTheme();
-  const { height } = useWindowDimensions();
-
   const checklist = useChecklist(checklistId);
   const assignments = useAssignments(checklistId);
   const outlets = useOutlets();
@@ -84,34 +86,13 @@ export function ManagersPicker({
   );
   const teamReady = assignments.isSuccess && (!ranBefore || members.isSuccess);
 
-  const [search, setSearch] = React.useState('');
-  const users = useUsers({
-    isActive: true,
-    search: useDebouncedValue(search.trim()),
-  });
   const add = useAddOutletWithManagers(checklistId);
   const markAdded = useJustAdded((state) => state.mark);
-
-  const [ticked, setTicked] = React.useState<number[] | null>(null);
-  // The outlet's own managers start ticked, once its team has arrived.
-  if (teamReady && ticked === null) setTicked(startingTicks(team));
   const [failure, setFailure] = React.useState<AddOutletFailure | null>(null);
-  const [info, setInfo] = React.useState<ManagerRow | null>(null);
 
   const outletName = outlet?.name ?? row?.outlet.name ?? '';
   const firstRun = useFirstRunText(checklist.data, 'addout.first-run');
-  const people = users.data?.pages.flatMap((page) => page.results) ?? [];
-  const rows = managerRows(team, people, search);
-  const send = managersToSend(ticked ?? [], team);
   const locked = failure === 'forbidden' || failure === 'gone';
-  const canAdd =
-    teamReady &&
-    send.length > 0 &&
-    !add.isPending &&
-    !alreadyRunning &&
-    !locked &&
-    outlet !== undefined &&
-    !outlet.is_archived;
 
   const queryFailure = [checklist, assignments, outlets, members].find(
     (q) => q.isError,
@@ -120,20 +101,8 @@ export function ManagersPicker({
     queryFailure && !queryFailure.data
       ? classifyEditorError(queryFailure.error)
       : null;
-  const loading = !loadFailure && (!teamReady || outlets.isPending);
 
-  function toggle(person: ManagerRow) {
-    if (person.kind === 'deactivated') return;
-    setFailure(null);
-    setTicked((current) => {
-      const now = current ?? [];
-      return now.includes(person.id)
-        ? now.filter((id) => id !== person.id)
-        : [...now, person.id];
-    });
-  }
-
-  function save() {
+  function save(send: number[], refetchPeople: () => void) {
     setFailure(null);
     add.mutate(
       { outletId, managerIds: send },
@@ -147,7 +116,7 @@ export function ManagersPicker({
           setFailure(next);
           // Someone changed meanwhile: show the list as it now stands.
           if (next === 'peopleChanged') {
-            void users.refetch();
+            refetchPeople();
             if (ranBefore) void members.refetch();
           }
         },
@@ -168,6 +137,187 @@ export function ManagersPicker({
       default:
         return t('out.save-failed');
     }
+  }
+
+  return (
+    <ManagersList
+      outletName={outletName}
+      firstRun={firstRun}
+      team={team}
+      teamReady={teamReady}
+      loading={!loadFailure && (!teamReady || outlets.isPending)}
+      loadFailure={loadFailure}
+      onRetryLoad={() => {
+        void checklist.refetch();
+        void assignments.refetch();
+        void outlets.refetch();
+        if (ranBefore) void members.refetch();
+      }}
+      notice={
+        alreadyRunning
+          ? format(t('addout.already'), { outlet: outletName })
+          : null
+      }
+      error={failure ? failureText(failure) : null}
+      busy={add.isPending}
+      locked={locked}
+      canSubmit={!alreadyRunning && outlet !== undefined && !outlet.is_archived}
+      onTicksChanged={() => setFailure(null)}
+      onSubmit={save}
+      onCancel={onCancel}
+      cancelLabel={cancelLabel}
+    />
+  );
+}
+
+type PickManagersProps = {
+  outletId: number;
+  /** The new checklist's schedule, for when its first run is; null while unfinished. */
+  schedule: Schedule | null;
+  /** Ticked when the sheet opens: the managers already picked for this outlet. */
+  initialManagerIds: readonly number[];
+  /** "Add to Outlet": the ticked managers, at least one. Nothing is saved. */
+  onPicked: (managerIds: number[]) => void;
+  onCancel: () => void;
+  cancelLabel: string;
+};
+
+/**
+ * The same managers list, for a checklist that does not exist yet (New
+ * checklist): "Add to Outlet" hands the ticked managers back and saves nothing.
+ * They are sent with the checklist when it is created. The outlet has never run
+ * it, so there is no team to start from. Mount it with `key={outletId}`.
+ */
+export function PickManagers({
+  outletId,
+  schedule,
+  initialManagerIds,
+  onPicked,
+  onCancel,
+  cancelLabel,
+}: PickManagersProps) {
+  const t = useT();
+  const outlets = useOutlets();
+  const outlet = (outlets.data ?? []).find((o) => o.id === outletId);
+  const firstRun = useFirstRunText(schedule, 'addout.first-run');
+  const loadFailure =
+    outlets.isError && !outlets.data
+      ? classifyEditorError(outlets.error)
+      : null;
+
+  return (
+    <ManagersList
+      outletName={outlet?.name ?? ''}
+      firstRun={firstRun}
+      team={NO_TEAM}
+      teamReady
+      initialTicks={initialManagerIds}
+      loading={!loadFailure && outlets.isPending}
+      loadFailure={loadFailure}
+      onRetryLoad={() => void outlets.refetch()}
+      notice={
+        outlet?.is_archived
+          ? format(t('new.outlet-archived'), { outlet: outlet.name })
+          : null
+      }
+      error={null}
+      busy={false}
+      locked={false}
+      canSubmit={outlet !== undefined && !outlet.is_archived}
+      onSubmit={(send) => onPicked(send)}
+      onCancel={onCancel}
+      cancelLabel={cancelLabel}
+    />
+  );
+}
+
+const NO_TEAM: AssignmentMember[] = [];
+
+type ManagersListProps = {
+  /** Authored content: shown as typed. */
+  outletName: string;
+  /** "First run Tue 6:00 AM", when it can be worked out. */
+  firstRun: string | null;
+  /** The outlet's people when it ran this checklist before; empty otherwise. */
+  team: readonly AssignmentMember[];
+  /** The team has arrived, so the ticks can start. */
+  teamReady: boolean;
+  /** Ticked at the start; the team's managers when not given. */
+  initialTicks?: readonly number[];
+  loading: boolean;
+  loadFailure: EditorFailure | null;
+  onRetryLoad: () => void;
+  /** Shown above the search, e.g. "This checklist already runs at Kochi." */
+  notice: string | null;
+  error: string | null;
+  /** The save is in flight. */
+  busy: boolean;
+  /** No further changes can be made here. */
+  locked: boolean;
+  /** Anything else that keeps "Add to Outlet" off. */
+  canSubmit: boolean;
+  onTicksChanged?: () => void;
+  /** "Add to Outlet" with at least one manager ticked. */
+  onSubmit: (managerIds: number[], refetchPeople: () => void) => void;
+  onCancel: () => void;
+  cancelLabel: string;
+};
+
+/**
+ * The managers list itself: search, the people to tick, and "Add to Outlet",
+ * which stays off until at least one manager is ticked. What the button does
+ * is up to the caller.
+ */
+function ManagersList({
+  outletName,
+  firstRun,
+  team,
+  teamReady,
+  initialTicks,
+  loading,
+  loadFailure,
+  onRetryLoad,
+  notice,
+  error,
+  busy,
+  locked,
+  canSubmit,
+  onTicksChanged,
+  onSubmit,
+  onCancel,
+  cancelLabel,
+}: ManagersListProps) {
+  const t = useT();
+  const theme = useAppliedTheme();
+  const { height } = useWindowDimensions();
+
+  const [search, setSearch] = React.useState('');
+  const users = useUsers({
+    isActive: true,
+    search: useDebouncedValue(search.trim()),
+  });
+
+  const [ticked, setTicked] = React.useState<number[] | null>(null);
+  // The starting ticks, once the outlet's team has arrived.
+  if (teamReady && ticked === null) {
+    setTicked(initialTicks ? [...initialTicks] : startingTicks(team));
+  }
+  const [info, setInfo] = React.useState<ManagerRow | null>(null);
+
+  const people = users.data?.pages.flatMap((page) => page.results) ?? [];
+  const rows = managerRows(team, people, search);
+  const send = managersToSend(ticked ?? [], team);
+  const canAdd = teamReady && send.length > 0 && !busy && !locked && canSubmit;
+
+  function toggle(person: ManagerRow) {
+    if (person.kind === 'deactivated') return;
+    onTicksChanged?.();
+    setTicked((current) => {
+      const now = current ?? [];
+      return now.includes(person.id)
+        ? now.filter((id) => id !== person.id)
+        : [...now, person.id];
+    });
   }
 
   function subline(person: ManagerRow, on: boolean): string {
@@ -194,15 +344,10 @@ export function ManagersPicker({
       {loadFailure === 'forbidden' ? (
         <Banner tone="error" message={t('out.forbidden')} />
       ) : null}
-      {alreadyRunning ? (
-        <Banner
-          tone="notice"
-          message={format(t('addout.already'), { outlet: outletName })}
-        />
-      ) : null}
-      {failure ? (
+      {notice ? <Banner tone="notice" message={notice} /> : null}
+      {error ? (
         <View accessibilityLiveRegion="polite">
-          <Banner tone="error" message={failureText(failure)} />
+          <Banner tone="error" message={error} />
         </View>
       ) : null}
       {loadFailure ? null : (
@@ -218,12 +363,7 @@ export function ManagersPicker({
         <RetryBanner
           message={t('common.offline')}
           retryLabel={t('common.retry')}
-          onRetry={() => {
-            void checklist.refetch();
-            void assignments.refetch();
-            void outlets.refetch();
-            if (ranBefore) void members.refetch();
-          }}
+          onRetry={onRetryLoad}
         />
       ) : loadFailure ? null : loading ? (
         <SkeletonRows count={4} />
@@ -266,7 +406,7 @@ export function ManagersPicker({
                     person.kind === 'deactivated' ||
                     (ticked ?? []).includes(person.id)
                   }
-                  disabled={add.isPending || locked}
+                  disabled={busy || locked}
                   subline={subline(person, (ticked ?? []).includes(person.id))}
                   onToggle={() => toggle(person)}
                   onInfo={() => setInfo(person)}
@@ -289,8 +429,12 @@ export function ManagersPicker({
           (the buttons grow taller) rather than being cut off. */}
       <View className="mt-1 flex-row gap-2">
         {loadFailure || locked ? null : (
-          <Button className="h-auto flex-1" disabled={!canAdd} onPress={save}>
-            {add.isPending ? (
+          <Button
+            className="h-auto flex-1"
+            disabled={!canAdd}
+            onPress={() => onSubmit(send, () => void users.refetch())}
+          >
+            {busy ? (
               <ActivityIndicator
                 size="small"
                 color={THEME[theme].primaryForeground}
@@ -302,7 +446,7 @@ export function ManagersPicker({
         <Button
           variant="outline"
           className="h-auto flex-1"
-          disabled={add.isPending}
+          disabled={busy}
           onPress={onCancel}
         >
           <Text className="shrink text-center">{cancelLabel}</Text>

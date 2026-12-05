@@ -1,4 +1,5 @@
 import { useMe } from '@/features/auth/use-me';
+import { useNewChecklist } from '@/features/checklist-editor/new-checklist';
 import {
   ChecklistCard,
   ChecklistCardSkeleton,
@@ -276,7 +277,13 @@ export function ChecklistsScreen() {
         icon={ClipboardList}
         title={t('checklists.empty-business')}
         action={
-          <Button onPress={() => router.push('/checklists/new')}>
+          <Button
+            onPress={() => {
+              // Each new checklist starts empty, even if one was left half-written.
+              useNewChecklist.getState().clear();
+              router.push('/checklists/new');
+            }}
+          >
             <Text>{t('checklists.empty-business-action')}</Text>
           </Button>
         }

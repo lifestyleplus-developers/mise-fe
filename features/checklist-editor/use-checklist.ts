@@ -11,6 +11,7 @@ import type {
   Checklist,
   ChecklistDetail,
   CreateChecklistRequest,
+  CreateChecklistWithSetupRequest,
   UpdateChecklistRequest,
 } from '@/shared/api/types';
 
@@ -54,6 +55,26 @@ export function useCreateChecklist() {
       api.checklists.create(request),
     networkMode: 'always',
     onSuccess: () => refreshAfterScheduleChange(queryClient),
+  });
+}
+
+/**
+ * The new checklist with its tasks and outlets, in one save. Like the others it
+ * fails now rather than pause: a failed create is never kept and sent again
+ * later, which would make a checklist the admin was told did not save.
+ */
+export function useCreateChecklistWithSetup() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (request: CreateChecklistWithSetupRequest) =>
+      api.checklists.createWithSetup(request),
+    networkMode: 'always',
+    onSuccess: (created) => {
+      // The checklist's screen opens next: it has what it needs already.
+      queryClient.setQueryData(checklistKeys.detail(created.id), created);
+      queryClient.setQueryData(checklistKeys.tasks(created.id), created.tasks);
+      refreshAfterScheduleChange(queryClient);
+    },
   });
 }
 

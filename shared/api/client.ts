@@ -23,6 +23,7 @@ import type {
   ChecklistListItem,
   CreateAttendanceConfigRequest,
   CreateChecklistRequest,
+  CreateChecklistWithSetupRequest,
   CreateInventoryItemRequest,
   CreateOutletRequest,
   CreateStaffRequest,
@@ -222,7 +223,23 @@ export const api = {
       return call<Checklist>('/checklists', { method: 'POST', body: request });
     },
 
-    /** PATCH /checklists/{id} — name and schedule; applies to future runs only. */
+    /**
+     * POST /checklists/with-setup — ADMIN/OWNER. The checklist, its tasks and its
+     * outlets with their managers in one save; on any failure nothing is saved.
+     */
+    createWithSetup(
+      request: CreateChecklistWithSetupRequest,
+    ): Promise<ChecklistDetail> {
+      return call<ChecklistDetail>('/checklists/with-setup', {
+        method: 'POST',
+        body: request,
+      });
+    },
+
+    /**
+     * PATCH /checklists/{id} — name and schedule. Reaches today's runs that have
+     * not opened yet; a run already open keeps its times.
+     */
     update(id: number, request: UpdateChecklistRequest): Promise<Checklist> {
       return call<Checklist>(`/checklists/${id}`, {
         method: 'PATCH',

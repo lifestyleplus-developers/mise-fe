@@ -1,4 +1,5 @@
 import { usePullToRefresh } from '@/shared/lib/use-pull-to-refresh';
+import { useNewChecklist } from '@/features/checklist-editor/new-checklist';
 import {
   ChecklistCard,
   ChecklistCardSkeleton,
@@ -41,13 +42,15 @@ export function ChecklistsAdminScreen() {
   const pull = usePullToRefresh(query.refetch);
   const noticeText = useChecklistNoticeText();
   const clearNotice = useChecklistNotice((state) => state.clearNotice);
+  const clearDraft = useNewChecklist((state) => state.clear);
 
   const { hasNextPage, isFetchingNextPage, isError, fetchNextPage } = query;
   const forbidden = isError && isForbidden(query.error);
   // Already in opening-time order from the server, so paging does not reshuffle.
   const visible = query.data?.pages.flatMap((page) => page.results) ?? [];
 
-  // Outlet counts say nothing in a business with one outlet.
+  // "Runs at 1 outlet" says nothing in a business with one outlet, but
+  // "not running anywhere yet" still does.
   const singleOutlet =
     outlets.data !== undefined &&
     outlets.data.filter((outlet) => !outlet.is_archived).length <= 1;
@@ -62,9 +65,8 @@ export function ChecklistsAdminScreen() {
         : tasks === 1
           ? t('chk-list.task-one')
           : format(t('chk-list.task-many'), { n: String(tasks) });
-    if (archivedView || singleOutlet || tasks === 0 || runsAt === undefined) {
-      return taskText;
-    }
+    if (archivedView || tasks === 0 || runsAt === undefined) return taskText;
+    if (singleOutlet && runsAt > 0) return taskText;
     const outletText =
       runsAt === 0
         ? t('chk-list.nowhere')
@@ -84,6 +86,8 @@ export function ChecklistsAdminScreen() {
 
   function create() {
     clearNotice();
+    // Each new checklist starts empty, even if one was left half-written.
+    clearDraft();
     router.push('/checklists/new');
   }
 

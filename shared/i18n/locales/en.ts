@@ -341,6 +341,33 @@ export const en = {
   'editor.new-title': 'New checklist',
   'editor.tasks-title': 'Tasks',
   'editor.outlets-title': 'Outlets',
+  'new.next': 'Next',
+  'new.outlets-hint':
+    'Optional. Choose where it runs and who manages it there. You can add outlets later too.',
+  'new.managers-one': '1 Checklist Manager',
+  'new.managers-n': '{n} Checklist Managers',
+  'new.remove-outlet': 'Remove {outlet}',
+  'new.all-picked': 'Every outlet is already picked.',
+  'new.no-outlets':
+    'There are no outlets yet. Head office adds them under Outlets.',
+  'new.outlet-archived': "{outlet} was archived, so it can't be picked.",
+  'new.discard-title': 'Discard this checklist?',
+  'new.discard-body':
+    "It hasn't been saved yet. Its name, schedule, outlets and tasks will be lost.",
+  'new.create': 'Create checklist',
+  'new.add-first': 'Add at least one task to create it.',
+  'new.err.outlet':
+    "{outlet} can't be added. It may have been archived. Go back and remove it.",
+  'new.err.managers':
+    '{outlet}: pick at least one manager who can still be one. Go back and change them.',
+  'new.err.task': "Task {n} can't be saved. Check it and try again.",
+  'new.err.overlap':
+    'The window must close before the next run opens. Go back and change the schedule.',
+  'new.err.schedule':
+    "The name or schedule can't be saved. Go back and check it.",
+  'new.err.forbidden': 'Only head office can create checklists.',
+  'new.err.failed':
+    "Couldn't create the checklist. Can't reach mise. Nothing was saved.",
 
   'chk-list.show': 'Show',
   'chk-list.active': 'Active',
@@ -394,7 +421,7 @@ export const en = {
   'sched.next-day': '{time} (next day)',
   'sched.and': 'and',
   'sched.edits-apply':
-    'Edits apply to new runs. Runs already scheduled (up to 24 hours ahead) stay as they are.',
+    "Changes apply to runs that haven't started yet. Runs already open stay as they are.",
   'sched.tasks': 'Tasks',
   'sched.outlets': 'Outlets',
   'sched.runs-at-one': 'Runs at 1 outlet',
@@ -405,7 +432,6 @@ export const en = {
   'sched.team-value-one': '{who}, 1 Team Member',
   'sched.team-none': 'No Checklist Manager yet, {n} Team Members',
   'sched.team-none-one': 'No Checklist Manager yet, 1 Team Member',
-  'sched.save-add': 'Save and add tasks',
   'sched.saved': 'Saved.',
   'sched.archive': 'Archive checklist',
   'sched.archive-title': 'Are you sure you want to archive {name}?',
@@ -443,8 +469,6 @@ export const en = {
   'task.remove-body': 'Past runs keep it.',
   'task.reorder-failed': "Couldn't save the new order. Can't reach mise.",
   'task.try-again': 'Try again',
-  'task.start-running': 'Start running',
-  'task.add-first': 'Add at least one task first.',
   'task.new': 'New task',
   'task.edit-title': 'Edit task',
   'task.statement': 'Statement',

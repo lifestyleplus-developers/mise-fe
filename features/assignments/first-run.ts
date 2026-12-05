@@ -2,7 +2,8 @@ import { nextOpening } from '@/features/attendance/next-opening';
 import type { Checklist } from '@/shared/api/types';
 import { parseClock, toClockString } from '@/shared/lib/time';
 
-type Schedule = Pick<
+/** What the first run is worked out from: a checklist's schedule. */
+export type Schedule = Pick<
   Checklist,
   | 'recurrence'
   | 'st_time'

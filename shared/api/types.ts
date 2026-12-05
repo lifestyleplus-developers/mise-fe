@@ -285,6 +285,17 @@ export type AddOutletWithManagersRequest = {
   cl_admin_ids: number[];
 };
 
+/**
+ * POST /checklists/with-setup — a new checklist with its tasks, in order (at
+ * least one), and its outlets, each with its Checklist Managers (none or more).
+ * Saved together or not at all. A 400 names the part that failed by its place,
+ * e.g. `outlets.1.cl_admin_ids` or `tasks.0.text`.
+ */
+export type CreateChecklistWithSetupRequest = CreateChecklistRequest & {
+  tasks: CreateTaskRequest[];
+  outlets?: AddOutletWithManagersRequest[];
+};
+
 export type AssignmentRole = 'CL_ADMIN' | 'CL_IMP';
 
 /** One person in a bucket of GET /assignments/{id}/members. */
