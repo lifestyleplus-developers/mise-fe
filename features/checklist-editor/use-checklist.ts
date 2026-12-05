@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-query';
 
 import { checklistKeys } from '@/features/checklists/checklist-keys';
+import { refreshRunsSoon } from '@/features/home/use-runs';
 import { api } from '@/shared/api/client';
 import type {
   Checklist,
@@ -29,7 +30,7 @@ export function useChecklist(id: number) {
  */
 function refreshAfterScheduleChange(queryClient: QueryClient) {
   void queryClient.invalidateQueries({ queryKey: checklistKeys.lists });
-  void queryClient.invalidateQueries({ queryKey: ['runs'] });
+  refreshRunsSoon(queryClient);
 }
 
 /** Writes a changed checklist into its detail, keeping the tasks it holds. */

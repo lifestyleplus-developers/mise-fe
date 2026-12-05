@@ -75,6 +75,7 @@ export const en = {
   'checklists.analytics': 'Checklist analytics',
   'checklists.removed': "You're no longer on {name}.",
   'run.answered': '{n} of {total} answered',
+  'run.gone': 'This run is no longer available.',
   'run.watching': 'Watching. Your team answers these tasks.',
   'run.not-answered': 'Not answered',
   'run.jump': 'Go to the first task not answered',
@@ -1089,7 +1090,6 @@ export const en = {
 
   'ntf.open': 'Open',
   'ntf.stray': "This isn't available to you on this phone.",
-  'ntf.no-entry': "This isn't available to you.",
   'ntf.ask.title': 'Notifications',
   'ntf.ask.why': 'So you know when a checklist opens',
   'ntf.ask.allow': 'Allow',

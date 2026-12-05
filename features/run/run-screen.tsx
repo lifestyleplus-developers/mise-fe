@@ -125,7 +125,7 @@ export function RunScreen() {
       setNotice(format(t('home.closed'), { name: run.checklist_name }));
       router.replace('/home');
     } else if (missing || stray) {
-      setNotice(t(stray ? 'ntf.stray' : 'ntf.no-entry'));
+      setNotice(t(stray ? 'ntf.stray' : 'run.gone'));
       router.replace('/home');
     }
   }, [gone, missing, stray, run, router, setNotice, t]);

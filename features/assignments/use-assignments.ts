@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { checklistKeys } from '@/features/checklists/checklist-keys';
+import { refreshRunsSoon } from '@/features/home/use-runs';
 import { api } from '@/shared/api/client';
 import type { OutletAssignment } from '@/shared/api/types';
 
@@ -23,7 +24,8 @@ export function useAssignments(
 
 /**
  * Starting or stopping an outlet changes the cards on the Checklists tab and
- * Home's runs. Both are refetched.
+ * Home's runs. Both are refetched; Home again once the server has made the
+ * new outlet's runs.
  */
 function useRefreshAfterAssignmentChange(checklistId: number) {
   const queryClient = useQueryClient();
@@ -32,7 +34,7 @@ function useRefreshAfterAssignmentChange(checklistId: number) {
       queryKey: checklistKeys.assignments(checklistId),
     });
     void queryClient.invalidateQueries({ queryKey: checklistKeys.lists });
-    void queryClient.invalidateQueries({ queryKey: ['runs'] });
+    refreshRunsSoon(queryClient);
     void queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
   };
 }
