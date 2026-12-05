@@ -507,7 +507,6 @@ export const ml = {
   'out.not-applied': 'പ്രയോഗിച്ചില്ല',
   'out.name-manager': 'മാനേജരെ നൽകുക',
   'out.team': 'ടീം',
-  'out.runs-start': 'റണ്ണുകൾ ഒരു ദിവസത്തിനുള്ളിൽ തുടങ്ങും.',
   'out.apply': 'പ്രയോഗിക്കുക',
   'out.apply-one': '1 ഔട്ട്‌ലെറ്റിൽ പ്രയോഗിക്കുക',
   'out.apply-n': '{n} ഔട്ട്‌ലെറ്റുകളിൽ പ്രയോഗിക്കുക',
@@ -516,8 +515,6 @@ export const ml = {
   'out.applied-n': '{name} ഇപ്പോൾ {n} ഔട്ട്‌ലെറ്റുകളിൽ പ്രവർത്തിക്കുന്നു.',
   'out.stop-title': '{outlet}-ൽ {name} നിർത്തണോ?',
   'out.stop-title-many': '{n} ഔട്ട്‌ലെറ്റുകളിൽ {name} നിർത്തണോ?',
-  'out.stop-body':
-    'ചരിത്രം നിലനിൽക്കും, പക്ഷേ അവിടെ ഇനി പുതിയ റണ്ണുകൾ ഉണ്ടാകില്ല.',
   'out.stop': 'നിർത്തുക',
   'out.pick-manager': 'ചെക്ക്‌ലിസ്റ്റ് മാനേജർ · {outlet}',
   'out.part-failed': '{n}-ൽ പ്രയോഗിക്കാനായില്ല. mise-ൽ എത്താൻ കഴിയുന്നില്ല.',
@@ -552,7 +549,6 @@ export const ml = {
   'team.server-error': 'ആ വ്യക്തിയെ ഈ ചെക്ക്‌ലിസ്റ്റിൽ ചേർക്കാൻ കഴിയില്ല.',
   'team.stop': 'പ്രവർത്തനം നിർത്തുക',
   'team.stop-title': '{name} നിർത്തണോ?',
-  'team.stop-body': 'ചരിത്രം നിലനിൽക്കും, പക്ഷേ ഇനി പുതിയ റണ്ണുകൾ ഉണ്ടാകില്ല.',
   'team.stopped': '{name} നിർത്തി.',
   'team.at': '{outlet}-ൽ {name}',
 

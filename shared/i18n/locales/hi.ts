@@ -493,7 +493,6 @@ export const hi = {
   'out.not-applied': 'लागू नहीं हुआ',
   'out.name-manager': 'मैनेजर चुनें',
   'out.team': 'टीम',
-  'out.runs-start': 'बारियाँ एक दिन के अंदर शुरू होती हैं।',
   'out.apply': 'लागू करें',
   'out.apply-one': '1 आउटलेट पर लागू करें',
   'out.apply-n': '{n} आउटलेट पर लागू करें',
@@ -502,7 +501,6 @@ export const hi = {
   'out.applied-n': '{name} अब {n} आउटलेट पर चलती है।',
   'out.stop-title': '{outlet} पर {name} रोकें?',
   'out.stop-title-many': '{n} आउटलेट पर {name} रोकें?',
-  'out.stop-body': 'इतिहास बना रहेगा, पर वहाँ आगे नई बारियाँ नहीं बनेंगी।',
   'out.stop': 'रोकें',
   'out.pick-manager': 'चेकलिस्ट मैनेजर · {outlet}',
   'out.part-failed': '{n} पर लागू नहीं हो सका। mise तक नहीं पहुँच पा रहे।',
@@ -537,7 +535,6 @@ export const hi = {
   'team.server-error': 'इस व्यक्ति को इस चेकलिस्ट में नहीं जोड़ा जा सकता।',
   'team.stop': 'चलाना बंद करें',
   'team.stop-title': '{name} रोकें?',
-  'team.stop-body': 'इतिहास बना रहेगा, पर आगे नई बारियाँ नहीं बनेंगी।',
   'team.stopped': '{name} रोक दी गई।',
   'team.at': '{outlet} पर {name}',
 

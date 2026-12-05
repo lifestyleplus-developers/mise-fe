@@ -1,3 +1,4 @@
+import { firstRunOf } from '@/features/assignments/first-run';
 import { OutletRow } from '@/features/assignments/outlet-row';
 import {
   applyLabel,
@@ -26,6 +27,7 @@ import { Button } from '@/shared/components/ui/button';
 import { Text } from '@/shared/components/ui/text';
 import { format, useT } from '@/shared/i18n';
 import { THEME } from '@/shared/lib/theme';
+import { useFormatClock } from '@/shared/lib/use-clock-format';
 import { useUnsavedChanges } from '@/shared/lib/use-unsaved-changes';
 import { useAppliedTheme } from '@/shared/stores/theme-store';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -38,6 +40,7 @@ type Message = { tone: 'error' | 'notice'; text: string } | null;
 /** CHK-07: tick the outlets a checklist runs at, then Apply. */
 export function ChecklistOutletsScreen() {
   const t = useT();
+  const formatClock = useFormatClock();
   const theme = useAppliedTheme();
   const router = useRouter();
   const params = useLocalSearchParams<{ id: string }>();
@@ -105,10 +108,19 @@ export function ChecklistOutletsScreen() {
     (outlet) => isRunning(outlet.id) && !outlet.is_archived,
   );
 
+  /** "first run Tue 6:00 AM": the next window to open, never the one open now. */
+  function firstRunText(): string | null {
+    const opens = checklist.data ? firstRunOf(checklist.data) : null;
+    if (!opens) return null;
+    return format(t('out.first-run'), {
+      when: `${opens.toLocaleDateString(undefined, { weekday: 'short' })} ${formatClock(`${opens.getHours()}:${opens.getMinutes()}`)}`,
+    });
+  }
+
   function statusOf(outletId: number, archived: boolean): string {
     const stage = staged[outletId];
     if (stage && failedOutlets.includes(outletId)) return t('out.not-applied');
-    if (stage === 'start') return t('out.will-start');
+    if (stage === 'start') return firstRunText() ?? t('out.will-start');
     if (stage === 'stop') return t('out.will-stop');
     const running = isRunning(outletId);
     if (archived) {
@@ -365,9 +377,6 @@ export function ChecklistOutletsScreen() {
               );
             })}
           </View>
-          <Text className="mx-4 mt-3 px-1 text-[13px] leading-snug">
-            {t('out.runs-start')}
-          </Text>
         </>
       )}
 

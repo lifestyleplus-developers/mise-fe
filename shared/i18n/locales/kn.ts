@@ -496,7 +496,6 @@ export const kn = {
   'out.not-applied': 'ಅನ್ವಯಿಸಲಿಲ್ಲ',
   'out.name-manager': 'ಮ್ಯಾನೇಜರ್ ಹೆಸರಿಸಿ',
   'out.team': 'ತಂಡ',
-  'out.runs-start': 'ರನ್‌ಗಳು ಒಂದು ದಿನದೊಳಗೆ ಪ್ರಾರಂಭವಾಗುತ್ತವೆ.',
   'out.apply': 'ಅನ್ವಯಿಸಿ',
   'out.apply-one': '1 ಔಟ್‌ಲೆಟ್‌ಗೆ ಅನ್ವಯಿಸಿ',
   'out.apply-n': '{n} ಔಟ್‌ಲೆಟ್‌ಗಳಿಗೆ ಅನ್ವಯಿಸಿ',
@@ -505,7 +504,6 @@ export const kn = {
   'out.applied-n': '{name} ಈಗ {n} ಔಟ್‌ಲೆಟ್‌ಗಳಲ್ಲಿ ನಡೆಯುತ್ತದೆ.',
   'out.stop-title': '{outlet} ನಲ್ಲಿ {name} ನಿಲ್ಲಿಸಬೇಕೆ?',
   'out.stop-title-many': '{n} ಔಟ್‌ಲೆಟ್‌ಗಳಲ್ಲಿ {name} ನಿಲ್ಲಿಸಬೇಕೆ?',
-  'out.stop-body': 'ಇತಿಹಾಸ ಉಳಿಯುತ್ತದೆ, ಆದರೆ ಅಲ್ಲಿ ಇನ್ನು ರನ್‌ಗಳು ಆಗುವುದಿಲ್ಲ.',
   'out.stop': 'ನಿಲ್ಲಿಸಿ',
   'out.pick-manager': 'ಚೆಕ್‌ಲಿಸ್ಟ್ ಮ್ಯಾನೇಜರ್ · {outlet}',
   'out.part-failed': '{n} ಕ್ಕೆ ಅನ್ವಯಿಸಲಾಗಲಿಲ್ಲ. mise ತಲುಪಲು ಆಗುತ್ತಿಲ್ಲ.',
@@ -540,7 +538,6 @@ export const kn = {
   'team.server-error': 'ಆ ವ್ಯಕ್ತಿಯನ್ನು ಈ ಚೆಕ್‌ಲಿಸ್ಟ್‌ಗೆ ಸೇರಿಸಲಾಗುವುದಿಲ್ಲ.',
   'team.stop': 'ನಡೆಸುವುದನ್ನು ನಿಲ್ಲಿಸಿ',
   'team.stop-title': '{name} ನಿಲ್ಲಿಸಬೇಕೆ?',
-  'team.stop-body': 'ಇತಿಹಾಸ ಉಳಿಯುತ್ತದೆ, ಆದರೆ ಇನ್ನು ರನ್‌ಗಳು ಆಗುವುದಿಲ್ಲ.',
   'team.stopped': '{name} ನಿಲ್ಲಿಸಲಾಗಿದೆ.',
   'team.at': '{outlet} ನಲ್ಲಿ {name}',
 
