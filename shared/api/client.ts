@@ -21,9 +21,9 @@ import type {
   Checklist,
   ChecklistDetail,
   ChecklistListItem,
-  CreateAssignmentsRequest,
   CreateAttendanceConfigRequest,
   CreateChecklistRequest,
+  CreateChecklistWithSetupRequest,
   CreateInventoryItemRequest,
   CreateOutletRequest,
   CreateStaffRequest,
@@ -82,6 +82,8 @@ import type {
   SubmitSpotCheckPhotoRequest,
   UpdateAreaRequest,
   UpdateSpotCheckRequest,
+  AddOutletWithManagersRequest,
+  AddedOutlet,
 } from './types';
 
 import { loginRequest, logoutRequest, pushTokenRequest } from './auth-api';
@@ -221,7 +223,23 @@ export const api = {
       return call<Checklist>('/checklists', { method: 'POST', body: request });
     },
 
-    /** PATCH /checklists/{id} — name and schedule; applies to future runs only. */
+    /**
+     * POST /checklists/with-setup — ADMIN/OWNER. The checklist, its tasks and its
+     * outlets with their managers in one save; on any failure nothing is saved.
+     */
+    createWithSetup(
+      request: CreateChecklistWithSetupRequest,
+    ): Promise<ChecklistDetail> {
+      return call<ChecklistDetail>('/checklists/with-setup', {
+        method: 'POST',
+        body: request,
+      });
+    },
+
+    /**
+     * PATCH /checklists/{id} — name and schedule. Reaches today's runs that have
+     * not opened yet; a run already open keeps its times.
+     */
     update(id: number, request: UpdateChecklistRequest): Promise<Checklist> {
       return call<Checklist>(`/checklists/${id}`, {
         method: 'PATCH',
@@ -260,12 +278,16 @@ export const api = {
       return requestAll<OutletAssignment>(`/checklists/${id}/assignments`);
     },
 
-    /** POST /checklists/{id}/assignments — bulk. */
-    assign(
+    /**
+     * POST /checklists/{id}/assignments/with-managers — one outlet, added or
+     * switched back on, with the final set of its Checklist Managers, in one
+     * save. A listed Team Member moves up; a manager not listed is taken off.
+     */
+    addWithManagers(
       id: number,
-      request: CreateAssignmentsRequest,
-    ): Promise<OutletAssignment[]> {
-      return call<OutletAssignment[]>(`/checklists/${id}/assignments`, {
+      request: AddOutletWithManagersRequest,
+    ): Promise<AddedOutlet> {
+      return call<AddedOutlet>(`/checklists/${id}/assignments/with-managers`, {
         method: 'POST',
         body: request,
       });

@@ -393,8 +393,6 @@ export const hi = {
   'sched.later-n': '{time}, {n} दिन बाद',
   'sched.next-day': '{time} (अगले दिन)',
   'sched.and': 'और',
-  'sched.edits-apply':
-    'बदलाव नई बारी पर लागू होते हैं। पहले से तय बारियाँ (24 घंटे आगे तक) जैसी हैं वैसी रहती हैं।',
   'sched.tasks': 'कार्य',
   'sched.outlets': 'आउटलेट',
   'sched.runs-at-one': '1 आउटलेट पर चलता है',
@@ -405,7 +403,6 @@ export const hi = {
   'sched.team-value-one': '{who}, 1 टीम सदस्य',
   'sched.team-none': 'अभी कोई चेकलिस्ट मैनेजर नहीं, {n} टीम सदस्य',
   'sched.team-none-one': 'अभी कोई चेकलिस्ट मैनेजर नहीं, 1 टीम सदस्य',
-  'sched.save-add': 'सेव करें और कार्य जोड़ें',
   'sched.saved': 'सेव हो गया।',
   'sched.archive': 'चेकलिस्ट आर्काइव करें',
   'sched.archive-title': 'क्या आप सच में {name} को आर्काइव करना चाहते हैं?',
@@ -443,8 +440,6 @@ export const hi = {
   'task.remove-body': 'पुरानी बारियों में यह बना रहेगा।',
   'task.reorder-failed': 'नया क्रम सेव नहीं हो सका। mise तक नहीं पहुँच पा रहे।',
   'task.try-again': 'फिर कोशिश करें',
-  'task.start-running': 'चलाना शुरू करें',
-  'task.add-first': 'पहले कम से कम एक कार्य जोड़ें।',
   'task.new': 'नया कार्य',
   'task.edit-title': 'कार्य बदलें',
   'task.statement': 'कथन',
@@ -478,34 +473,12 @@ export const hi = {
   'task.not-number': 'संख्या लिखें, जैसे 4 या −18।',
   'task.remove-failed': 'सेव नहीं हो सका। mise तक नहीं पहुँच पा रहे।',
 
-  'out.hint': 'चुनें कि यह चेकलिस्ट कहाँ चलनी चाहिए।',
   'out.no-tasks': 'पहले कम से कम एक कार्य जोड़ें।',
   'out.go-tasks': 'कार्य पर जाएँ',
   'out.running': 'चल रही है · {who}',
   'out.no-manager': 'अभी कोई मैनेजर नहीं',
-  'out.from-before': 'पहले से',
-  'out.stopped': 'रुकी हुई',
-  'out.not-running': 'चल नहीं रही',
-  'out.will-start': 'शुरू होगी',
-  'out.will-stop': 'रुकेगी',
   'out.archived-outlet': 'आउटलेट आर्काइव है',
-  'out.stopped-archived': 'रुकी हुई · आउटलेट आर्काइव है',
-  'out.not-applied': 'लागू नहीं हुआ',
-  'out.name-manager': 'मैनेजर चुनें',
-  'out.team': 'टीम',
-  'out.runs-start': 'बारियाँ एक दिन के अंदर शुरू होती हैं।',
-  'out.apply': 'लागू करें',
-  'out.apply-one': '1 आउटलेट पर लागू करें',
-  'out.apply-n': '{n} आउटलेट पर लागू करें',
-  'out.apply-changes': 'बदलाव लागू करें',
-  'out.applied-one': '{name} अब 1 आउटलेट पर चलती है।',
-  'out.applied-n': '{name} अब {n} आउटलेट पर चलती है।',
-  'out.stop-title': '{outlet} पर {name} रोकें?',
-  'out.stop-title-many': '{n} आउटलेट पर {name} रोकें?',
-  'out.stop-body': 'इतिहास बना रहेगा, पर वहाँ आगे नई बारियाँ नहीं बनेंगी।',
   'out.stop': 'रोकें',
-  'out.pick-manager': 'चेकलिस्ट मैनेजर · {outlet}',
-  'out.part-failed': '{n} पर लागू नहीं हो सका। mise तक नहीं पहुँच पा रहे।',
   'out.forbidden':
     'यह चेकलिस्ट कहाँ चलेगी, यह केवल मुख्य कार्यालय बदल सकता है।',
   'out.save-failed': 'सेव नहीं हो सका। mise तक नहीं पहुँच पा रहे।',
@@ -537,7 +510,6 @@ export const hi = {
   'team.server-error': 'इस व्यक्ति को इस चेकलिस्ट में नहीं जोड़ा जा सकता।',
   'team.stop': 'चलाना बंद करें',
   'team.stop-title': '{name} रोकें?',
-  'team.stop-body': 'इतिहास बना रहेगा, पर आगे नई बारियाँ नहीं बनेंगी।',
   'team.stopped': '{name} रोक दी गई।',
   'team.at': '{outlet} पर {name}',
 
@@ -563,7 +535,6 @@ export const hi = {
   'team.past-row': '{name} · {when} को {by} ने हटाया',
   'team.past-none': 'इस टीम से किसी को नहीं हटाया गया।',
   'team.close': 'बंद करें',
-  'team.from-before': 'पहले से: देख लें कि वे अब भी सही हैं।',
   'team.today': 'आज',
 
   'placeholder.coming-soon': 'जल्द आ रहा है',
@@ -1063,9 +1034,66 @@ export const hi = {
   'ovs.open-outlet': '{outlet}, {score}। इसका इतिहास खोलें',
   'ntf.open': 'खोलें',
   'ntf.stray': 'यह इस फ़ोन पर आपके लिए उपलब्ध नहीं है।',
-  'ntf.no-entry': 'यह आपके लिए उपलब्ध नहीं है।',
   'ntf.ask.title': 'सूचनाएँ',
   'ntf.ask.why': 'ताकि आपको पता चले कि चेकलिस्ट कब खुलती है',
   'ntf.ask.allow': 'अनुमति दें',
   'ntf.ask.later': 'अभी नहीं',
+
+  // Add outlet, the new checklist flow, the stop dialog, edits reaching
+  // unopened runs, and a deleted run (2026-12-06).
+  'run.gone': 'यह रन अब उपलब्ध नहीं है।',
+  'new.next': 'आगे',
+  'new.outlets-hint':
+    'वैकल्पिक। चुनें कि यह कहाँ चलेगी और वहाँ इसे कौन संभालेगा। आउटलेट बाद में भी जोड़ सकते हैं।',
+  'new.managers-one': '1 चेकलिस्ट मैनेजर',
+  'new.managers-n': '{n} चेकलिस्ट मैनेजर',
+  'new.remove-outlet': '{outlet} हटाएँ',
+  'new.all-picked': 'सभी आउटलेट पहले ही चुने जा चुके हैं।',
+  'new.no-outlets':
+    'अभी कोई आउटलेट नहीं है। मुख्य कार्यालय उन्हें आउटलेट में जोड़ता है।',
+  'new.outlet-archived':
+    '{outlet} आर्काइव हो चुका है, इसलिए इसे नहीं चुना जा सकता।',
+  'new.discard-title': 'यह चेकलिस्ट छोड़ें?',
+  'new.discard-body':
+    'यह अभी सेव नहीं हुई है। इसका नाम, शेड्यूल, आउटलेट और कार्य खो जाएँगे।',
+  'new.create': 'चेकलिस्ट बनाएँ',
+  'new.add-first': 'इसे बनाने के लिए कम से कम एक कार्य जोड़ें।',
+  'new.err.outlet':
+    '{outlet} नहीं जोड़ा जा सकता। शायद यह आर्काइव हो चुका है। वापस जाकर इसे हटाएँ।',
+  'new.err.managers':
+    '{outlet}: कम से कम एक ऐसा मैनेजर चुनें जो अभी भी मैनेजर बन सकता हो। वापस जाकर बदलें।',
+  'new.err.task': 'कार्य {n} सेव नहीं हो सकता। इसे जाँचें और फिर कोशिश करें।',
+  'new.err.overlap':
+    'अगली बार खुलने से पहले समय-सीमा खत्म होनी चाहिए। वापस जाकर शेड्यूल बदलें।',
+  'new.err.schedule': 'नाम या शेड्यूल सेव नहीं हो सकता। वापस जाकर जाँचें।',
+  'new.err.forbidden': 'केवल मुख्य कार्यालय चेकलिस्ट बना सकता है।',
+  'new.err.failed':
+    'चेकलिस्ट नहीं बन सकी। mise से कनेक्ट नहीं हो पा रहा। कुछ भी सेव नहीं हुआ।',
+  'sched.edits-apply':
+    'बदलाव उन रन पर लागू होते हैं जो अभी शुरू नहीं हुए। जो रन पहले से खुले हैं, वे वैसे ही रहते हैं।',
+  'out.hint': 'अभी कहीं नहीं चल रही। इसे शुरू करने के लिए एक आउटलेट जोड़ें।',
+  'out.first-run': 'पहला रन {when}',
+  'out.add': 'आउटलेट जोड़ें',
+  'out.add-sheet': 'एक आउटलेट जोड़ें',
+  'out.add-sheet-empty': 'यह चेकलिस्ट पहले से हर आउटलेट पर चल रही है।',
+  'out.new': 'यहाँ नई',
+  'out.ran-before': 'पहले चली थी · इसकी टीम वापस आएगी',
+  'addout.heading': 'चेकलिस्ट मैनेजर चुनें',
+  'addout.first-run': 'पहला रन {when}',
+  'addout.manager-here': 'यहाँ चेकलिस्ट मैनेजर',
+  'addout.member-here': 'यहाँ टीम सदस्य',
+  'addout.member-moves': 'यहाँ टीम सदस्य · मैनेजर बनेंगे',
+  'addout.deactivated': 'खाता निष्क्रिय',
+  'addout.info-label': '{name} धूसर क्यों है',
+  'addout.info-title': 'खाता निष्क्रिय',
+  'addout.info-body':
+    '{name} का खाता निष्क्रिय है। {outlet} को वापस जोड़ने के लिए किसी सक्रिय मैनेजर को चुनें। {name} को टीम से हटा दिया जाएगा।',
+  'addout.add': 'आउटलेट में जोड़ें',
+  'addout.already': 'यह चेकलिस्ट पहले से {outlet} पर चल रही है।',
+  'addout.unavailable':
+    '{outlet} अभी नहीं जोड़ा जा सकता। यह आर्काइव हो गया है, या किसी और ने अभी इसे जोड़ा है।',
+  'addout.people-changed':
+    'आपने जिसे चुना वह अब मैनेजर नहीं बन सकता। सूची जाँचें और फिर कोशिश करें।',
+  'team.stop-body':
+    'इतिहास बना रहता है। अगर आज का रन शुरू नहीं हुआ है, तो वह हटा दिया जाता है। अगर शुरू हो गया है, तो वह रहता है और उसका स्कोर बनता है।',
 } satisfies Partial<Catalogue>;
