@@ -1107,3 +1107,130 @@ export type AtRiskReport = {
     cl_admins: PersonRef[];
   }[];
 };
+
+/**
+ * GET /reports/home/live — Home's Happening now (API Contract §10): at most five
+ * items, open ones closing soonest first, then today's upcoming ones opening
+ * soonest first. `done` of `total` is tasks answered, or people marked.
+ */
+export type HomeLiveItem = {
+  kind: 'run' | 'attendance';
+  state: 'open' | 'upcoming';
+  id: number;
+  name: string;
+  outlet: NamedRef;
+  window_open: string;
+  window_close: string;
+  done: number;
+  total: number;
+};
+
+/** `runs_open` and `runs_upcoming` count every such run, not just the five. */
+export type HomeLive = {
+  items: HomeLiveItem[];
+  runs_open: number;
+  runs_upcoming: number;
+};
+
+/**
+ * GET /reports/home/checklists — finalised runs in a range, as counts. A run
+ * passed at a score of 1.0. `by_day` has no row for a checklist that did not run
+ * that day. `outlets` is every live outlet, or the one asked.
+ */
+export type HomeChecklists = {
+  from: string;
+  to: string;
+  completed: number;
+  passed: number;
+  failed: number;
+  by_day: {
+    date: string;
+    checklist: NamedRef;
+    passed: number;
+    failed: number;
+  }[];
+  outlets: { outlet: NamedRef; passed: number; completed: number }[];
+};
+
+/** A statement of a spot check, with how often it failed and was judged. */
+export type HomeMostFailed = {
+  spot_check: NamedRef;
+  text: string;
+  failed: number;
+  checked: number;
+};
+
+/** One of the three latest spot checks with a failed result. */
+export type HomeLatestFailure = {
+  run_id: number;
+  window_close: string;
+  outlet: NamedRef;
+  spot_check: NamedRef;
+  subject: { type: 'STAFF' | 'AREA'; id: number; name: string };
+  /** The first failed statement; `more` is how many others failed. */
+  statement: string;
+  more: number;
+  /** A manager set the failure; `confidence` is then null. */
+  overridden: boolean;
+  /** The judge's confidence, 0–1. */
+  confidence: number | null;
+  partial: boolean;
+  /** Null once the photo is purged. */
+  thumbnail_url: string | null;
+};
+
+/**
+ * GET /reports/home/spot-checks — finalised spot checks in a range, each counted
+ * by its final verdict. `completed` is every run but `not_done`; a `partial` one
+ * counts in neither passed nor failed.
+ */
+export type HomeSpotChecks = {
+  from: string;
+  to: string;
+  completed: number;
+  passed: number;
+  failed: number;
+  need_review: number;
+  partial: number;
+  not_done: number;
+  most_failed: HomeMostFailed[];
+  latest_failures: HomeLatestFailure[];
+  outlets: {
+    outlet: NamedRef;
+    enabled: boolean;
+    passed: number;
+    completed: number;
+  }[];
+};
+
+/**
+ * GET /attendance/home — marks of finalised sessions in a range. `rate` is present
+ * out of present, absent and not marked, 0–1; null when nobody was counted.
+ */
+export type HomeAttendance = {
+  from: string;
+  to: string;
+  present: number;
+  absent: number;
+  not_marked: number;
+  rate: number | null;
+  /** The 14 days ending `to`, oldest first. */
+  trend: { date: string; rate: number | null }[];
+  outlets: { outlet: NamedRef; enabled: boolean; rate: number | null }[];
+  /** At most three; empty for a one-day range. */
+  most_missed: {
+    staff: PersonRef;
+    absent: number;
+    not_marked: number;
+  }[];
+};
+
+/** GET /inventory/reports/in-stock — live items with a balance above zero. */
+export type InStockReport = {
+  outlet_id: number | null;
+  in_stock: number;
+  total: number;
+};
+
+/** A range of business days, both inclusive, as YYYY-MM-DD. */
+export type DaySpan = { from: string; to: string };

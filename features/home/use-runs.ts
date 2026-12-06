@@ -5,8 +5,12 @@ import { api } from '@/shared/api/client';
 const RUNS_KEY = ['runs'] as const;
 
 /** Every run the caller may act on that has not closed (§7). */
-export function useRuns() {
-  return useQuery({ queryKey: RUNS_KEY, queryFn: () => api.runs.list() });
+export function useRuns(enabled = true) {
+  return useQuery({
+    queryKey: RUNS_KEY,
+    queryFn: () => api.runs.list(),
+    enabled,
+  });
 }
 
 /**

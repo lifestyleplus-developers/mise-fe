@@ -52,6 +52,13 @@ export const en = {
   'home.no-match': 'Nothing matches these filters',
   'home.clear-filters': 'Clear filters',
   'home.clear-filter': 'Clear filter',
+  'home.ov.title': 'Overview',
+  'home.ov.period': 'Period',
+  'home.ov.today': 'Today',
+  'home.ov.7-days': '7 days',
+  'home.ov.30-days': '30 days',
+  'home.ov.failed': "Couldn't load.",
+  'home.ov.my-runs': 'Your checklists',
 
   'checklists.hourly': 'Hourly · from {time}',
   'checklists.daily': 'Daily · opens {time}',

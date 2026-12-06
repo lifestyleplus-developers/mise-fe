@@ -11,6 +11,8 @@ export type IssueFilters = {
 export const issueKeys = {
   all: ['incidents'] as const,
   lists: ['incidents', 'list'] as const,
+  /** Home's Needs attention: the three newest open issues. Under `lists`, so a resolve refreshes it. */
+  home: ['incidents', 'list', 'home'] as const,
   list: (filters: IssueFilters) => ['incidents', 'list', filters] as const,
   /** Where the two filter chips get their choices. */
   options: ['incidents', 'options'] as const,
