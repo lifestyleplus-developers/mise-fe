@@ -1,6 +1,13 @@
 import { useMe } from '@/features/auth/use-me';
+import { AttendanceCard } from '@/features/home/attendance-card';
+import { ChecklistsCard } from '@/features/home/checklists-card';
 import { FilterChip } from '@/features/home/filter-chip';
+import { InventoryCard } from '@/features/home/inventory-card';
+import { NeedsAttentionCard } from '@/features/home/needs-attention-card';
+import { GoingWellCard } from '@/features/home/going-well-card';
+import { HappeningNowCard } from '@/features/home/happening-now-card';
 import { useHomeNotice } from '@/features/home/home-notice';
+import { OutletsGlanceCard } from '@/features/home/outlets-glance-card';
 import {
   periodSpan,
   PERIODS,
@@ -9,6 +16,7 @@ import {
 } from '@/features/home/home-period';
 import { CardError } from '@/features/home/overview-ui';
 import { liveRuns, RunGroups } from '@/features/home/run-groups';
+import { SpotChecksCard } from '@/features/home/spot-checks-card';
 import { homeKeys } from '@/features/home/use-home-reports';
 import { useRuns } from '@/features/home/use-runs';
 import { issueKeys } from '@/features/issues/issue-keys';
@@ -76,6 +84,12 @@ export function OverviewHome() {
         .map((outlet) => ({ id: outlet.id, name: outlet.name }))
         .sort((a, b) => a.name.localeCompare(b.name) || a.id - b.id),
     [outletsQuery.data],
+  );
+  // The Inventory card's outlets: in the order the business made them, as the
+  // inventory screens list them.
+  const inventoryOutlets = React.useMemo(
+    () => [...outlets].sort((a, b) => a.id - b.id),
+    [outlets],
   );
   // One outlet: no filter. An outlet archived since it was picked drops out.
   const multiOutlet = outlets.length > 1;
@@ -176,10 +190,11 @@ export function OverviewHome() {
         </View>
       ) : null}
 
-      {/* Going well: the header's outlet, the switch's period. */}
+      <GoingWellCard me={me} outlet={outlet} span={span} />
 
-      {isOwner ? null /* Happening now */ : runsQuery.isError &&
-        !runsQuery.data ? (
+      {isOwner ? (
+        <HappeningNowCard outlet={outlet} />
+      ) : runsQuery.isError && !runsQuery.data ? (
         <CardError
           title={t('home.ov.my-runs')}
           onRetry={() => void runsQuery.refetch()}
@@ -198,7 +213,19 @@ export function OverviewHome() {
         <View style={{ opacity: stuck ? 0 : 1 }}>{periodSwitch}</View>
       </View>
 
-      {/* Cards: every outlet, the switch's period. */}
+      {/* Every card from here covers every outlet, for the switch's period. */}
+      {multiOutlet ? <OutletsGlanceCard me={me} span={span} /> : null}
+      <ChecklistsCard span={span} />
+      {me.modules.spot_check_outlets.length > 0 ? (
+        <SpotChecksCard span={span} />
+      ) : null}
+      {me.modules.attendance_outlets.length > 0 ? (
+        <AttendanceCard span={span} />
+      ) : null}
+      {me.modules.inventory ? (
+        <InventoryCard outlets={inventoryOutlets} span={span} />
+      ) : null}
+      <NeedsAttentionCard />
 
       <BottomSheet
         visible={sheetOpen}
