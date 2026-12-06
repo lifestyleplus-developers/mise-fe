@@ -29,7 +29,6 @@ import { SegmentedControl } from '@/shared/components/segmented-control';
 import { BottomSheet } from '@/shared/components/ui/bottom-sheet';
 import { Button } from '@/shared/components/ui/button';
 import { Text } from '@/shared/components/ui/text';
-import { WashBackdrop } from '@/shared/components/wash-backdrop';
 import { ROLE } from '@/shared/constants/roles';
 import { useT, type MessageKey } from '@/shared/i18n';
 import { useNow } from '@/shared/lib/use-now';
@@ -162,23 +161,7 @@ export function OverviewHome() {
         const next = switchY !== undefined && y > switchY + STICK_AFTER;
         if (next !== stuck) setStuck(next);
       }}
-      overlay={
-        stuck ? (
-          <View
-            className="px-4 py-2"
-            style={{
-              shadowColor: '#000',
-              shadowOpacity: 0.12,
-              shadowRadius: 5,
-              shadowOffset: { width: 0, height: 4 },
-              elevation: 3,
-            }}
-          >
-            <WashBackdrop />
-            {periodSwitch}
-          </View>
-        ) : null
-      }
+      overlay={stuck ? <View className="px-4 py-2">{periodSwitch}</View> : null}
     >
       {notice ? (
         <View className="mx-4 mb-3">

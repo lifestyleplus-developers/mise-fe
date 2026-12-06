@@ -62,6 +62,7 @@ export function TabScreen({
   const pull = usePullToRefresh(() => Promise.all([refetch(), onRefresh?.()]));
 
   const unreachable = isError && data !== undefined;
+  const [titleHeight, setTitleHeight] = React.useState(0);
 
   const titleRow = (
     <View className="flex-row items-center justify-between gap-3">
@@ -81,8 +82,11 @@ export function TabScreen({
   return (
     <SafeAreaView edges={['top']} className="flex-1">
       {pinTitle ? (
-        <View className="z-10 min-h-[62px] justify-center px-5 pt-2 pb-2.5">
-          <WashBackdrop />
+        <View
+          onLayout={(event) => setTitleHeight(event.nativeEvent.layout.height)}
+          className="z-10 min-h-[62px] justify-center px-5 pt-2 pb-2.5"
+        >
+          <WashBackdrop top={insets.top} />
           {titleRow}
         </View>
       ) : null}
@@ -136,7 +140,20 @@ export function TabScreen({
           {children}
         </ScrollView>
         {overlay ? (
-          <View className="absolute inset-x-0 top-0">{overlay}</View>
+          <View
+            className="absolute inset-x-0 top-0"
+            style={{
+              shadowColor: '#000',
+              shadowOpacity: 0.12,
+              shadowRadius: 5,
+              shadowOffset: { width: 0, height: 4 },
+              elevation: 3,
+            }}
+          >
+            {/* Continues the pinned title's wash, from where the title ends. */}
+            <WashBackdrop top={insets.top + titleHeight} />
+            {overlay}
+          </View>
         ) : null}
       </View>
     </SafeAreaView>

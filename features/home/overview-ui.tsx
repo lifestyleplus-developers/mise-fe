@@ -2,7 +2,7 @@ import { Skeleton } from '@/shared/components/skeleton';
 import { Text } from '@/shared/components/ui/text';
 import { useT } from '@/shared/i18n';
 import { cn } from '@/shared/lib/utils';
-import { ChevronDown } from 'lucide-react-native';
+import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import * as React from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -242,12 +242,12 @@ export function FoldToggle({
         open && 'border-border border-t',
       )}
     >
-      <ChevronDown
-        className={cn(
-          'text-muted-foreground size-[22px]',
-          open ? 'rotate-180' : 'rotate-0',
-        )}
-      />
+      {/* Two icons, not one turned over: the turned one drew nothing on Android. */}
+      {open ? (
+        <ChevronUp className="text-muted-foreground size-[22px]" />
+      ) : (
+        <ChevronDown className="text-muted-foreground size-[22px]" />
+      )}
     </Pressable>
   );
 }
