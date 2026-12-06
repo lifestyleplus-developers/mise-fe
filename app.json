@@ -36,9 +36,19 @@
       ],
       "expo-secure-store",
       [
+        "expo-splash-screen",
+        {
+          "image": "./assets/android-icon-foreground.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#111113"
+        }
+      ],
+      [
         "expo-notifications",
         {
-          "color": "#1F2937"
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#EAC469"
         }
       ]
     ],
