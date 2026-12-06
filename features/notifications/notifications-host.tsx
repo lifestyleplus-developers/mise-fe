@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import * as Notifications from 'expo-notifications';
 import { useRouter, type Href } from 'expo-router';
 import * as React from 'react';
@@ -19,7 +20,9 @@ import {
   pushSupported,
   registerPushToken,
 } from './register';
-import { targetFromPush, type PushData } from './targets';
+import { changesAccess, targetFromPush, type PushData } from './targets';
+
+const ME = ['auth', 'me'] as const;
 
 type Shown = { id: string; title: string; body: string; target: Href | null };
 
@@ -31,6 +34,7 @@ type Shown = { id: string; title: string; body: string; target: Href | null };
 export function NotificationsHost({ userId }: { userId: number }) {
   const t = useT();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const insets = useSafeAreaInsets();
   const asked = useNotificationPrefs((state) => state.asked);
   const hydrated = useNotificationPrefs((state) => state.hasHydrated);
@@ -64,18 +68,30 @@ export function NotificationsHost({ userId }: { userId: number }) {
   // A tap, whether it came before sign-in or now.
   React.useEffect(() => {
     const open = () => {
-      const target = takeTap();
-      if (target) router.navigate(target);
+      const tap = takeTap();
+      if (!tap) return;
+      if (!tap.refreshMe) {
+        router.navigate(tap.target);
+        return;
+      }
+      // A new role: the screen it opens needs the fresh `me`. Opened anyway if
+      // the fetch fails, as it would have been before.
+      void queryClient
+        .refetchQueries({ queryKey: ME })
+        .finally(() => router.navigate(tap.target));
     };
     open();
     return onTapOffered(open);
-  }, [router]);
+  }, [router, queryClient]);
 
   // A push that arrives while the app is open.
   React.useEffect(() => {
     const subscription = Notifications.addNotificationReceivedListener(
       (notification) => {
         const { title, body, data } = notification.request.content;
+        if (changesAccess(data as PushData)) {
+          void queryClient.invalidateQueries({ queryKey: ME });
+        }
         setShown({
           id: notification.request.identifier,
           title: title ?? '',
@@ -85,7 +101,7 @@ export function NotificationsHost({ userId }: { userId: number }) {
       },
     );
     return () => subscription.remove();
-  }, []);
+  }, [queryClient]);
 
   const answer = (allow: boolean) => {
     setAsking(false);
