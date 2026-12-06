@@ -16,6 +16,7 @@ import { NotoSansDevanagari_400Regular } from '@expo-google-fonts/noto-sans-deva
 import { NotoSansKannada_400Regular } from '@expo-google-fonts/noto-sans-kannada';
 import { NotoSansMalayalam_400Regular } from '@expo-google-fonts/noto-sans-malayalam';
 import { PlayfairDisplay_600SemiBold } from '@expo-google-fonts/playfair-display';
+import { askOnFirstOpen } from '@/features/notifications/register';
 import { TapListener } from '@/features/notifications/tap-listener';
 import { ScreenError } from '@/shared/components/error-screen';
 import { ThemeTransition } from '@/shared/components/theme-transition';
@@ -64,9 +65,17 @@ export default function RootLayout() {
     NotoSansKannada_400Regular,
   });
 
+  const ready = fontsLoaded && hasHydrated && languageHydrated && schemeReady;
+
+  // Notifications are asked about the first time the app opens, over the first
+  // real screen rather than the blank one before it.
+  React.useEffect(() => {
+    if (ready) void askOnFirstOpen();
+  }, [ready]);
+
   return (
     <ApiProvider>
-      {!fontsLoaded || !hasHydrated || !languageHydrated || !schemeReady ? (
+      {!ready ? (
         <View
           style={{
             flex: 1,

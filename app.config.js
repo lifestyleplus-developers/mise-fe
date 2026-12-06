@@ -30,6 +30,11 @@ module.exports = ({ config }) => ({
     ...config.android,
     package: id,
     permissions: ['CAMERA'],
+    // No Android backup. A reinstall restored from it brought back "already
+    // asked about notifications" while the permission itself was reset, so the
+    // first open asked nothing. Sign-in tokens restored from it cannot be read
+    // anyway, so nothing worth keeping is lost.
+    allowBackup: false,
     // FCM config, needed for Android push tokens. EAS builds read it from the
     // GOOGLE_SERVICES_JSON file variable; locally it is the gitignored file.
     googleServicesFile:

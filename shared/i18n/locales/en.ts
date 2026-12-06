@@ -1090,10 +1090,6 @@ export const en = {
 
   'ntf.open': 'Open',
   'ntf.stray': "This isn't available to you on this phone.",
-  'ntf.ask.title': 'Notifications',
-  'ntf.ask.why': 'So you know when a checklist opens',
-  'ntf.ask.allow': 'Allow',
-  'ntf.ask.later': 'Not now',
 } as const;
 
 export type Catalogue = Record<keyof typeof en, string>;

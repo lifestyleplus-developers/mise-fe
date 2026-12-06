@@ -1034,10 +1034,6 @@ export const hi = {
   'ovs.open-outlet': '{outlet}, {score}। इसका इतिहास खोलें',
   'ntf.open': 'खोलें',
   'ntf.stray': 'यह इस फ़ोन पर आपके लिए उपलब्ध नहीं है।',
-  'ntf.ask.title': 'सूचनाएँ',
-  'ntf.ask.why': 'ताकि आपको पता चले कि चेकलिस्ट कब खुलती है',
-  'ntf.ask.allow': 'अनुमति दें',
-  'ntf.ask.later': 'अभी नहीं',
 
   // Add outlet, the new checklist flow, the stop dialog, edits reaching
   // unopened runs, and a deleted run (2026-12-06).
