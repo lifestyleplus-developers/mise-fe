@@ -7,6 +7,7 @@ import {
   Camera,
   Check,
   ChevronDown,
+  ChevronUp,
   ChevronLeft,
   ChevronRight,
   Circle,
@@ -54,6 +55,9 @@ import {
   CameraOff,
   Flashlight,
   FlashlightOff,
+  ClipboardCheck,
+  Package,
+  ScanSearch,
 } from 'lucide-react-native';
 
 /**
@@ -69,6 +73,7 @@ const ICONS = [
   Camera,
   Check,
   ChevronDown,
+  ChevronUp,
   ChevronLeft,
   ChevronRight,
   Circle,
@@ -116,6 +121,9 @@ const ICONS = [
   CameraOff,
   Flashlight,
   FlashlightOff,
+  ClipboardCheck,
+  Package,
+  ScanSearch,
 ];
 
 for (const Icon of ICONS) {

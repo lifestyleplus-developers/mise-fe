@@ -3,7 +3,7 @@ import * as React from 'react';
 import { Platform } from 'react-native';
 
 import { offerTap } from './pending-tap';
-import { targetFromPush, type PushData } from './targets';
+import { changesAccess, targetFromPush, type PushData } from './targets';
 
 // The app draws its own banner while open, so the system shows nothing then.
 if (Platform.OS !== 'web') {
@@ -33,10 +33,9 @@ export function TapListener() {
     const id = response.notification.request.identifier;
     if (handled.current === id) return;
     handled.current = id;
-    const target = targetFromPush(
-      response.notification.request.content.data as PushData,
-    );
-    if (target) offerTap(target);
+    const data = response.notification.request.content.data as PushData;
+    const target = targetFromPush(data);
+    if (target) offerTap(target, changesAccess(data));
   }, [response]);
 
   return null;

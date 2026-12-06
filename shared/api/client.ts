@@ -84,6 +84,12 @@ import type {
   UpdateSpotCheckRequest,
   AddOutletWithManagersRequest,
   AddedOutlet,
+  DaySpan,
+  HomeAttendance,
+  HomeChecklists,
+  HomeLive,
+  HomeSpotChecks,
+  InStockReport,
 } from './types';
 
 import { loginRequest, logoutRequest, pushTokenRequest } from './auth-api';
@@ -705,6 +711,41 @@ export const api = {
     /** GET /reports/at-risk — ADMIN and OWNER; no lookback parameter (§10). */
     atRisk(): Promise<AtRiskReport> {
       return call<AtRiskReport>('/reports/at-risk');
+    },
+
+    /** GET /reports/home/live?outlet_id= — Happening now; every outlet without one. */
+    homeLive(outletId?: number): Promise<HomeLive> {
+      return call<HomeLive>('/reports/home/live', {
+        query: { outlet_id: outletId },
+      });
+    },
+
+    /** GET /reports/home/checklists?from=&to=&outlet_id= */
+    homeChecklists(span: DaySpan, outletId?: number): Promise<HomeChecklists> {
+      return call<HomeChecklists>('/reports/home/checklists', {
+        query: { from: span.from, to: span.to, outlet_id: outletId },
+      });
+    },
+
+    /** GET /reports/home/spot-checks?from=&to= — every outlet with spot checks on. */
+    homeSpotChecks(span: DaySpan): Promise<HomeSpotChecks> {
+      return call<HomeSpotChecks>('/reports/home/spot-checks', {
+        query: { from: span.from, to: span.to },
+      });
+    },
+
+    /** GET /attendance/home?from=&to=&outlet_id= — 404 for an outlet with attendance off. */
+    homeAttendance(span: DaySpan, outletId?: number): Promise<HomeAttendance> {
+      return call<HomeAttendance>('/attendance/home', {
+        query: { from: span.from, to: span.to, outlet_id: outletId },
+      });
+    },
+
+    /** GET /inventory/reports/in-stock?outlet_id= — every outlet without one. */
+    inStock(outletId?: number): Promise<InStockReport> {
+      return call<InStockReport>('/inventory/reports/in-stock', {
+        query: { outlet_id: outletId },
+      });
     },
   },
   spotChecks: {

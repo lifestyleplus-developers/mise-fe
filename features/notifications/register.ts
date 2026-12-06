@@ -23,11 +23,39 @@ export async function isAllowed(): Promise<boolean> {
   return status === 'granted';
 }
 
-/** The system's own question. Resolves to whether the answer was yes. */
-export async function askSystem(): Promise<boolean> {
-  if (Platform.OS === 'web') return false;
-  const { status } = await Notifications.requestPermissionsAsync();
-  return status === 'granted';
+/** Android shows notifications only through a channel; making it twice is harmless. */
+async function ensureChannel(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  await Notifications.setNotificationChannelAsync('default', {
+    name: 'mise',
+    importance: Notifications.AndroidImportance.HIGH,
+  });
+}
+
+let firstOpenAsk: Promise<void> | null = null;
+
+/**
+ * The system's own question, asked the first time the app is opened, before
+ * anyone signs in. Only a phone that has never been asked is asked: someone who
+ * said no, or turned notifications off, is left alone, and the system setting is
+ * the way back. Shared, so the signed-in host can wait for the answer before
+ * registering the token.
+ */
+export function askOnFirstOpen(): Promise<void> {
+  firstOpenAsk ??= (async () => {
+    if (Platform.OS === 'web') return;
+    try {
+      await ensureChannel();
+      const { status } = await Notifications.getPermissionsAsync();
+      if (status === 'undetermined') {
+        await Notifications.requestPermissionsAsync();
+      }
+    } catch (error) {
+      if (__DEV__)
+        console.warn('Notification permission request failed:', error);
+    }
+  })();
+  return firstOpenAsk;
 }
 
 /** The device token last seen, so a repeat of the same one is ignored. */
@@ -62,12 +90,7 @@ export function registerPushToken(): Promise<void> {
 
 async function sendPushToken(): Promise<void> {
   try {
-    if (Platform.OS === 'android') {
-      await Notifications.setNotificationChannelAsync('default', {
-        name: 'mise',
-        importance: Notifications.AndroidImportance.HIGH,
-      });
-    }
+    await ensureChannel();
     if (!(await isAllowed())) return;
     const projectId = (
       Constants.expoConfig?.extra as
