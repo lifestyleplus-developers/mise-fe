@@ -1181,6 +1181,8 @@ export const kn = {
   'addout.already': 'ಈ ಚೆಕ್‌ಲಿಸ್ಟ್ ಈಗಾಗಲೇ {outlet} ನಲ್ಲಿ ನಡೆಯುತ್ತಿದೆ.',
   'addout.unavailable':
     '{outlet} ಈಗ ಸೇರಿಸಲು ಆಗುವುದಿಲ್ಲ. ಇದು ಆರ್ಕೈವ್ ಆಗಿದೆ, ಅಥವಾ ಬೇರೊಬ್ಬರು ಈಗಷ್ಟೇ ಸೇರಿಸಿದ್ದಾರೆ.',
+  'addout.badge-admin': 'ಅಡ್ಮಿನ್',
+  'addout.badge-member': 'ಸದಸ್ಯ',
   'addout.people-changed':
     'ನೀವು ಆಯ್ಕೆಮಾಡಿದ ಒಬ್ಬರು ಇನ್ನು ಮ್ಯಾನೇಜರ್ ಆಗಲು ಸಾಧ್ಯವಿಲ್ಲ. ಪಟ್ಟಿಯನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
   'team.stop-body':

@@ -1170,6 +1170,8 @@ export const hi = {
   'addout.already': 'यह चेकलिस्ट पहले से {outlet} पर चल रही है।',
   'addout.unavailable':
     '{outlet} अभी नहीं जोड़ा जा सकता। यह आर्काइव हो गया है, या किसी और ने अभी इसे जोड़ा है।',
+  'addout.badge-admin': 'एडमिन',
+  'addout.badge-member': 'सदस्य',
   'addout.people-changed':
     'आपने जिसे चुना वह अब मैनेजर नहीं बन सकता। सूची जाँचें और फिर कोशिश करें।',
   'team.stop-body':

@@ -3,6 +3,7 @@ import {
   classifyTeamError,
   type TeamFailure,
 } from '@/features/assignments/team-errors';
+import { RoleBadge } from '@/features/assignments/role-badge';
 import { useAddMember } from '@/features/assignments/use-members';
 import { usePeople } from '@/features/assignments/use-people';
 import type { AssignmentRole } from '@/shared/api/types';
@@ -52,6 +53,11 @@ function TeamPicker({
           id: person.id,
           name: person.full_name,
           username: person.username,
+          // Picking a Checklist Manager: say who is an Admin and who a Member.
+          badge:
+            role === 'CL_ADMIN' ? (
+              <RoleBadge role={person.tenant_role} />
+            ) : undefined,
         }))
     : undefined;
 

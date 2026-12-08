@@ -625,6 +625,8 @@ export const en = {
   'addout.already': 'This checklist already runs at {outlet}.',
   'addout.unavailable':
     "{outlet} can't be added now. It was archived, or someone else just added it.",
+  'addout.badge-admin': 'Admin',
+  'addout.badge-member': 'Member',
   'addout.people-changed':
     "Someone you ticked can't be a manager any more. Check the list and try again.",
   'team.no-result':

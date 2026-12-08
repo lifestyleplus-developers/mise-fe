@@ -303,6 +303,8 @@ export type TeamPerson = {
   id: number;
   username: string;
   full_name: string;
+  /** Their role in the business, for the badge where a manager is picked. */
+  tenant_role: Role;
   /** False for a deactivated account that is still on the assignment. */
   is_active: boolean;
 };
@@ -312,6 +314,7 @@ export type Candidate = {
   id: number;
   username: string;
   full_name: string;
+  tenant_role: Role;
 };
 
 /** GET /assignments/{id}/candidates filters. */
@@ -322,7 +325,7 @@ export type CandidatesQuery = {
 };
 
 /** Someone taken off an assignment: who they were, and when and by whom. */
-export type RemovedTeamPerson = TeamPerson & {
+export type RemovedTeamPerson = Omit<TeamPerson, 'tenant_role'> & {
   role: AssignmentRole;
   removed_at: string;
   removed_by: { id: number; full_name: string } | null;
@@ -352,6 +355,8 @@ export type AssignmentMember = {
   username: string;
   full_name: string;
   role: AssignmentRole;
+  /** Their role in the business; null for someone taken off (not sent). */
+  tenant_role: Role | null;
   is_active: boolean;
   removed_at: string | null;
   removed_by: { id: number; full_name: string } | null;
