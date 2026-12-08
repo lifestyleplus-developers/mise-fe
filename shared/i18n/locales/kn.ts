@@ -138,7 +138,7 @@ export const kn = {
   'home.glance.title': 'ಔಟ್‌ಲೆಟ್‌ಗಳು ಒಂದು ನೋಟದಲ್ಲಿ',
   'home.glance.present': 'ಹಾಜರು',
   'home.glance.off': 'ಆಫ್',
-  'home.ck.completed': 'ಪೂರ್ಣಗೊಂಡವು',
+  'home.ck.completed': 'ಒಟ್ಟು',
   'home.ck.passed': 'ಪಾಸ್',
   'home.ck.failed': 'ಫೇಲ್',
   'home.ck.passed-of': '{total} ರಲ್ಲಿ {n} ಪಾಸ್',
@@ -796,7 +796,6 @@ export const kn = {
   'att.no-match-filter': 'ಈ ಸೆಷನ್‌ನಲ್ಲಿ ಹೀಗೆ ಯಾರನ್ನೂ ಗುರುತಿಸಿಲ್ಲ.',
 
   // INV-01 (mockup wording where it has any, the rest stand-ins, pending Lifestyle's review).
-  'inv.reports': 'ವರದಿಗಳು',
   'inv.search': 'ಸಾಮಗ್ರಿ ಹುಡುಕಿ',
   'inv.add': 'ಸಾಮಗ್ರಿ ಸೇರಿಸಿ',
   'inv.empty': 'ಇನ್ನೂ ಸಾಮಗ್ರಿ ಇಲ್ಲ',
@@ -1017,9 +1016,6 @@ export const kn = {
   'spot.forbidden-edit': 'ಸ್ಪಾಟ್ ಚೆಕ್‌ಗಳನ್ನು ಮುಖ್ಯ ಕಚೇರಿ ಮಾತ್ರ ಬದಲಿಸಬಹುದು.',
   'spot.prompt-field': 'ಸೂಚನೆ',
   'spot.item-field': 'ಚೆಕ್ ಅಂಶ',
-  'spot.placeholder-title': 'ಮಾದರಿ ಚೆಕ್‌ಗಳು.',
-  'spot.placeholder-body':
-    'ಫೋಟೋದಿಂದ ಏನು ಮೌಲ್ಯಮಾಪನ ಮಾಡಬಹುದು ಎಂಬುದನ್ನು AI ಮೌಲ್ಯಮಾಪನ ನಿರ್ಧರಿಸುತ್ತದೆ. ಅಲ್ಲಿಯವರೆಗೆ ಇವು ಉದಾಹರಣೆಗಳು.',
 
   // SPT-01: capture flow and the camera steps.
   'spot.take-photo': 'ಫೋಟೋ ತೆಗೆಯಿರಿ · {prompt}',
@@ -1040,7 +1036,6 @@ export const kn = {
   'spot.n-waiting-one': '1 ಫೋಟೋ ಕಳುಹಿಸಲು ಕಾಯುತ್ತಿದೆ',
   'spot.n-waiting': '{n} ಫೋಟೋಗಳು ಕಳುಹಿಸಲು ಕಾಯುತ್ತಿವೆ',
   'spot.closes-at': '{time}ಕ್ಕೆ ಮುಚ್ಚುತ್ತದೆ',
-  'spot.placeholder-prompts': 'AI ಮೌಲ್ಯಮಾಪನದವರೆಗೆ ಮಾದರಿ ಸೂಚನೆಗಳು',
   'spot.why': 'ಈ ಸ್ಪಾಟ್ ಚೆಕ್‌ನ ಫೋಟೋಗಳನ್ನು ತೆಗೆಯಲು mise‌ಗೆ ಕ್ಯಾಮೆರಾ ಬೇಕು.',
   'cam.name': 'ಕ್ಯಾಮೆರಾ',
   'cam.continue': 'ಮುಂದುವರಿಸಿ',
@@ -1186,6 +1181,8 @@ export const kn = {
   'addout.already': 'ಈ ಚೆಕ್‌ಲಿಸ್ಟ್ ಈಗಾಗಲೇ {outlet} ನಲ್ಲಿ ನಡೆಯುತ್ತಿದೆ.',
   'addout.unavailable':
     '{outlet} ಈಗ ಸೇರಿಸಲು ಆಗುವುದಿಲ್ಲ. ಇದು ಆರ್ಕೈವ್ ಆಗಿದೆ, ಅಥವಾ ಬೇರೊಬ್ಬರು ಈಗಷ್ಟೇ ಸೇರಿಸಿದ್ದಾರೆ.',
+  'addout.badge-admin': 'ಅಡ್ಮಿನ್',
+  'addout.badge-member': 'ಸದಸ್ಯ',
   'addout.people-changed':
     'ನೀವು ಆಯ್ಕೆಮಾಡಿದ ಒಬ್ಬರು ಇನ್ನು ಮ್ಯಾನೇಜರ್ ಆಗಲು ಸಾಧ್ಯವಿಲ್ಲ. ಪಟ್ಟಿಯನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
   'team.stop-body':

@@ -38,6 +38,8 @@ type TabScreenProps = {
   overlay?: React.ReactNode;
   /** How far the content has scrolled, in points. */
   onScrollY?: (y: number) => void;
+  /** Lets the screen scroll itself, e.g. to hold a closing card in place. */
+  scrollRef?: React.RefObject<ScrollView | null>;
 };
 
 /** Frame for every tab root: header, offline banner, pending line, scroll area. */
@@ -51,6 +53,7 @@ export function TabScreen({
   pinTitle = false,
   overlay,
   onScrollY,
+  scrollRef,
 }: TabScreenProps) {
   const t = useT();
   // Indic letters stack below the line; 1.1 clipped Kannada (TODO B11).
@@ -92,6 +95,7 @@ export function TabScreen({
       ) : null}
       <View className="flex-1">
         <ScrollView
+          ref={scrollRef}
           scrollEventThrottle={pinTitle ? 16 : 100}
           onScroll={
             onEndReached || onScrollY

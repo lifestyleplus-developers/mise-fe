@@ -35,7 +35,10 @@ export function BottomSheet({
   const [keyboardHeight] = React.useState(() => new Animated.Value(0));
   const [slide] = React.useState(() => new Animated.Value(OFFSCREEN));
 
-  // The sheet rides up with the keyboard at the keyboard's own speed.
+  // The sheet rides up with the keyboard at the keyboard's own speed. The room
+  // is added inside the card, not around it: the iOS keyboard has rounded top
+  // corners, and whatever sits behind them shows through, so the card's own
+  // colour has to run down behind the keyboard instead of the scrim.
   React.useEffect(() => {
     const showEvent =
       Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
@@ -61,6 +64,11 @@ export function BottomSheet({
       hideSub.remove();
     };
   }, [keyboardHeight]);
+
+  const bottomRoom = React.useMemo(
+    () => Animated.add(keyboardHeight, Math.max(insets.bottom, 24)),
+    [keyboardHeight, insets.bottom],
+  );
 
   // Slide up each time it opens. The scrim fades with the Modal itself, so it
   // does not travel with the sheet.
@@ -93,26 +101,25 @@ export function BottomSheet({
           onPress={onDismiss}
           style={StyleSheet.absoluteFill}
         />
-        <Animated.View style={{ paddingBottom: keyboardHeight, flexShrink: 1 }}>
-          <Animated.View
-            style={{ transform: [{ translateY: slide }], flexShrink: 1 }}
+        <Animated.View
+          style={{ transform: [{ translateY: slide }], flexShrink: 1 }}
+        >
+          <View
+            accessibilityViewIsModal
+            className="border-border bg-card shrink rounded-t-[1.75rem] border-t px-4 pt-2"
           >
-            <View
-              accessibilityViewIsModal
-              className="border-border bg-card shrink rounded-t-[1.75rem] border-t px-4 pt-2"
-              style={{ paddingBottom: Math.max(insets.bottom, 24) }}
+            <View className="bg-border mx-auto mb-3 h-1.5 w-10 rounded-full" />
+            <Text
+              variant="h2"
+              className="mb-3 border-b-0 px-1 pb-0 text-[22px] leading-tight"
             >
-              <View className="bg-border mx-auto mb-3 h-1.5 w-10 rounded-full" />
-              <Text
-                variant="h2"
-                className="mb-3 border-b-0 px-1 pb-0 text-[22px] leading-tight"
-              >
-                {title}
-              </Text>
-              {children}
-              {footer ? <View className="mt-4">{footer}</View> : null}
-            </View>
-          </Animated.View>
+              {title}
+            </Text>
+            {children}
+            {footer ? <View className="mt-4">{footer}</View> : null}
+            {/* The card's bottom padding plus the keyboard's height. */}
+            <Animated.View style={{ height: bottomRoom }} />
+          </View>
         </Animated.View>
       </View>
     </RNModal>

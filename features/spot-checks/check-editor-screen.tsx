@@ -11,6 +11,7 @@ import { Skeleton } from '@/shared/components/skeleton';
 import { TimePickerSheet } from '@/shared/components/time-picker-sheet';
 import { Banner } from '@/shared/components/ui/banner';
 import { Button } from '@/shared/components/ui/button';
+import { ModalDialog } from '@/shared/components/ui/modal';
 import { Text } from '@/shared/components/ui/text';
 import { TextField } from '@/shared/components/ui/text-field';
 import { WeekdayChips } from '@/shared/components/weekday-chips';
@@ -178,6 +179,8 @@ function EditorForm({
   const [form, setForm] = React.useState<CheckForm>(initial);
   const [failure, setFailure] = React.useState<CheckFailure | null>(null);
   const [serverText, setServerText] = React.useState<string | null>(null);
+  // A failed save or archive is told in a popup, not inline.
+  const [errorOpen, setErrorOpen] = React.useState(false);
   const [sheet, setSheet] = React.useState<RowSheet>(null);
   const [picker, setPicker] = React.useState<'time' | 'day' | null>(null);
   const [archivingCheck, setArchivingCheck] = React.useState(false);
@@ -220,6 +223,7 @@ function EditorForm({
     const kind = classifyCheckError(error);
     setFailure(kind);
     setServerText(kind === 'rejected' ? checkMessage(error) : null);
+    setErrorOpen(true);
   }
 
   function save() {
@@ -329,26 +333,6 @@ function EditorForm({
       footer={footer}
     >
       <View className="gap-3 pb-3">
-        {failure === 'forbidden' ? (
-          <Notice tone="error" text={t('spot.forbidden-edit')} />
-        ) : null}
-        {failure === 'rejected' ? (
-          <Notice
-            tone="error"
-            text={
-              serverText ?? `${t('admin.save-failed')} ${t('common.offline')}`
-            }
-          />
-        ) : null}
-        {failure === 'failed' ? (
-          <Notice
-            tone="error"
-            text={`${t('admin.save-failed')} ${t('common.offline')}`}
-          />
-        ) : null}
-        {failure === 'gone' ? (
-          <Notice tone="error" text={t('spot.forbidden-edit')} />
-        ) : null}
         {!isNew && !readOnly ? (
           <View className="mx-4 flex-row items-start gap-2 px-1">
             <Info className="text-foreground mt-px size-4 shrink-0" />
@@ -394,7 +378,12 @@ function EditorForm({
                 {' '}
                 <Text
                   accessibilityRole="link"
-                  onPress={() => router.push('/spot-checks/areas')}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/spot-checks/areas',
+                      params: { outlet: String(outletId) },
+                    })
+                  }
                   className="font-sans-semibold text-[13px] underline"
                 >
                   {t('spot.areas')}
@@ -602,6 +591,20 @@ function EditorForm({
         other={{ label: t('spot.archive'), onPress: archiveCheck }}
       />
 
+      <ModalDialog
+        visible={errorOpen}
+        title={t('admin.save-failed')}
+        message={
+          failure === 'forbidden' || failure === 'gone'
+            ? t('spot.forbidden-edit')
+            : failure === 'rejected' && serverText
+              ? serverText
+              : t('common.offline')
+        }
+        actionLabel={t('common.ok')}
+        onDismiss={() => setErrorOpen(false)}
+      />
+
       <DiscardChangesDialog
         visible={guard.discardOpen}
         onKeepEditing={guard.keepEditing}
@@ -647,14 +650,6 @@ function Section({
           <Text>{addLabel}</Text>
         </Button>
       )}
-    </View>
-  );
-}
-
-function Notice({ tone, text }: { tone: 'error' | 'notice'; text: string }) {
-  return (
-    <View className="mx-4">
-      <Banner tone={tone} message={text} />
     </View>
   );
 }

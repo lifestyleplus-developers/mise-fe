@@ -326,9 +326,6 @@ function RunBody({
         </View>
       )}
 
-      <Text className="text-muted-foreground mx-5 mb-2 text-[13px] leading-snug font-medium">
-        {t('spot.placeholder-prompts')}
-      </Text>
       <View className="shadow-card border-border bg-card mx-4 overflow-hidden rounded-3xl border">
         {captures.map((capture, index) => {
           const state = states[capture.position];

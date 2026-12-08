@@ -149,7 +149,7 @@ export const hi = {
   'home.glance.title': 'आउटलेट एक नज़र में',
   'home.glance.present': 'उपस्थित',
   'home.glance.off': 'बंद',
-  'home.ck.completed': 'पूरे हुए',
+  'home.ck.completed': 'कुल',
   'home.ck.passed': 'पास',
   'home.ck.failed': 'फ़ेल',
   'home.ck.passed-of': '{total} में से {n} पास',
@@ -787,7 +787,6 @@ export const hi = {
   'att.no-match-filter': 'इस सत्र में इस तरह कोई चिह्नित नहीं है।',
 
   // INV-01 (mockup wording where it has any, the rest stand-ins, pending Lifestyle's review).
-  'inv.reports': 'रिपोर्ट',
   'inv.search': 'सामान खोजें',
   'inv.add': 'सामान जोड़ें',
   'inv.empty': 'अभी कोई सामान नहीं',
@@ -1010,9 +1009,6 @@ export const hi = {
   'spot.forbidden-edit': 'स्पॉट चेक सिर्फ़ हेड ऑफ़िस बदल सकता है।',
   'spot.prompt-field': 'संकेत',
   'spot.item-field': 'चेक बिंदु',
-  'spot.placeholder-title': 'नमूना चेक।',
-  'spot.placeholder-body':
-    'फ़ोटो से क्या आँका जा सकता है, यह AI मूल्यांकन तय करेगा। तब तक ये संकेत और चेक उदाहरण हैं।',
 
   // SPT-01: capture flow and the camera steps.
   'spot.take-photo': 'फ़ोटो लें · {prompt}',
@@ -1032,7 +1028,6 @@ export const hi = {
   'spot.n-waiting-one': '1 फ़ोटो भेजने के इंतज़ार में',
   'spot.n-waiting': '{n} फ़ोटो भेजने के इंतज़ार में',
   'spot.closes-at': '{time} पर बंद',
-  'spot.placeholder-prompts': 'AI मूल्यांकन तक नमूना संकेत',
   'spot.why': 'इस स्पॉट चेक की फ़ोटो लेने के लिए mise को कैमरा चाहिए।',
   'cam.name': 'कैमरा',
   'cam.continue': 'आगे बढ़ें',
@@ -1175,6 +1170,8 @@ export const hi = {
   'addout.already': 'यह चेकलिस्ट पहले से {outlet} पर चल रही है।',
   'addout.unavailable':
     '{outlet} अभी नहीं जोड़ा जा सकता। यह आर्काइव हो गया है, या किसी और ने अभी इसे जोड़ा है।',
+  'addout.badge-admin': 'एडमिन',
+  'addout.badge-member': 'सदस्य',
   'addout.people-changed':
     'आपने जिसे चुना वह अब मैनेजर नहीं बन सकता। सूची जाँचें और फिर कोशिश करें।',
   'team.stop-body':

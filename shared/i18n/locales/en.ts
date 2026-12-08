@@ -77,7 +77,7 @@ export const en = {
   'home.glance.title': 'Outlets at a glance',
   'home.glance.present': 'Present',
   'home.glance.off': 'Off',
-  'home.ck.completed': 'Completed',
+  'home.ck.completed': 'Total',
   'home.ck.passed': 'Passed',
   'home.ck.failed': 'Failed',
   'home.ck.passed-of': '{n} of {total} passed',
@@ -161,6 +161,9 @@ export const en = {
   'checklists.run-sheet': "{name}: which outlet's run?",
   'checklists.analytics': 'Checklist analytics',
   'checklists.removed': "You're no longer on {name}.",
+  'checklists.group-manager': 'Checklist Manager',
+  'checklists.group-member': 'Team Member',
+  'checklists.group-other': 'Other checklists',
   'run.answered': '{n} of {total} answered',
   'run.gone': 'This run is no longer available.',
   'run.watching': 'Watching. Your team answers these tasks.',
@@ -218,6 +221,8 @@ export const en = {
   'more.users': 'Users',
   'common.back': 'Back',
   'common.dismiss': 'Dismiss',
+  'photo.open': 'Open photo',
+  'photo.close': 'Close',
 
   'error.title': 'Something went wrong',
   'error.body': "This screen couldn't be shown. Try again, or go back to Home.",
@@ -424,6 +429,7 @@ export const en = {
   'sort.menu': 'Actions for {name}',
   'sort.moved': 'Moved to position {n} of {total}',
   'checklists.archived-done': '{name} archived. Its history stays.',
+  'checklists.created-done': '{name} created.',
 
   'more.checklists': 'Checklists',
   'editor.new-title': 'New checklist',
@@ -619,6 +625,8 @@ export const en = {
   'addout.already': 'This checklist already runs at {outlet}.',
   'addout.unavailable':
     "{outlet} can't be added now. It was archived, or someone else just added it.",
+  'addout.badge-admin': 'Admin',
+  'addout.badge-member': 'Member',
   'addout.people-changed':
     "Someone you ticked can't be a manager any more. Check the list and try again.",
   'team.no-result':
@@ -828,6 +836,10 @@ export const en = {
   'att.n-not-present': '{n} not present',
   'att.n-waiting': '{n} waiting to send',
   'att.open-now': 'Open now',
+  'att.happening-now': 'Happening now',
+  'att.upcoming': 'Upcoming',
+  'att.opens': 'Opens {time} {day}',
+  'att.not-open-yet': 'You can mark once it opens.',
   'att.no-session': 'No session open.',
   'att.mark-forbidden': "You can't mark this session.",
   'att.no-match-session': "No one called '{q}' on this session.",
@@ -841,7 +853,6 @@ export const en = {
   'att.no-match-filter': 'No one is marked this way on this session.',
 
   // INV-01: item list.
-  'inv.reports': 'Reports',
   'inv.search': 'Search items',
   'inv.add': 'Add item',
   'inv.empty': 'No items yet',
@@ -1063,9 +1074,6 @@ export const en = {
   'spot.forbidden-edit': 'Only head office can change spot checks.',
   'spot.prompt-field': 'Prompt',
   'spot.item-field': 'Check item',
-  'spot.placeholder-title': 'Placeholder checks.',
-  'spot.placeholder-body':
-    'What a photo can be judged on is set by the AI evaluation. Until then these prompts and checks are examples.',
 
   // SPT-01: capture flow and the camera steps.
   'spot.take-photo': 'Take photo · {prompt}',
@@ -1085,7 +1093,6 @@ export const en = {
   'spot.n-waiting-one': '1 photo waiting to send',
   'spot.n-waiting': '{n} photos waiting to send',
   'spot.closes-at': 'Closes {time}',
-  'spot.placeholder-prompts': 'Placeholder prompts until the AI evaluation',
   'spot.why': 'mise needs the camera to take the photos for this spot check.',
   'cam.name': 'Camera',
   'cam.continue': 'Continue',

@@ -13,6 +13,7 @@ import {
   Stat,
   Stats,
 } from '@/features/home/overview-ui';
+import { useFold } from '@/features/home/home-scroll';
 import {
   useHomeChecklists,
   useHomeLive,
@@ -61,7 +62,7 @@ export function ChecklistsCard({ span }: { span: DaySpan }) {
   const language = useLanguageStore((state) => state.language);
   const runs = useHomeChecklists(span);
   const live = useHomeLive();
-  const [open, setOpen] = React.useState(false);
+  const { open, toggle, onLayout } = useFold();
   // The day picked belongs to its period: a new period starts with every day.
   const period = `${span.from}/${span.to}`;
   const [picked, setPicked] = React.useState<{
@@ -202,62 +203,64 @@ export function ChecklistsCard({ span }: { span: DaySpan }) {
       </View>
 
       {open ? (
-        <>
-          {days.length > 1 ? (
-            <View className="px-4 pt-4">
-              <CardLabel className="mb-2">{t('home.ck.per-day')}</CardLabel>
-              {scrolls ? (
-                <ScrollView
-                  ref={chart}
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  onContentSizeChange={() =>
-                    chart.current?.scrollToEnd({ animated: false })
-                  }
-                  contentContainerStyle={{ gap: 6 }}
-                >
-                  {days.map(bar)}
-                </ScrollView>
-              ) : (
-                <View className="flex-row gap-1.5">{days.map(bar)}</View>
-              )}
-              <View className="mt-2 flex-row gap-3.5">
-                <Legend tone="ok" label={t('home.ck.passed')} />
-                <Legend tone="bad" label={t('home.ck.failed')} />
+        <View onLayout={onLayout}>
+          <>
+            {days.length > 1 ? (
+              <View className="px-4 pt-4">
+                <CardLabel className="mb-2">{t('home.ck.per-day')}</CardLabel>
+                {scrolls ? (
+                  <ScrollView
+                    ref={chart}
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    onContentSizeChange={() =>
+                      chart.current?.scrollToEnd({ animated: false })
+                    }
+                    contentContainerStyle={{ gap: 6 }}
+                  >
+                    {days.map(bar)}
+                  </ScrollView>
+                ) : (
+                  <View className="flex-row gap-1.5">{days.map(bar)}</View>
+                )}
+                <View className="mt-2 flex-row gap-3.5">
+                  <Legend tone="ok" label={t('home.ck.passed')} />
+                  <Legend tone="bad" label={t('home.ck.failed')} />
+                </View>
               </View>
-            </View>
-          ) : null}
-          <CardLabel className="px-4 pt-4 pb-1">
-            {day === null
-              ? t('home.ck.by-checklist')
-              : format(t('home.ck.by-checklist-on'), {
-                  day: formatDayWithWeekday(fromDay(day), language),
-                })}
-          </CardLabel>
-          {list.length === 0 ? (
-            <CardNote>
-              {t(day === null ? 'home.ck.none' : 'home.ck.none-on-day')}
-            </CardNote>
-          ) : (
-            list.map((row, index) => (
-              <CardRow key={row.id} first={index === 0}>
-                <Text className="font-sans-semibold min-w-0 flex-1 text-[15px] leading-snug">
-                  {row.name}
-                </Text>
-                <Text className="font-sans-semibold text-[13px]">
-                  {format(t('home.ck.passed-of'), {
-                    n: String(row.passed),
-                    total: String(row.n),
+            ) : null}
+            <CardLabel className="px-4 pt-4 pb-1">
+              {day === null
+                ? t('home.ck.by-checklist')
+                : format(t('home.ck.by-checklist-on'), {
+                    day: formatDayWithWeekday(fromDay(day), language),
                   })}
-                </Text>
-              </CardRow>
-            ))
-          )}
-        </>
+            </CardLabel>
+            {list.length === 0 ? (
+              <CardNote>
+                {t(day === null ? 'home.ck.none' : 'home.ck.none-on-day')}
+              </CardNote>
+            ) : (
+              list.map((row, index) => (
+                <CardRow key={row.id} first={index === 0}>
+                  <Text className="font-sans-semibold min-w-0 flex-1 text-[15px] leading-snug">
+                    {row.name}
+                  </Text>
+                  <Text className="font-sans-semibold text-[13px]">
+                    {format(t('home.ck.passed-of'), {
+                      n: String(row.passed),
+                      total: String(row.n),
+                    })}
+                  </Text>
+                </CardRow>
+              ))
+            )}
+          </>
+        </View>
       ) : null}
       <FoldToggle
         open={open}
-        onPress={() => setOpen((current) => !current)}
+        onPress={toggle}
         label={t(open ? 'home.ck.hide' : 'home.ck.show')}
       />
     </ModuleCard>

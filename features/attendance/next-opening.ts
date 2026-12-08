@@ -1,4 +1,5 @@
 import type { AttendanceConfig } from '@/shared/api/types';
+import type { MessageKey, useT } from '@/shared/i18n';
 import { daysInMonth } from '@/shared/lib/date-range';
 import { parseClock } from '@/shared/lib/time';
 
@@ -81,6 +82,19 @@ export function soonestOpening<T extends Schedule>(
     }
   }
   return best;
+}
+
+/** "today", "tomorrow" or the weekday's name, for a moment ahead. */
+export function dayWord(
+  moment: Date,
+  t: ReturnType<typeof useT>,
+  now: Date = new Date(),
+): string {
+  const days = daysUntil(moment, now);
+  if (days === 0) return t('att.today');
+  if (days === 1) return t('att.tomorrow');
+  const weekday = moment.getDay() === 0 ? 7 : moment.getDay();
+  return t(`wd-full.${weekday}` as MessageKey);
 }
 
 /** 0 = today, 1 = tomorrow, more = days on, by calendar day (not 24-hour spans). */

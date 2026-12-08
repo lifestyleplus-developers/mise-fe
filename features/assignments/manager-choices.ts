@@ -1,5 +1,5 @@
 import type { AssignmentMember, User } from '@/shared/api/types';
-import { ROLE } from '@/shared/constants/roles';
+import { ROLE, type Role } from '@/shared/constants/roles';
 
 /**
  * Who may be named a Checklist Manager when an outlet is added: an active
@@ -16,6 +16,8 @@ export type ManagerRow = {
   /** Authored content: shown exactly as typed. */
   name: string;
   username: string;
+  /** Their role in the business, shown as a badge. */
+  tenantRole: Role | null;
   /**
    * `deactivated`: a manager here whose account was deactivated. Shown ticked
    * and greyed out; taken off when the outlet is added.
@@ -60,6 +62,7 @@ export function managerRows(
       id: member.user_id,
       name: member.full_name,
       username: member.username,
+      tenantRole: member.tenant_role,
       kind,
     });
   }
@@ -70,6 +73,7 @@ export function managerRows(
       id: person.id,
       name: person.full_name,
       username: person.username,
+      tenantRole: person.tenant_role,
       kind: 'person',
     }));
   // Deactivated managers first, so the reason the outlet waits is in view.

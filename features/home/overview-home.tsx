@@ -6,6 +6,7 @@ import { InventoryCard } from '@/features/home/inventory-card';
 import { NeedsAttentionCard } from '@/features/home/needs-attention-card';
 import { GoingWellCard } from '@/features/home/going-well-card';
 import { HappeningNowCard } from '@/features/home/happening-now-card';
+import { HomeScrollProvider } from '@/features/home/home-scroll';
 import { useHomeNotice } from '@/features/home/home-notice';
 import { OutletsGlanceCard } from '@/features/home/outlets-glance-card';
 import {
@@ -36,7 +37,7 @@ import { useLanguageStore } from '@/shared/stores/language-store';
 import { useQueryClient } from '@tanstack/react-query';
 import { Clock } from 'lucide-react-native';
 import * as React from 'react';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 const ALL = '';
 
@@ -74,6 +75,10 @@ export function OverviewHome() {
   const [period, setPeriod] = React.useState<Period>('last7');
   const [sheetOpen, setSheetOpen] = React.useState(false);
   const [switchY, setSwitchY] = React.useState<number>();
+  // Shared with the cards, so closing one's details keeps the page where it was.
+  const scrollRef = React.useRef<ScrollView>(null);
+  const scrollY = React.useRef(0);
+  const homeScroll = React.useMemo(() => ({ scrollRef, y: scrollY }), []);
   const [stuck, setStuck] = React.useState(false);
 
   const outlets: NamedRef[] = React.useMemo(
@@ -152,89 +157,95 @@ export function OverviewHome() {
   ) : null;
 
   return (
-    <TabScreen
-      title={t('home.ov.title')}
-      pinTitle
-      titleAccessory={accessory}
-      onRefresh={refresh}
-      onScrollY={(y) => {
-        const next = switchY !== undefined && y > switchY + STICK_AFTER;
-        if (next !== stuck) setStuck(next);
-      }}
-      overlay={stuck ? <View className="px-4 py-2">{periodSwitch}</View> : null}
-    >
-      {notice ? (
-        <View className="mx-4 mb-3">
-          <AutoDismissBanner
-            tone="notice"
-            message={notice}
-            onDismiss={clearNotice}
-          />
-        </View>
-      ) : null}
-
-      <GoingWellCard me={me} outlet={outlet} span={span} />
-
-      {isOwner ? (
-        <HappeningNowCard outlet={outlet} />
-      ) : runsQuery.isError && !runsQuery.data ? (
-        <CardError
-          title={t('home.ov.my-runs')}
-          onRetry={() => void runsQuery.refetch()}
-          retrying={runsQuery.isRefetching}
-        />
-      ) : myRuns.length > 0 ? (
-        <View className="pt-3.5">
-          <RunGroups runs={myRuns} now={now} showNothingOpen={false} />
-        </View>
-      ) : null}
-
-      <View
-        onLayout={(event) => setSwitchY(event.nativeEvent.layout.y)}
-        className="px-4 pt-[18px]"
-      >
-        <View style={{ opacity: stuck ? 0 : 1 }}>{periodSwitch}</View>
-      </View>
-
-      {/* Every card from here covers every outlet, for the switch's period. */}
-      {multiOutlet ? <OutletsGlanceCard me={me} span={span} /> : null}
-      <ChecklistsCard span={span} />
-      {me.modules.spot_check_outlets.length > 0 ? (
-        <SpotChecksCard span={span} />
-      ) : null}
-      {me.modules.attendance_outlets.length > 0 ? (
-        <AttendanceCard span={span} />
-      ) : null}
-      {me.modules.inventory ? (
-        <InventoryCard outlets={inventoryOutlets} span={span} />
-      ) : null}
-      <NeedsAttentionCard />
-
-      <BottomSheet
-        visible={sheetOpen}
-        title={t('home.outlet-sheet')}
-        onDismiss={() => setSheetOpen(false)}
-        footer={
-          <Button variant="outline" onPress={() => setSheetOpen(false)}>
-            <Text>{t('admin.cancel')}</Text>
-          </Button>
+    <HomeScrollProvider value={homeScroll}>
+      <TabScreen
+        title={t('home.ov.title')}
+        pinTitle
+        titleAccessory={accessory}
+        onRefresh={refresh}
+        scrollRef={scrollRef}
+        onScrollY={(y) => {
+          scrollY.current = y;
+          const next = switchY !== undefined && y > switchY + STICK_AFTER;
+          if (next !== stuck) setStuck(next);
+        }}
+        overlay={
+          stuck ? <View className="px-4 py-2">{periodSwitch}</View> : null
         }
       >
-        <OptionList
-          value={outlet ? String(outlet.id) : ALL}
-          options={[
-            { value: ALL, label: t('home.all-outlets') },
-            ...outlets.map((option) => ({
-              value: String(option.id),
-              label: option.name,
-            })),
-          ]}
-          onChange={(value) => {
-            setPicked(value === ALL ? undefined : Number(value));
-            setSheetOpen(false);
-          }}
-        />
-      </BottomSheet>
-    </TabScreen>
+        {notice ? (
+          <View className="mx-4 mb-3">
+            <AutoDismissBanner
+              tone="notice"
+              message={notice}
+              onDismiss={clearNotice}
+            />
+          </View>
+        ) : null}
+
+        <GoingWellCard me={me} outlet={outlet} span={span} />
+
+        {isOwner ? (
+          <HappeningNowCard outlet={outlet} />
+        ) : runsQuery.isError && !runsQuery.data ? (
+          <CardError
+            title={t('home.ov.my-runs')}
+            onRetry={() => void runsQuery.refetch()}
+            retrying={runsQuery.isRefetching}
+          />
+        ) : myRuns.length > 0 ? (
+          <View className="pt-3.5">
+            <RunGroups runs={myRuns} now={now} showNothingOpen={false} />
+          </View>
+        ) : null}
+
+        <View
+          onLayout={(event) => setSwitchY(event.nativeEvent.layout.y)}
+          className="px-4 pt-[18px]"
+        >
+          <View style={{ opacity: stuck ? 0 : 1 }}>{periodSwitch}</View>
+        </View>
+
+        {/* Every card from here covers every outlet, for the switch's period. */}
+        {multiOutlet ? <OutletsGlanceCard me={me} span={span} /> : null}
+        <ChecklistsCard span={span} />
+        {me.modules.spot_check_outlets.length > 0 ? (
+          <SpotChecksCard span={span} />
+        ) : null}
+        {me.modules.attendance_outlets.length > 0 ? (
+          <AttendanceCard span={span} />
+        ) : null}
+        {me.modules.inventory ? (
+          <InventoryCard outlets={inventoryOutlets} span={span} />
+        ) : null}
+        <NeedsAttentionCard />
+
+        <BottomSheet
+          visible={sheetOpen}
+          title={t('home.outlet-sheet')}
+          onDismiss={() => setSheetOpen(false)}
+          footer={
+            <Button variant="outline" onPress={() => setSheetOpen(false)}>
+              <Text>{t('admin.cancel')}</Text>
+            </Button>
+          }
+        >
+          <OptionList
+            value={outlet ? String(outlet.id) : ALL}
+            options={[
+              { value: ALL, label: t('home.all-outlets') },
+              ...outlets.map((option) => ({
+                value: String(option.id),
+                label: option.name,
+              })),
+            ]}
+            onChange={(value) => {
+              setPicked(value === ALL ? undefined : Number(value));
+              setSheetOpen(false);
+            }}
+          />
+        </BottomSheet>
+      </TabScreen>
+    </HomeScrollProvider>
   );
 }

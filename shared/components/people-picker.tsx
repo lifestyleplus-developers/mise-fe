@@ -23,6 +23,8 @@ type PickerPerson = {
    * username.
    */
   disabledReason?: string;
+  /** Shown beside the name, e.g. the person's role in the business. */
+  badge?: React.ReactNode;
 };
 
 type PeoplePickerProps = {
@@ -222,9 +224,12 @@ function PeoplePicker({
                 >
                   <Avatar name={person.name} />
                   <View className="min-w-0 flex-1">
-                    <Text className="font-sans-medium text-[15px] break-words">
-                      {person.name}
-                    </Text>
+                    <View className="flex-row flex-wrap items-center gap-x-2 gap-y-0.5">
+                      <Text className="font-sans-medium shrink text-[15px] break-words">
+                        {person.name}
+                      </Text>
+                      {person.badge}
+                    </View>
                     {pending ? (
                       <Text className="text-muted-foreground text-[13px]">
                         {format(t('people.adding'), { name: person.name })}

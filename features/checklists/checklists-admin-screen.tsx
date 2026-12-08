@@ -46,7 +46,7 @@ export function ChecklistsAdminScreen() {
 
   const { hasNextPage, isFetchingNextPage, isError, fetchNextPage } = query;
   const forbidden = isError && isForbidden(query.error);
-  // Already in opening-time order from the server, so paging does not reshuffle.
+  // Already newest first from the server, so paging does not reshuffle.
   const visible = query.data?.pages.flatMap((page) => page.results) ?? [];
 
   // "Runs at 1 outlet" says nothing in a business with one outlet, but

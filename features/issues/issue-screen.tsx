@@ -4,6 +4,7 @@ import { ApiError } from '@/shared/api/client';
 import { useQueuedWrites } from '@/shared/api/query-helpers';
 import type { RunTask } from '@/shared/api/types';
 import { ConfirmDialog } from '@/shared/components/confirm-dialog';
+import { PhotoViewer } from '@/shared/components/photo-viewer';
 import { Banner } from '@/shared/components/ui/banner';
 import { Button } from '@/shared/components/ui/button';
 import { Text } from '@/shared/components/ui/text';
@@ -26,7 +27,7 @@ import {
   Zap,
 } from 'lucide-react-native';
 import * as React from 'react';
-import { Image, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 
 import { scorePercent } from './issue-card';
 import { RESOLVE_KEY, type ResolveVariables } from './issue-keys';
@@ -46,6 +47,7 @@ function TaskItem({
 }) {
   const t = useT();
   const formatClock = useFormatClock();
+  const [viewing, setViewing] = React.useState<string | null>(null);
   return (
     <View
       className={
@@ -67,12 +69,18 @@ function TaskItem({
       </View>
       {task.answer_type === 'IMAGE' && task.outcome !== 'MISSED' ? (
         task.image_url ? (
-          <Image
+          <Pressable
+            accessibilityRole="imagebutton"
             accessibilityLabel={t('iss.photo')}
-            source={{ uri: task.image_url }}
-            className="bg-muted h-40 w-full rounded-2xl"
-            resizeMode="cover"
-          />
+            accessibilityHint={t('photo.open')}
+            onPress={() => setViewing(task.image_url)}
+          >
+            <Image
+              source={{ uri: task.image_url }}
+              className="bg-muted h-40 w-full rounded-2xl"
+              resizeMode="cover"
+            />
+          </Pressable>
         ) : (
           <View className="flex-row items-center gap-1.5">
             <Camera className="text-foreground size-4" />
@@ -96,6 +104,7 @@ function TaskItem({
           })}
         </Text>
       ) : null}
+      <PhotoViewer uri={viewing} onClose={() => setViewing(null)} />
     </View>
   );
 }

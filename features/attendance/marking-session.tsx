@@ -1,4 +1,5 @@
 import { MarkRow, type MarkQueueState } from '@/features/attendance/mark-row';
+import { dayWord } from '@/features/attendance/next-opening';
 import { NoteSheet } from '@/features/attendance/note-sheet';
 import { useAttendanceSession } from '@/features/attendance/use-attendance-sessions';
 import {
@@ -34,12 +35,10 @@ const PAGE = 25;
 
 type MarkingSessionProps = {
   sessionId: number;
-  /** Sits opposite Back: the way to the list of open sessions, when there are several. */
-  action?: React.ReactNode;
 };
 
 /** One session's roster, marked as it is given: the heart of attendance. */
-export function MarkingSession({ sessionId, action }: MarkingSessionProps) {
+export function MarkingSession({ sessionId }: MarkingSessionProps) {
   const t = useT();
   const router = useRouter();
   const formatClock = useFormatClock();
@@ -62,6 +61,18 @@ export function MarkingSession({ sessionId, action }: MarkingSessionProps) {
   const closed = session
     ? session.status === 'FINALIZED' || now >= closeMs
     : false;
+  // Opened from Upcoming: the roster can be read, but nothing marked until it opens.
+  const openMs = session ? new Date(session.window_open).getTime() : 0;
+  const notOpenYet = session ? !closed && now < openMs : false;
+
+  // The window opened while this was on screen: ask again for the roster as it opened.
+  const refetchOnOpen = React.useRef(false);
+  React.useEffect(() => {
+    if (session && !notOpenYet && now >= openMs && !refetchOnOpen.current) {
+      if (openMs > query.dataUpdatedAt) void query.refetch();
+      refetchOnOpen.current = true;
+    }
+  }, [session, notOpenYet, now, openMs, query]);
 
   // The window closed under us: ask again, so anyone nobody marked reads "Not marked".
   const refetchOnClose = React.useRef(false);
@@ -82,7 +93,7 @@ export function MarkingSession({ sessionId, action }: MarkingSessionProps) {
   const canMark = Boolean(
     session && me?.memberships.attendance_configs.includes(session.config_id),
   );
-  const editable = canMark && !closed && !roleLost;
+  const editable = canMark && !closed && !notOpenYet && !roleLost;
 
   // The module went off, or the session is gone: back to Modules with a word.
   React.useEffect(() => {
@@ -220,16 +231,20 @@ export function MarkingSession({ sessionId, action }: MarkingSessionProps) {
         multiOutlet && session ? session.outlet_name : t('modules.marking')
       }
       backHref="/modules"
-      action={action}
       onRefresh={pull.onRefresh}
       refreshing={pull.refreshing}
     >
       {session ? (
         <View className="mx-5 mb-3">
           <Text className="font-sans-semibold text-[14px] leading-snug">
-            {format(t(closed ? 'att.closed-at' : 'att.closes'), {
-              time: closedAt,
-            })}
+            {notOpenYet
+              ? format(t('att.opens'), {
+                  time: formatClock(isoToClock(session.window_open)),
+                  day: dayWord(new Date(session.window_open), t),
+                })
+              : format(t(closed ? 'att.closed-at' : 'att.closes'), {
+                  time: closedAt,
+                })}
           </Text>
           <View className="mt-1 flex-row flex-wrap gap-x-3 gap-y-0.5">
             <Text className="font-sans-semibold text-[14px]">
@@ -273,6 +288,9 @@ export function MarkingSession({ sessionId, action }: MarkingSessionProps) {
             <Text className="mt-0.5 text-[13px]">
               {format(t('att.closed-record'), { time: closedAt })}
             </Text>
+          ) : null}
+          {notOpenYet && canMark ? (
+            <Text className="mt-0.5 text-[13px]">{t('att.not-open-yet')}</Text>
           ) : null}
         </View>
       ) : null}

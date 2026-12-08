@@ -16,7 +16,7 @@ import { Button } from '@/shared/components/ui/button';
 import { Text } from '@/shared/components/ui/text';
 import { format, useT } from '@/shared/i18n';
 import { usePullToRefresh } from '@/shared/lib/use-pull-to-refresh';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Archive, LayoutGrid, Plus } from 'lucide-react-native';
 import * as React from 'react';
 import { Pressable, View } from 'react-native';
@@ -36,7 +36,7 @@ type AreaRowProps = {
   onSwitch: (eligible: boolean) => void;
 };
 
-/** One area: its name (opens the sheet) and a switch that says what it does in words. */
+/** One area: its name (opens the sheet) and its switch; the state is read out, not shown. */
 function AreaRow({
   area,
   first,
@@ -68,9 +68,6 @@ function AreaRow({
           onPress={() => onSwitch(!area.is_eligible)}
           className="min-h-14 shrink-0 flex-row items-center gap-2.5 py-2 pr-4 pl-3 disabled:opacity-60"
         >
-          <Text className="text-muted-foreground max-w-[6.5rem] text-right text-[12px] leading-tight">
-            {word}
-          </Text>
           <SwitchTrack checked={area.is_eligible} />
         </Pressable>
       </View>
@@ -92,7 +89,12 @@ export function AreasScreen() {
   const router = useRouter();
   const { data: me } = useMe();
   const outlets = useSpotCheckOutlets();
-  const [outlet, setOutletId] = useSelectedOutlet(outlets.outlets);
+  // Opened from a check's editor (`?outlet=ID`): start on that check's outlet.
+  const params = useLocalSearchParams<{ outlet?: string }>();
+  const [outlet, setOutletId] = useSelectedOutlet(
+    outlets.outlets,
+    params.outlet ? Number(params.outlet) : undefined,
+  );
   const setModulesNotice = useModulesNotice((state) => state.setNotice);
 
   const [sheet, setSheet] = React.useState<

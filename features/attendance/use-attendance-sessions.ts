@@ -58,6 +58,29 @@ export function useOpenSessions(outletId?: number) {
   });
 }
 
+/**
+ * The sessions not open yet, soonest first: Marking's Upcoming. The platform makes
+ * them up to 24 hours ahead, so this is the next day at most.
+ */
+export function useUpcomingSessions() {
+  return useQuery({
+    queryKey: attendanceKeys.upcomingSessions,
+    queryFn: async (): Promise<AttendanceSession[]> =>
+      (
+        await api.attendance.sessions({
+          page: 1,
+          pageSize: 100,
+          state: 'upcoming',
+        })
+      ).results.sort(
+        (a, b) =>
+          new Date(a.window_open).getTime() - new Date(b.window_open).getTime(),
+      ),
+    refetchInterval: OPEN_REFRESH_MS,
+    retry: retryTransient,
+  });
+}
+
 /** One session with its roster snapshot. */
 export function useAttendanceSession(id: number | undefined) {
   return useQuery({

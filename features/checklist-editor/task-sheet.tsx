@@ -161,14 +161,17 @@ function TaskSheet({
             ) : null}
             <Text>{t(editing ? 'admin.save' : 'task.add')}</Text>
           </Button>
-          <Button
-            variant="outline"
-            className="w-full"
-            disabled={saving}
-            onPress={close}
-          >
-            <Text>{t('admin.cancel')}</Text>
-          </Button>
+          {/* Adding a task has no Cancel: a tap outside the sheet closes it. */}
+          {editing ? (
+            <Button
+              variant="outline"
+              className="w-full"
+              disabled={saving}
+              onPress={close}
+            >
+              <Text>{t('admin.cancel')}</Text>
+            </Button>
+          ) : null}
         </View>
       }
     >
@@ -176,6 +179,7 @@ function TaskSheet({
         className="max-h-[430px]"
         contentContainerClassName="gap-4 px-0.5 pb-1"
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
         {editing ? (
           <>

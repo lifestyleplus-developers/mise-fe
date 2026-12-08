@@ -15,6 +15,7 @@ import {
   useAssignments,
 } from '@/features/assignments/use-assignments';
 import { useFirstRunText } from '@/features/assignments/use-first-run-text';
+import { RoleBadge } from '@/features/assignments/role-badge';
 import { useMembers } from '@/features/assignments/use-members';
 import {
   classifyEditorError,
@@ -532,9 +533,12 @@ function ManagerChoice({
           </View>
           <Avatar name={person.name} />
           <View className="min-w-0 flex-1">
-            <Text className="font-sans-medium text-[15px] break-words">
-              {person.name}
-            </Text>
+            <View className="flex-row flex-wrap items-center gap-x-2 gap-y-0.5">
+              <Text className="font-sans-medium shrink text-[15px] break-words">
+                {person.name}
+              </Text>
+              <RoleBadge role={person.tenantRole} />
+            </View>
             <Text className="text-muted-foreground text-[13px]">{subline}</Text>
           </View>
         </View>

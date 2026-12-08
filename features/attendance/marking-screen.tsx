@@ -1,8 +1,12 @@
 import { MarkingSession } from '@/features/attendance/marking-session';
-import { daysUntil, soonestOpening } from '@/features/attendance/next-opening';
+import { attendanceSessionHref } from '@/features/attendance/links';
+import { dayWord, soonestOpening } from '@/features/attendance/next-opening';
 import { useAttendanceConfigs } from '@/features/attendance/use-attendance-configs';
 import { useAttendanceOutlets } from '@/features/attendance/use-attendance-outlets';
-import { useOpenSessions } from '@/features/attendance/use-attendance-sessions';
+import {
+  useOpenSessions,
+  useUpcomingSessions,
+} from '@/features/attendance/use-attendance-sessions';
 import { useMe } from '@/features/auth/use-me';
 import { useModulesNotice } from '@/features/shell/modules-notice';
 import { PushedScreen } from '@/features/shell/pushed-screen';
@@ -14,7 +18,7 @@ import { Skeleton } from '@/shared/components/skeleton';
 import { Button } from '@/shared/components/ui/button';
 import { Text } from '@/shared/components/ui/text';
 import { canAdminister } from '@/shared/constants/roles';
-import { format, useT, type MessageKey } from '@/shared/i18n';
+import { format, useT } from '@/shared/i18n';
 import { isoToClock } from '@/shared/lib/time';
 import { useFormatClock } from '@/shared/lib/use-clock-format';
 import { usePullToRefresh } from '@/shared/lib/use-pull-to-refresh';
@@ -28,35 +32,42 @@ import * as React from 'react';
 import { Pressable, View } from 'react-native';
 
 /**
- * Marking (ATT-01). The session to mark is, in order: the one a notification
- * named (`?session=`), the one chosen from the list when several are open, or the
- * only one open. With none open it says when the next one opens.
+ * Marking (ATT-01). Opened on a session (`?session=`, from a notification or from
+ * the list here) it is that session's roster. Otherwise it lists the sessions
+ * Happening now and the Upcoming ones; with neither it says when the next opens.
  */
 export function MarkingScreen() {
-  const t = useT();
-  const router = useRouter();
   const { session: sessionParam } = useLocalSearchParams<{
     session?: string;
   }>();
+  if (sessionParam) {
+    const id = Number(sessionParam);
+    return <MarkingSession key={id} sessionId={id} />;
+  }
+  return <SessionsList />;
+}
+
+/** The sessions to mark now and those still to open. */
+function SessionsList() {
+  const t = useT();
+  const router = useRouter();
   const { data: me } = useMe();
   const open = useOpenSessions();
+  const upcoming = useUpcomingSessions();
   const outlets = useAttendanceOutlets();
   const setModulesNotice = useModulesNotice((state) => state.setNotice);
-  const [picked, setPicked] = React.useState<number | null>(null);
-  const [listed, setListed] = React.useState(false);
 
-  const sessions = open.data ?? [];
-  const explicit = sessionParam ? Number(sessionParam) : null;
-  const selected = listed
-    ? picked
-    : (picked ?? explicit ?? (sessions.length === 1 ? sessions[0].id : null));
-
-  const noneOpen = open.isSuccess && sessions.length === 0 && selected === null;
-  const configs = useAttendanceConfigs(undefined, {
-    enabled: noneOpen,
-  });
+  const openNow = open.data ?? [];
+  const later = upcoming.data ?? [];
+  const nothing =
+    open.isSuccess &&
+    upcoming.isSuccess &&
+    openNow.length === 0 &&
+    later.length === 0;
+  const configs = useAttendanceConfigs(undefined, { enabled: nothing });
   const pull = usePullToRefresh(() => {
     void open.refetch();
+    void upcoming.refetch();
     void configs.refetch();
   });
 
@@ -76,30 +87,8 @@ export function MarkingScreen() {
     router.replace('/modules');
   }, [moduleOff, me?.business.name, router, setModulesNotice, t]);
 
-  if (selected !== null) {
-    return (
-      <MarkingSession
-        key={selected}
-        sessionId={selected}
-        action={
-          sessions.length > 1 ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                setListed(true);
-                setPicked(null);
-              }}
-              className="active:bg-accent min-h-11 justify-center rounded-full px-3"
-            >
-              <Text className="font-sans-semibold text-[14px]">
-                {t('att.open-now')}
-              </Text>
-            </Pressable>
-          ) : undefined
-        }
-      />
-    );
-  }
+  const failed = open.isError || upcoming.isError;
+  const loading = open.isPending || upcoming.isPending;
 
   return (
     <PushedScreen
@@ -109,15 +98,18 @@ export function MarkingScreen() {
       onRefresh={pull.onRefresh}
       refreshing={pull.refreshing}
     >
-      {open.isError ? (
+      {failed ? (
         <RetryBanner
           message={t('common.offline')}
           retryLabel={t('common.retry')}
-          onRetry={() => void open.refetch()}
-          retrying={open.isRefetching}
+          onRetry={() => {
+            void open.refetch();
+            void upcoming.refetch();
+          }}
+          retrying={open.isRefetching || upcoming.isRefetching}
         />
       ) : null}
-      {open.isPending ? (
+      {loading && !failed ? (
         <View
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
@@ -133,15 +125,7 @@ export function MarkingScreen() {
             </View>
           ))}
         </View>
-      ) : sessions.length > 1 ? (
-        <SessionList
-          sessions={sessions}
-          onPick={(id) => {
-            setListed(false);
-            setPicked(id);
-          }}
-        />
-      ) : noneOpen ? (
+      ) : nothing ? (
         <NothingOpen
           loading={configs.isPending}
           configs={configs.data ?? []}
@@ -152,54 +136,105 @@ export function MarkingScreen() {
               : (me?.business.name ?? '')
           }
         />
-      ) : null}
+      ) : (
+        <View className="gap-5">
+          {openNow.length > 0 ? (
+            <SessionSection
+              label={t('att.happening-now')}
+              sessions={openNow}
+              upcoming={false}
+              onPick={(id) => router.push(attendanceSessionHref(id))}
+            />
+          ) : null}
+          {later.length > 0 ? (
+            <SessionSection
+              label={t('att.upcoming')}
+              sessions={later}
+              upcoming
+              onPick={(id) => router.push(attendanceSessionHref(id))}
+            />
+          ) : null}
+        </View>
+      )}
     </PushedScreen>
   );
 }
 
-/** Two or more sessions open at once: choose which to mark. */
-function SessionList({
+/**
+ * One section of the list. An open session shows when it closes and how far
+ * marking has got; an upcoming one is greyed and shows when it opens. Either can
+ * be opened: an upcoming one is read-only until its window opens.
+ */
+function SessionSection({
+  label,
   sessions,
+  upcoming,
   onPick,
 }: {
+  label: string;
   sessions: AttendanceSession[];
+  upcoming: boolean;
   onPick: (id: number) => void;
 }) {
   const t = useT();
   const formatClock = useFormatClock();
   return (
-    <View className="gap-3">
-      {sessions.map((session) => (
-        <Pressable
-          key={session.id}
-          accessibilityRole="button"
-          onPress={() => onPick(session.id)}
-          className="shadow-card border-border bg-card active:bg-accent mx-4 min-h-16 rounded-3xl border px-4 py-3"
-        >
-          <Text className="font-sans-semibold text-[16px] leading-snug">
-            {session.config_name}
-          </Text>
-          <Text className="text-muted-foreground mt-0.5 text-[13px] leading-snug">
-            {`${session.outlet_name} · ${format(t('att.closes'), {
-              time: formatClock(isoToClock(session.window_close)),
-            })}`}
-          </Text>
-          <View className="mt-1 flex-row flex-wrap gap-x-3">
-            <Text className="font-sans-semibold text-[13px]">
-              {format(t('att.n-present'), {
-                n: String(session.counts.present),
-              })}
-            </Text>
-            {session.counts.unmarked > 0 ? (
-              <Text className="text-[13px]">
-                {format(t('att.n-not-marked-yet'), {
-                  n: String(session.counts.unmarked),
-                })}
+    <View>
+      <Text
+        accessibilityRole="header"
+        className="font-sans-semibold mx-5 mb-2 text-[13px] tracking-wide"
+      >
+        {label}
+      </Text>
+      <View className="gap-3">
+        {sessions.map((session) => {
+          const when = upcoming
+            ? format(t('att.opens'), {
+                time: formatClock(isoToClock(session.window_open)),
+                day: dayWord(new Date(session.window_open), t),
+              })
+            : format(t('att.closes'), {
+                time: formatClock(isoToClock(session.window_close)),
+              });
+          return (
+            <Pressable
+              key={session.id}
+              accessibilityRole="button"
+              onPress={() => onPick(session.id)}
+              className={`shadow-card border-border active:bg-accent mx-4 min-h-16 rounded-3xl border px-4 py-3 ${
+                upcoming ? 'bg-muted' : 'bg-card'
+              }`}
+            >
+              <Text
+                className={`font-sans-semibold text-[16px] leading-snug ${
+                  upcoming ? 'text-muted-foreground' : ''
+                }`}
+              >
+                {session.config_name}
               </Text>
-            ) : null}
-          </View>
-        </Pressable>
-      ))}
+              <Text className="text-muted-foreground mt-0.5 text-[13px] leading-snug">
+                {`${session.outlet_name} · ${when}`}
+              </Text>
+              {upcoming ? null : (
+                <View className="mt-1 flex-row flex-wrap gap-x-3">
+                  <Text className="font-sans-semibold text-[13px]">
+                    {format(t('att.n-present'), {
+                      n: String(session.counts.present),
+                    })}
+                  </Text>
+                  {session.counts.unmarked > 0 ? (
+                    <Text className="text-[13px]">
+                      {format(t('att.n-not-marked-yet'), {
+                        n: String(session.counts.unmarked),
+                      })}
+                    </Text>
+                  ) : null}
+                </View>
+              )}
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }
@@ -242,15 +277,7 @@ function NothingOpen({
     );
   }
 
-  const days = daysUntil(next.opensAt);
-  const day =
-    days === 0
-      ? t('att.today')
-      : days === 1
-        ? t('att.tomorrow')
-        : t(
-            `wd-full.${next.opensAt.getDay() === 0 ? 7 : next.opensAt.getDay()}` as MessageKey,
-          );
+  const day = dayWord(next.opensAt, t);
   return (
     <EmptyState
       icon={ClipboardCheck}
