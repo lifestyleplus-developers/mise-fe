@@ -104,11 +104,15 @@ function OutletPicker({ outlets, value, onChange }: OutletPickerProps) {
 }
 
 /**
- * Which outlet a screen is on. Starts on the first and falls back to it if the
- * chosen one disappears (module switched off, outlet archived).
+ * Which outlet a screen is on. Starts on `initialId` when given (a screen opened for
+ * one outlet), otherwise on the first, and falls back to the first if the chosen one
+ * disappears (module switched off, outlet archived).
  */
-function useSelectedOutlet(outlets: readonly OutletOption[]) {
-  const [id, setId] = React.useState<number | undefined>(undefined);
+function useSelectedOutlet(
+  outlets: readonly OutletOption[],
+  initialId?: number,
+) {
+  const [id, setId] = React.useState<number | undefined>(initialId);
   const outlet = outlets.find((candidate) => candidate.id === id) ?? outlets[0];
   return [outlet as OutletOption | undefined, setId] as const;
 }

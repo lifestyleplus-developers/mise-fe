@@ -16,7 +16,7 @@ import { Button } from '@/shared/components/ui/button';
 import { Text } from '@/shared/components/ui/text';
 import { format, useT } from '@/shared/i18n';
 import { usePullToRefresh } from '@/shared/lib/use-pull-to-refresh';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Archive, LayoutGrid, Plus } from 'lucide-react-native';
 import * as React from 'react';
 import { Pressable, View } from 'react-native';
@@ -89,7 +89,12 @@ export function AreasScreen() {
   const router = useRouter();
   const { data: me } = useMe();
   const outlets = useSpotCheckOutlets();
-  const [outlet, setOutletId] = useSelectedOutlet(outlets.outlets);
+  // Opened from a check's editor (`?outlet=ID`): start on that check's outlet.
+  const params = useLocalSearchParams<{ outlet?: string }>();
+  const [outlet, setOutletId] = useSelectedOutlet(
+    outlets.outlets,
+    params.outlet ? Number(params.outlet) : undefined,
+  );
   const setModulesNotice = useModulesNotice((state) => state.setNotice);
 
   const [sheet, setSheet] = React.useState<

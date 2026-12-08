@@ -394,7 +394,12 @@ function EditorForm({
                 {' '}
                 <Text
                   accessibilityRole="link"
-                  onPress={() => router.push('/spot-checks/areas')}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/spot-checks/areas',
+                      params: { outlet: String(outletId) },
+                    })
+                  }
                   className="font-sans-semibold text-[13px] underline"
                 >
                   {t('spot.areas')}
