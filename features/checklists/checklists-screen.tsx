@@ -75,6 +75,20 @@ function toRow(checklist: ChecklistListItem, isAdmin: boolean): Row | null {
   };
 }
 
+/** A group's title, set like the headings on the Modules tab. */
+function GroupHeading({ label, spaced }: { label: string; spaced?: boolean }) {
+  return (
+    <View className={spaced ? 'mx-4 mt-2' : 'mx-4'}>
+      <Text
+        accessibilityRole="header"
+        className="font-sans-semibold mb-2 px-1 text-[13px] tracking-wide"
+      >
+        {label}
+      </Text>
+    </View>
+  );
+}
+
 /** Checklists — browse the ones you are involved in (CHK-05, FE Spec §3.4). */
 export function ChecklistsScreen() {
   const { data: me } = useMe();
@@ -119,11 +133,8 @@ export function ChecklistsScreen() {
         if (row) out.push(row);
       }
     }
-    return out.sort(
-      (a, b) =>
-        a.checklist.st_time.localeCompare(b.checklist.st_time) ||
-        a.checklist.name.localeCompare(b.checklist.name),
-    );
+    // Rows keep the server's newest-first order.
+    return out;
   }, [query.data, isAdmin]);
 
   // If the open Team sheet's checklist stops being managed by this user, close
@@ -157,6 +168,13 @@ export function ChecklistsScreen() {
   const visible = outlet
     ? rows.filter((r) => r.shown.some((a) => a.outlet_name === outlet))
     : rows;
+
+  // Checklists this person manages (at any outlet) come first; the rest follow.
+  // Each group keeps the server's newest-first order.
+  const managedRows = visible.filter((r) => r.managed.length > 0);
+  const otherRows = visible.filter((r) => r.managed.length === 0);
+  // Headings only help when there are two groups to tell apart.
+  const grouped = managedRows.length > 0 && otherRows.length > 0;
 
   function describe(row: Row) {
     const { checklist } = row;
@@ -265,6 +283,44 @@ export function ChecklistsScreen() {
     }
   }
 
+  function renderCard(row: Row) {
+    const { schedule, lines, more } = describe(row);
+    const { name } = row.checklist;
+    return (
+      <ChecklistCard
+        key={row.checklist.id}
+        name={name}
+        schedule={schedule}
+        outlets={lines}
+        more={more}
+        note={row.unassigned ? t('checklists.not-assigned') : undefined}
+        onOpen={
+          // An implementer has no analytics: their card opens only when there is a run to do.
+          row.part === 'member' && openRunsOf(row).length === 0
+            ? undefined
+            : () => onCard(row)
+        }
+        openLabel={format(
+          t(
+            openRunsOf(row).length > 0
+              ? 'checklists.open-run'
+              : 'checklists.open-analytics',
+          ),
+          { name },
+        )}
+        team={
+          row.managed.length > 0
+            ? {
+                label: t('checklists.team'),
+                ariaLabel: `${t('checklists.team')}: ${name}`,
+                onPress: () => onTeam(row),
+              }
+            : undefined
+        }
+      />
+    );
+  }
+
   let body: React.ReactNode;
   if (query.isPending && !query.isError) {
     body = <ChecklistCardSkeleton count={4} />;
@@ -310,43 +366,21 @@ export function ChecklistsScreen() {
   } else {
     body = (
       <>
-        {visible.map((row) => {
-          const { schedule, lines, more } = describe(row);
-          const { name } = row.checklist;
-          return (
-            <ChecklistCard
-              key={row.checklist.id}
-              name={name}
-              schedule={schedule}
-              outlets={lines}
-              more={more}
-              note={row.unassigned ? t('checklists.not-assigned') : undefined}
-              onOpen={
-                // An implementer has no analytics: their card opens only when there is a run to do.
-                row.part === 'member' && openRunsOf(row).length === 0
-                  ? undefined
-                  : () => onCard(row)
-              }
-              openLabel={format(
-                t(
-                  openRunsOf(row).length > 0
-                    ? 'checklists.open-run'
-                    : 'checklists.open-analytics',
-                ),
-                { name },
+        {grouped ? (
+          <>
+            <GroupHeading label={t('checklists.group-manager')} />
+            {managedRows.map(renderCard)}
+            <GroupHeading
+              label={t(
+                isAdmin ? 'checklists.group-other' : 'checklists.group-member',
               )}
-              team={
-                row.managed.length > 0
-                  ? {
-                      label: t('checklists.team'),
-                      ariaLabel: `${t('checklists.team')}: ${name}`,
-                      onPress: () => onTeam(row),
-                    }
-                  : undefined
-              }
+              spaced
             />
-          );
-        })}
+            {otherRows.map(renderCard)}
+          </>
+        ) : (
+          visible.map(renderCard)
+        )}
         {isFetchingNextPage ? <ChecklistCardSkeleton count={1} /> : null}
       </>
     );

@@ -45,7 +45,10 @@ export function CommentSheet({
 
   // The sheet rides up with the keyboard. KeyboardAvoidingView cannot do it on
   // Android: inside a translucent Modal on an edge-to-edge app the window does
-  // not resize, so the keyboard covered the whole sheet (TODO B26).
+  // not resize, so the keyboard covered the whole sheet (TODO B26). The room is
+  // added inside the card, not around it: the iOS keyboard has rounded top
+  // corners, and whatever sits behind them shows through, so the card's own
+  // colour has to run down behind the keyboard instead of the backdrop.
   React.useEffect(() => {
     const showEvent =
       Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
@@ -71,6 +74,11 @@ export function CommentSheet({
     };
   }, [keyboardHeight]);
 
+  const bottomRoom = React.useMemo(
+    () => Animated.add(keyboardHeight, insets.bottom + 8),
+    [keyboardHeight, insets.bottom],
+  );
+
   const canSave = draft.trim() !== '';
 
   return (
@@ -84,13 +92,12 @@ export function CommentSheet({
       statusBarTranslucent
       onRequestClose={onClose}
     >
-      <Animated.View
+      <View
         // The top inset keeps a tall sheet below the status bar.
         style={{
           flex: 1,
           justifyContent: 'flex-end',
           paddingTop: insets.top,
-          paddingBottom: keyboardHeight,
         }}
       >
         <Pressable
@@ -99,10 +106,7 @@ export function CommentSheet({
           onPress={onClose}
           className="flex-1 bg-black/30"
         />
-        <View
-          className="bg-background rounded-t-3xl px-4 pb-2"
-          style={{ paddingBottom: insets.bottom + 8 }}
-        >
+        <View className="bg-background rounded-t-3xl px-4">
           <View className="bg-muted mx-auto mt-2 h-1.5 w-10 rounded-full" />
           {context ? (
             <Text className="text-muted-foreground mt-3 text-[13px]">
@@ -137,8 +141,10 @@ export function CommentSheet({
               <Text>{t('run.comment-save')}</Text>
             </Button>
           </View>
+          {/* The card's bottom padding plus the keyboard's height. */}
+          <Animated.View style={{ height: bottomRoom }} />
         </View>
-      </Animated.View>
+      </View>
     </Modal>
   );
 }
