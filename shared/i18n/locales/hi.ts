@@ -787,7 +787,6 @@ export const hi = {
   'att.no-match-filter': 'इस सत्र में इस तरह कोई चिह्नित नहीं है।',
 
   // INV-01 (mockup wording where it has any, the rest stand-ins, pending Lifestyle's review).
-  'inv.reports': 'रिपोर्ट',
   'inv.search': 'सामान खोजें',
   'inv.add': 'सामान जोड़ें',
   'inv.empty': 'अभी कोई सामान नहीं',

@@ -26,7 +26,6 @@ import { useDebouncedValue } from '@/shared/lib/use-debounced-value';
 import { usePullToRefresh } from '@/shared/lib/use-pull-to-refresh';
 import { useRouter } from 'expo-router';
 import {
-  ChartColumn,
   ChevronRight,
   Info,
   Package,
@@ -194,19 +193,10 @@ export function InventoryScreen() {
       refreshing={pull.refreshing}
       onEndReached={loadMore}
       action={
-        <Button
-          variant="outline"
-          size="sm"
-          onPress={() => router.push('/inventory/reports')}
-        >
-          <ChartColumn className="text-foreground size-4" />
-          <Text>{t('inv.reports')}</Text>
-        </Button>
-      }
-      footer={
+        // Reports is reached from Modules → Inventory; the header holds Add.
         outlets.admin && outlet && !forbidden && !loading ? (
-          <Button className="w-full" onPress={() => setSheet({ kind: 'add' })}>
-            <Plus className="text-primary-foreground size-5" />
+          <Button size="sm" onPress={() => setSheet({ kind: 'add' })}>
+            <Plus className="text-primary-foreground size-4" />
             <Text>{t('inv.add')}</Text>
           </Button>
         ) : undefined

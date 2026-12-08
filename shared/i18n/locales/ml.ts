@@ -809,7 +809,6 @@ export const ml = {
   'att.no-match-filter': 'ഈ സെഷനിൽ ഇങ്ങനെ ആരും അടയാളപ്പെടുത്തിയിട്ടില്ല.',
 
   // INV-01 (mockup wording where it has any, the rest stand-ins, pending Lifestyle's review).
-  'inv.reports': 'റിപ്പോർട്ടുകൾ',
   'inv.search': 'ഇനങ്ങൾ തിരയുക',
   'inv.add': 'ഇനം ചേർക്കുക',
   'inv.empty': 'ഇതുവരെ ഇനങ്ങളില്ല',

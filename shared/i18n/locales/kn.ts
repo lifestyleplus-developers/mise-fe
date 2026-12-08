@@ -796,7 +796,6 @@ export const kn = {
   'att.no-match-filter': 'ಈ ಸೆಷನ್‌ನಲ್ಲಿ ಹೀಗೆ ಯಾರನ್ನೂ ಗುರುತಿಸಿಲ್ಲ.',
 
   // INV-01 (mockup wording where it has any, the rest stand-ins, pending Lifestyle's review).
-  'inv.reports': 'ವರದಿಗಳು',
   'inv.search': 'ಸಾಮಗ್ರಿ ಹುಡುಕಿ',
   'inv.add': 'ಸಾಮಗ್ರಿ ಸೇರಿಸಿ',
   'inv.empty': 'ಇನ್ನೂ ಸಾಮಗ್ರಿ ಇಲ್ಲ',

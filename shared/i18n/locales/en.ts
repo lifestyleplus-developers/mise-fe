@@ -847,7 +847,6 @@ export const en = {
   'att.no-match-filter': 'No one is marked this way on this session.',
 
   // INV-01: item list.
-  'inv.reports': 'Reports',
   'inv.search': 'Search items',
   'inv.add': 'Add item',
   'inv.empty': 'No items yet',
