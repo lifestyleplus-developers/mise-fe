@@ -138,7 +138,7 @@ export const kn = {
   'home.glance.title': 'ಔಟ್‌ಲೆಟ್‌ಗಳು ಒಂದು ನೋಟದಲ್ಲಿ',
   'home.glance.present': 'ಹಾಜರು',
   'home.glance.off': 'ಆಫ್',
-  'home.ck.completed': 'ಪೂರ್ಣಗೊಂಡವು',
+  'home.ck.completed': 'ಒಟ್ಟು',
   'home.ck.passed': 'ಪಾಸ್',
   'home.ck.failed': 'ಫೇಲ್',
   'home.ck.passed-of': '{total} ರಲ್ಲಿ {n} ಪಾಸ್',

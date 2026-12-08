@@ -77,7 +77,7 @@ export const en = {
   'home.glance.title': 'Outlets at a glance',
   'home.glance.present': 'Present',
   'home.glance.off': 'Off',
-  'home.ck.completed': 'Completed',
+  'home.ck.completed': 'Total',
   'home.ck.passed': 'Passed',
   'home.ck.failed': 'Failed',
   'home.ck.passed-of': '{n} of {total} passed',

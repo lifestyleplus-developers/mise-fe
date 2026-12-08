@@ -149,7 +149,7 @@ export const hi = {
   'home.glance.title': 'आउटलेट एक नज़र में',
   'home.glance.present': 'उपस्थित',
   'home.glance.off': 'बंद',
-  'home.ck.completed': 'पूरे हुए',
+  'home.ck.completed': 'कुल',
   'home.ck.passed': 'पास',
   'home.ck.failed': 'फ़ेल',
   'home.ck.passed-of': '{total} में से {n} पास',

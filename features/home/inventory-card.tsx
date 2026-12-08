@@ -11,6 +11,7 @@ import {
   Stat,
   Stats,
 } from '@/features/home/overview-ui';
+import { useFold } from '@/features/home/home-scroll';
 import { useFormatQuantity } from '@/features/inventory/format';
 import {
   useStockOnHand,
@@ -71,7 +72,7 @@ export function InventoryCard({
   const formatQuantity = useFormatQuantity();
   const [picked, setPicked] = React.useState<number>();
   const [sheetOpen, setSheetOpen] = React.useState(false);
-  const [open, setOpen] = React.useState(false);
+  const { open, toggle, onLayout } = useFold();
   const [tab, setTab] = React.useState<Tab>('stock');
 
   const outlet =
@@ -240,24 +241,26 @@ export function InventoryCard({
       ) : null}
 
       {open ? (
-        <>
-          <View className="px-4 pt-3.5 pb-1">
-            <SegmentedControl
-              label={t('home.inv.report')}
-              value={tab}
-              options={TABS.map((option) => ({
-                value: option.value,
-                label: t(option.label),
-              }))}
-              onChange={setTab}
-            />
-          </View>
-          {rows}
-        </>
+        <View onLayout={onLayout}>
+          <>
+            <View className="px-4 pt-3.5 pb-1">
+              <SegmentedControl
+                label={t('home.inv.report')}
+                value={tab}
+                options={TABS.map((option) => ({
+                  value: option.value,
+                  label: t(option.label),
+                }))}
+                onChange={setTab}
+              />
+            </View>
+            {rows}
+          </>
+        </View>
       ) : null}
       <FoldToggle
         open={open}
-        onPress={() => setOpen((current) => !current)}
+        onPress={toggle}
         label={t(open ? 'home.inv.hide' : 'home.inv.show')}
       />
 

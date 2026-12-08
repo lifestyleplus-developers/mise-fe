@@ -139,7 +139,7 @@ export const ml = {
   'home.glance.title': 'ഔട്ട്‌ലെറ്റുകൾ ഒറ്റനോട്ടത്തിൽ',
   'home.glance.present': 'ഹാജർ',
   'home.glance.off': 'ഓഫ്',
-  'home.ck.completed': 'പൂർത്തിയായവ',
+  'home.ck.completed': 'ആകെ',
   'home.ck.passed': 'പാസ്',
   'home.ck.failed': 'ഫെയിൽ',
   'home.ck.passed-of': '{total}-ൽ {n} പാസായി',

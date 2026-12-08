@@ -13,6 +13,7 @@ import {
   Stat,
   Stats,
 } from '@/features/home/overview-ui';
+import { useFold } from '@/features/home/home-scroll';
 import { useHomeSpotChecks } from '@/features/home/use-home-reports';
 import { spotCheckResultsHref } from '@/features/spot-checks/links';
 import type { DaySpan, HomeLatestFailure } from '@/shared/api/types';
@@ -63,7 +64,7 @@ export function SpotChecksCard({ span }: { span: DaySpan }) {
   const language = useLanguageStore((state) => state.language);
   const now = useNow();
   const spots = useHomeSpotChecks(span);
-  const [open, setOpen] = React.useState(false);
+  const { open, toggle, onLayout } = useFold();
 
   const title = t('home.mod.spot-checks');
   if (spots.isPending) return <CardSkeleton rows={3} />;
@@ -181,57 +182,59 @@ export function SpotChecksCard({ span }: { span: DaySpan }) {
       </View>
 
       {open ? (
-        nothingFailed ? (
-          <View className="pt-2">
-            <CardNote>{t('home.sp.none-failed')}</CardNote>
-          </View>
-        ) : (
-          <>
-            {data.most_failed.length > 0 ? (
-              <>
-                <CardLabel className="px-4 pt-4 pb-1">
-                  {t('home.sp.most-failed')}
-                </CardLabel>
-                {data.most_failed.map((row, index) => (
-                  <CardRow
-                    key={`${row.spot_check.id}-${row.text}`}
-                    first={index === 0}
-                    className="min-h-14"
-                  >
-                    <View className="min-w-0 flex-1">
-                      <View className="flex-row items-baseline justify-between gap-2">
-                        <Text className="font-sans-semibold shrink text-[14px] leading-snug">
-                          {row.text}
-                        </Text>
-                        <Text className="font-sans-bold text-[13px]">
-                          {format(t('home.progress'), {
-                            n: String(row.failed),
-                            total: String(row.checked),
-                          })}
+        <View onLayout={onLayout}>
+          {nothingFailed ? (
+            <View className="pt-2">
+              <CardNote>{t('home.sp.none-failed')}</CardNote>
+            </View>
+          ) : (
+            <>
+              {data.most_failed.length > 0 ? (
+                <>
+                  <CardLabel className="px-4 pt-4 pb-1">
+                    {t('home.sp.most-failed')}
+                  </CardLabel>
+                  {data.most_failed.map((row, index) => (
+                    <CardRow
+                      key={`${row.spot_check.id}-${row.text}`}
+                      first={index === 0}
+                      className="min-h-14"
+                    >
+                      <View className="min-w-0 flex-1">
+                        <View className="flex-row items-baseline justify-between gap-2">
+                          <Text className="font-sans-semibold shrink text-[14px] leading-snug">
+                            {row.text}
+                          </Text>
+                          <Text className="font-sans-bold text-[13px]">
+                            {format(t('home.progress'), {
+                              n: String(row.failed),
+                              total: String(row.checked),
+                            })}
+                          </Text>
+                        </View>
+                        <Text className="text-muted-foreground mt-0.5 text-[12px]">
+                          {row.spot_check.name}
                         </Text>
                       </View>
-                      <Text className="text-muted-foreground mt-0.5 text-[12px]">
-                        {row.spot_check.name}
-                      </Text>
-                    </View>
-                  </CardRow>
-                ))}
-              </>
-            ) : null}
-            {data.latest_failures.length > 0 ? (
-              <>
-                <CardLabel className="px-4 pt-4 pb-1">
-                  {t('home.sp.latest')}
-                </CardLabel>
-                {data.latest_failures.map(failure)}
-              </>
-            ) : null}
-          </>
-        )
+                    </CardRow>
+                  ))}
+                </>
+              ) : null}
+              {data.latest_failures.length > 0 ? (
+                <>
+                  <CardLabel className="px-4 pt-4 pb-1">
+                    {t('home.sp.latest')}
+                  </CardLabel>
+                  {data.latest_failures.map(failure)}
+                </>
+              ) : null}
+            </>
+          )}
+        </View>
       ) : null}
       <FoldToggle
         open={open}
-        onPress={() => setOpen((current) => !current)}
+        onPress={toggle}
         label={t(open ? 'home.sp.hide' : 'home.sp.show')}
       />
     </ModuleCard>
