@@ -36,7 +36,7 @@ type AreaRowProps = {
   onSwitch: (eligible: boolean) => void;
 };
 
-/** One area: its name (opens the sheet) and a switch that says what it does in words. */
+/** One area: its name (opens the sheet) and its switch; the state is read out, not shown. */
 function AreaRow({
   area,
   first,
@@ -68,9 +68,6 @@ function AreaRow({
           onPress={() => onSwitch(!area.is_eligible)}
           className="min-h-14 shrink-0 flex-row items-center gap-2.5 py-2 pr-4 pl-3 disabled:opacity-60"
         >
-          <Text className="text-muted-foreground max-w-[6.5rem] text-right text-[12px] leading-tight">
-            {word}
-          </Text>
           <SwitchTrack checked={area.is_eligible} />
         </Pressable>
       </View>

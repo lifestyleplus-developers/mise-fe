@@ -1010,9 +1010,6 @@ export const hi = {
   'spot.forbidden-edit': 'स्पॉट चेक सिर्फ़ हेड ऑफ़िस बदल सकता है।',
   'spot.prompt-field': 'संकेत',
   'spot.item-field': 'चेक बिंदु',
-  'spot.placeholder-title': 'नमूना चेक।',
-  'spot.placeholder-body':
-    'फ़ोटो से क्या आँका जा सकता है, यह AI मूल्यांकन तय करेगा। तब तक ये संकेत और चेक उदाहरण हैं।',
 
   // SPT-01: capture flow and the camera steps.
   'spot.take-photo': 'फ़ोटो लें · {prompt}',
@@ -1032,7 +1029,6 @@ export const hi = {
   'spot.n-waiting-one': '1 फ़ोटो भेजने के इंतज़ार में',
   'spot.n-waiting': '{n} फ़ोटो भेजने के इंतज़ार में',
   'spot.closes-at': '{time} पर बंद',
-  'spot.placeholder-prompts': 'AI मूल्यांकन तक नमूना संकेत',
   'spot.why': 'इस स्पॉट चेक की फ़ोटो लेने के लिए mise को कैमरा चाहिए।',
   'cam.name': 'कैमरा',
   'cam.continue': 'आगे बढ़ें',

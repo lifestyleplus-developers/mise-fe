@@ -1036,9 +1036,6 @@ export const ml = {
   'spot.forbidden-edit': 'സ്പോട്ട് ചെക്കുകൾ ഹെഡ് ഓഫീസിന് മാത്രമേ മാറ്റാനാകൂ.',
   'spot.prompt-field': 'നിർദ്ദേശം',
   'spot.item-field': 'ചെക്ക് ഇനം',
-  'spot.placeholder-title': 'മാതൃകാ ചെക്കുകൾ.',
-  'spot.placeholder-body':
-    'ഒരു ഫോട്ടോയിൽ നിന്ന് എന്ത് വിലയിരുത്താമെന്ന് AI വിലയിരുത്തൽ തീരുമാനിക്കും. അതുവരെ ഇവ ഉദാഹരണങ്ങൾ മാത്രം.',
 
   // SPT-01: capture flow and the camera steps.
   'spot.take-photo': 'ഫോട്ടോ എടുക്കുക · {prompt}',
@@ -1059,7 +1056,6 @@ export const ml = {
   'spot.n-waiting-one': '1 ഫോട്ടോ അയയ്ക്കാൻ കാത്തിരിക്കുന്നു',
   'spot.n-waiting': '{n} ഫോട്ടോകൾ അയയ്ക്കാൻ കാത്തിരിക്കുന്നു',
   'spot.closes-at': '{time}-ന് അടയ്ക്കും',
-  'spot.placeholder-prompts': 'AI വിലയിരുത്തൽ വരെ മാതൃകാ നിർദ്ദേശങ്ങൾ',
   'spot.why': 'ഈ സ്പോട്ട് ചെക്കിന്റെ ഫോട്ടോകൾ എടുക്കാൻ mise-ന് ക്യാമറ വേണം.',
   'cam.name': 'ക്യാമറ',
   'cam.continue': 'തുടരുക',

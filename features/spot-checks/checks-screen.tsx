@@ -235,15 +235,6 @@ export function ChecksScreen() {
         </View>
       ) : null}
 
-      <View className="border-input-edge bg-card mx-4 mb-3 rounded-2xl border border-dashed px-4 py-3">
-        <Text className="font-sans-bold text-[14px] leading-snug">
-          {t('spot.placeholder-title')}
-        </Text>
-        <Text className="mt-0.5 text-[14px] leading-snug">
-          {t('spot.placeholder-body')}
-        </Text>
-      </View>
-
       {checks.length > 0 && managerCount === 0 ? (
         <View className="mx-4 mb-3">
           <Banner tone="notice" message={t('spot.no-managers')} />

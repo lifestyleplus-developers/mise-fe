@@ -1017,9 +1017,6 @@ export const kn = {
   'spot.forbidden-edit': 'ಸ್ಪಾಟ್ ಚೆಕ್‌ಗಳನ್ನು ಮುಖ್ಯ ಕಚೇರಿ ಮಾತ್ರ ಬದಲಿಸಬಹುದು.',
   'spot.prompt-field': 'ಸೂಚನೆ',
   'spot.item-field': 'ಚೆಕ್ ಅಂಶ',
-  'spot.placeholder-title': 'ಮಾದರಿ ಚೆಕ್‌ಗಳು.',
-  'spot.placeholder-body':
-    'ಫೋಟೋದಿಂದ ಏನು ಮೌಲ್ಯಮಾಪನ ಮಾಡಬಹುದು ಎಂಬುದನ್ನು AI ಮೌಲ್ಯಮಾಪನ ನಿರ್ಧರಿಸುತ್ತದೆ. ಅಲ್ಲಿಯವರೆಗೆ ಇವು ಉದಾಹರಣೆಗಳು.',
 
   // SPT-01: capture flow and the camera steps.
   'spot.take-photo': 'ಫೋಟೋ ತೆಗೆಯಿರಿ · {prompt}',
@@ -1040,7 +1037,6 @@ export const kn = {
   'spot.n-waiting-one': '1 ಫೋಟೋ ಕಳುಹಿಸಲು ಕಾಯುತ್ತಿದೆ',
   'spot.n-waiting': '{n} ಫೋಟೋಗಳು ಕಳುಹಿಸಲು ಕಾಯುತ್ತಿವೆ',
   'spot.closes-at': '{time}ಕ್ಕೆ ಮುಚ್ಚುತ್ತದೆ',
-  'spot.placeholder-prompts': 'AI ಮೌಲ್ಯಮಾಪನದವರೆಗೆ ಮಾದರಿ ಸೂಚನೆಗಳು',
   'spot.why': 'ಈ ಸ್ಪಾಟ್ ಚೆಕ್‌ನ ಫೋಟೋಗಳನ್ನು ತೆಗೆಯಲು mise‌ಗೆ ಕ್ಯಾಮೆರಾ ಬೇಕು.',
   'cam.name': 'ಕ್ಯಾಮೆರಾ',
   'cam.continue': 'ಮುಂದುವರಿಸಿ',

@@ -1067,9 +1067,6 @@ export const en = {
   'spot.forbidden-edit': 'Only head office can change spot checks.',
   'spot.prompt-field': 'Prompt',
   'spot.item-field': 'Check item',
-  'spot.placeholder-title': 'Placeholder checks.',
-  'spot.placeholder-body':
-    'What a photo can be judged on is set by the AI evaluation. Until then these prompts and checks are examples.',
 
   // SPT-01: capture flow and the camera steps.
   'spot.take-photo': 'Take photo · {prompt}',
@@ -1089,7 +1086,6 @@ export const en = {
   'spot.n-waiting-one': '1 photo waiting to send',
   'spot.n-waiting': '{n} photos waiting to send',
   'spot.closes-at': 'Closes {time}',
-  'spot.placeholder-prompts': 'Placeholder prompts until the AI evaluation',
   'spot.why': 'mise needs the camera to take the photos for this spot check.',
   'cam.name': 'Camera',
   'cam.continue': 'Continue',
