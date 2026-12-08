@@ -1,9 +1,6 @@
 import type { Href } from 'expo-router';
 
-import {
-  spotCheckResultsHref,
-  spotCheckRunHref,
-} from '@/features/spot-checks/links';
+import { spotCheckResultsHref } from '@/features/spot-checks/links';
 
 /** What the platform sends with a push (API Contract §14). Anything may be missing. */
 export type PushData = {
@@ -88,10 +85,8 @@ export function targetFromPush(data: PushData | null | undefined): Href | null {
         : { pathname: '/attendance', params: { session: String(sessionId) } };
     }
     case 'spot_check_revealed':
-    case 'spot_check_closing': {
-      const runId = idOf(data.run_id);
-      return runId === null ? '/spot-checks' : spotCheckRunHref(runId);
-    }
+    case 'spot_check_closing':
+      return '/spot-checks';
     default:
       return null;
   }

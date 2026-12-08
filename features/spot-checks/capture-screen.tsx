@@ -12,29 +12,24 @@ import { format, useT } from '@/shared/i18n';
 import { isoToClock } from '@/shared/lib/time';
 import { useFormatClock } from '@/shared/lib/use-clock-format';
 import { usePullToRefresh } from '@/shared/lib/use-pull-to-refresh';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { CalendarClock, ClipboardList, ScanSearch } from 'lucide-react-native';
 import * as React from 'react';
 import { Pressable, View } from 'react-native';
 
 import { landingKind } from './capture-view';
 import { spotCheckCaptureHref } from './links';
-import { RunPage } from './run-page';
 import { SpotCheckLinks } from './spot-check-links';
 import { useSpotCheckRuns } from './use-spot-check-runs';
 import { useSpotChecks } from './use-spot-checks';
 
 /**
- * The Spot checks entry (SPT-01), the same for every role. A link to a run
- * (`?run=ID`, from a "check revealed" notification) opens that run. Otherwise: one
- * revealed check is shown at once, two or more as a list, none as the next one
- * scheduled, which is only its name (🔒 not its subject, not its time).
+ * The Spot checks entry (SPT-01), the same for every role. Active checks are always
+ * shown as a list, one or many, so nobody is sent straight into a check's capture
+ * screen; none is shown as the next one scheduled, which is only its name (🔒 not
+ * its subject, not its time).
  */
 export function CaptureScreen() {
-  const { run } = useLocalSearchParams<{ run?: string }>();
-  if (run !== undefined) {
-    return <RunPage runId={Number(run)} backHref="/modules" />;
-  }
   return <Landing />;
 }
 
@@ -85,16 +80,6 @@ function Landing() {
       admin,
       checkCount: checks.data?.pages[0]?.count ?? 0,
     });
-    if (kind === 'run') {
-      return (
-        <RunPage
-          key={openRuns[0].id}
-          runId={openRuns[0].id}
-          backHref="/modules"
-        />
-      );
-    }
-
     return (
       <PushedScreen
         title={t('modules.spot-checks')}

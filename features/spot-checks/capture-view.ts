@@ -8,8 +8,8 @@ import type {
 import type { PhotoLine } from './prompt-row';
 import type { PromptState } from './prompt-state';
 
-/** What the Spot checks entry shows when nothing was asked for by link. */
-export type LandingKind = 'run' | 'list' | 'scheduled' | 'noChecks' | 'empty';
+/** What the Spot checks entry shows. */
+export type LandingKind = 'list' | 'scheduled' | 'noChecks' | 'empty';
 
 type LandingInput = {
   revealed: number;
@@ -21,9 +21,9 @@ type LandingInput = {
 };
 
 /**
- * One revealed check is shown at once; two or more are a list; none is the next
- * one scheduled (never its subject), or nothing. Head office with no checks at all
- * is told so, with the way to set them up.
+ * Revealed (active) checks are always a list, one or many; none is the next one
+ * scheduled (never its subject), or nothing. Head office with no checks at all is
+ * told so, with the way to set them up.
  */
 export function landingKind({
   revealed,
@@ -31,8 +31,7 @@ export function landingKind({
   admin,
   checkCount,
 }: LandingInput): LandingKind {
-  if (revealed === 1) return 'run';
-  if (revealed > 1) return 'list';
+  if (revealed > 0) return 'list';
   if (scheduled > 0) return 'scheduled';
   return admin && checkCount === 0 ? 'noChecks' : 'empty';
 }
