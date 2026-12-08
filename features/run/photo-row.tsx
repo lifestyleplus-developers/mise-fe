@@ -1,3 +1,4 @@
+import { PhotoViewer } from '@/shared/components/photo-viewer';
 import { Text } from '@/shared/components/ui/text';
 import { PendingPill } from '@/shared/components/pending-pill';
 import { useT } from '@/shared/i18n';
@@ -34,6 +35,7 @@ export function PhotoRow({
   onRetake,
 }: PhotoRowProps) {
   const t = useT();
+  const [viewing, setViewing] = React.useState<string | null>(null);
 
   if (uploading) {
     return (
@@ -46,12 +48,18 @@ export function PhotoRow({
   if (url) {
     return (
       <View className="mt-1.5 gap-2">
-        <Image
-          source={{ uri: url }}
-          className="border-border h-40 w-full rounded-2xl border"
-          resizeMode="cover"
+        <Pressable
+          accessibilityRole="imagebutton"
           accessibilityLabel={t('run.photo-taken')}
-        />
+          accessibilityHint={t('photo.open')}
+          onPress={() => setViewing(url)}
+        >
+          <Image
+            source={{ uri: url }}
+            className="border-border h-40 w-full rounded-2xl border"
+            resizeMode="cover"
+          />
+        </Pressable>
         {failed ? <PendingPill label={t('run.photo-row-failed')} /> : null}
         <View className="flex-row flex-wrap gap-2">
           <Pressable
@@ -66,6 +74,7 @@ export function PhotoRow({
             </Text>
           </Pressable>
         </View>
+        <PhotoViewer uri={viewing} onClose={() => setViewing(null)} />
       </View>
     );
   }

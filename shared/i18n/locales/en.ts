@@ -221,6 +221,8 @@ export const en = {
   'more.users': 'Users',
   'common.back': 'Back',
   'common.dismiss': 'Dismiss',
+  'photo.open': 'Open photo',
+  'photo.close': 'Close',
 
   'error.title': 'Something went wrong',
   'error.body': "This screen couldn't be shown. Try again, or go back to Home.",

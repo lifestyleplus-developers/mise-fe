@@ -1,3 +1,4 @@
+import { PhotoViewer } from '@/shared/components/photo-viewer';
 import { Text } from '@/shared/components/ui/text';
 import { useT, type MessageKey } from '@/shared/i18n';
 import { cn } from '@/shared/lib/utils';
@@ -10,6 +11,7 @@ import {
   ImageIcon,
   RefreshCw,
 } from 'lucide-react-native';
+import * as React from 'react';
 import { ActivityIndicator, Image, Pressable, View } from 'react-native';
 
 import type { PromptState } from './prompt-state';
@@ -132,6 +134,8 @@ export function PromptRow({
 }: PromptRowProps) {
   const t = useT();
   const { label, box, ink } = STATE[state];
+  // The photograph opened full screen, if one is.
+  const [viewing, setViewing] = React.useState<string | null>(null);
   return (
     <View className={cn('px-4 py-3', !first && 'border-border border-t')}>
       <View className="flex-row flex-wrap items-start gap-x-3 gap-y-2">
@@ -145,34 +149,43 @@ export function PromptRow({
           <Text className="text-[15px] leading-snug">{prompt}</Text>
           {photoLines.length > 0 ? (
             <View className="mt-2 flex-row items-start gap-2.5">
-              <View
-                accessibilityElementsHidden
-                className="shrink-0 flex-row items-end gap-1.5"
-              >
-                {photoLines.map((line, index) => (
-                  <View
-                    key={index}
-                    className={cn(
-                      'border-border bg-muted items-center justify-center overflow-hidden rounded-xl border',
-                      line.muted ? 'size-9 opacity-60' : 'size-12',
-                    )}
-                  >
-                    {drawable(line.uri) ? (
+              <View className="shrink-0 flex-row items-end gap-1.5">
+                {photoLines.map((line, index) => {
+                  const box = cn(
+                    'border-border bg-muted items-center justify-center overflow-hidden rounded-xl border',
+                    line.muted ? 'size-9 opacity-60' : 'size-12',
+                  );
+                  // A picture opens full screen; a stand-in icon does nothing.
+                  return drawable(line.uri) ? (
+                    <Pressable
+                      key={index}
+                      accessibilityRole="imagebutton"
+                      accessibilityLabel={t('photo.open')}
+                      hitSlop={4}
+                      onPress={() => setViewing(line.uri ?? null)}
+                      className={box}
+                    >
                       <Image
                         source={{ uri: line.uri }}
                         className="size-full"
                         resizeMode="cover"
                       />
-                    ) : (
+                    </Pressable>
+                  ) : (
+                    <View
+                      key={index}
+                      accessibilityElementsHidden
+                      className={box}
+                    >
                       <ImageIcon
                         className={cn(
                           'text-muted-foreground',
                           line.muted ? 'size-4' : 'size-5',
                         )}
                       />
-                    )}
-                  </View>
-                ))}
+                    </View>
+                  );
+                })}
               </View>
               <View className="min-w-0 flex-1 pt-0.5">
                 {photoLines.map((line, index) => (
@@ -227,6 +240,7 @@ export function PromptRow({
           </Text>
         </View>
       </View>
+      <PhotoViewer uri={viewing} onClose={() => setViewing(null)} />
     </View>
   );
 }
