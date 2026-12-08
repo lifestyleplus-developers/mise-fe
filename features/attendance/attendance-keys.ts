@@ -14,5 +14,6 @@ export const attendanceKeys = {
     ['attendance', 'sessions', 'list', filters] as const,
   openSessions: (outletId: number | undefined) =>
     ['attendance', 'sessions', 'open', outletId ?? null] as const,
+  upcomingSessions: ['attendance', 'sessions', 'upcoming'] as const,
   session: (id: number) => ['attendance', 'sessions', id] as const,
 };
