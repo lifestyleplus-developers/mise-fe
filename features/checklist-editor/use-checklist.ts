@@ -71,7 +71,7 @@ export function useCreateChecklistWithSetup() {
       api.checklists.createWithSetup(request),
     networkMode: 'always',
     onSuccess: (created) => {
-      // The checklist's screen opens next: it has what it needs already.
+      // Cached for when the checklist is opened: its screen has what it needs.
       queryClient.setQueryData(checklistKeys.detail(created.id), created);
       queryClient.setQueryData(checklistKeys.tasks(created.id), created.tasks);
       refreshAfterScheduleChange(queryClient);

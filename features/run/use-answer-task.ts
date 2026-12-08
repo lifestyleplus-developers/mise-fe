@@ -4,7 +4,12 @@ import { api } from '@/shared/api/client';
 import { ApiError } from '@/shared/api/http';
 import { queryClient } from '@/shared/api/query-client';
 import { retryLostReply, useQueuedWrites } from '@/shared/api/query-helpers';
-import type { AnswerTaskRequest, RunDetail, RunTask } from '@/shared/api/types';
+import type {
+  AnswerTaskRequest,
+  Run,
+  RunDetail,
+  RunTask,
+} from '@/shared/api/types';
 
 /**
  * PATCH /run-tasks/{id} — its defaults, so a paused (queued) mutation can be
@@ -94,6 +99,28 @@ export function overlayAnswers(
   return tasks === run.tasks ? run : { ...run, tasks };
 }
 
+/**
+ * Keeps this run's row in the runs list in step with its detail. Home reads the
+ * list, stays mounted behind the run screen, and is not refetched on going
+ * back, so without this its progress bar would stay where it was. Only the one
+ * row's count changes; a list not cached is left alone.
+ */
+function syncListedRun(runId: number): void {
+  const run = queryClient.getQueryData<RunDetail>(['runs', runId]);
+  if (!run) return;
+  const answeredCount = Math.min(
+    run.total_tasks,
+    run.tasks.filter((candidate) => candidate.answered_at !== null).length,
+  );
+  queryClient.setQueryData<Run[]>(['runs'], (runs) =>
+    runs?.map((listed) =>
+      listed.id === runId
+        ? { ...listed, answered_count: answeredCount }
+        : listed,
+    ),
+  );
+}
+
 function applyAnswer(runId: number, task: RunTask): void {
   queryClient.setQueryData<RunDetail>(['runs', runId], (run) =>
     run
@@ -110,6 +137,7 @@ function applyAnswer(runId: number, task: RunTask): void {
         }
       : run,
   );
+  syncListedRun(runId);
 }
 
 /** One answer, written as it is given — there is no submit endpoint (§7). */
@@ -146,6 +174,7 @@ export function useAnswerTask(runId: number) {
             }
           : run,
       );
+      syncListedRun(runId);
       return { previous };
     },
     onError: (error, { taskId }, context) => {
@@ -167,6 +196,7 @@ export function useAnswerTask(runId: number) {
               }
             : run,
         );
+        syncListedRun(runId);
       }
       // Settle on what the platform holds.
       void queryClient.invalidateQueries({ queryKey: ['runs', runId] });

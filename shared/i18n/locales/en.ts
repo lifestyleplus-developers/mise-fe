@@ -427,6 +427,7 @@ export const en = {
   'sort.menu': 'Actions for {name}',
   'sort.moved': 'Moved to position {n} of {total}',
   'checklists.archived-done': '{name} archived. Its history stays.',
+  'checklists.created-done': '{name} created.',
 
   'more.checklists': 'Checklists',
   'editor.new-title': 'New checklist',

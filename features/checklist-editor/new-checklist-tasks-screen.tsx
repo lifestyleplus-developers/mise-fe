@@ -21,6 +21,7 @@ import {
 import { TaskSheet } from '@/features/checklist-editor/task-sheet';
 import { TYPE_ICON } from '@/features/checklist-editor/task-type-icon';
 import { useCreateChecklistWithSetup } from '@/features/checklist-editor/use-checklist';
+import { useChecklistNotice } from '@/features/checklists/checklist-notice';
 import { useOutlets } from '@/features/outlets/use-outlets';
 import { PushedScreen } from '@/features/shell/pushed-screen';
 import { EmptyState } from '@/shared/components/empty-state';
@@ -64,6 +65,7 @@ export function NewChecklistTasksScreen() {
   const setConflict = useNewChecklist((state) => state.setConflict);
   const clear = useNewChecklist((state) => state.clear);
   const markAdded = useJustAdded((state) => state.mark);
+  const setListNotice = useChecklistNotice((state) => state.setNotice);
 
   const outlets = useOutlets();
   const create = useCreateChecklistWithSetup();
@@ -114,11 +116,9 @@ export function NewChecklistTasksScreen() {
         }
         // Emptied first, so the New checklist screen goes without asking.
         clear();
+        // The Checklists list says so once, with the new checklist on top.
+        setListNotice({ kind: 'created', name: created.name });
         router.dismissTo('/checklists/admin');
-        router.push({
-          pathname: '/checklists/[id]',
-          params: { id: created.id, name: created.name },
-        });
       },
     });
   }
