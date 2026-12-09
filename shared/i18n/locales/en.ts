@@ -637,6 +637,8 @@ export const en = {
   'team.remove-aria': 'Remove {name}',
   'team.add-manager': 'Add Checklist Manager',
   'team.add-member': 'Add Team Member',
+  'team.add': 'Add',
+  'team.saved': 'Team updated.',
   'team.managers-empty':
     'No Checklist Manager yet. Issues here will have no manager.',
   'team.members-empty':
