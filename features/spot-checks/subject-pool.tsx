@@ -48,22 +48,25 @@ export async function poolIsEmpty(
 /** The screen where the missing people or areas are added, on this outlet. */
 export function useFixPool(outletId: number) {
   const router = useRouter();
-  return React.useCallback(
-    (kind: PoolKind) => {
-      router.push(
-        kind === 'STAFF'
-          ? {
-              pathname: '/attendance/roster',
-              params: { outlet: String(outletId) },
-            }
-          : {
-              pathname: '/spot-checks/areas',
-              params: { outlet: String(outletId) },
-            },
-      );
-    },
-    [router, outletId],
+  const target = React.useCallback(
+    (kind: PoolKind) =>
+      kind === 'STAFF'
+        ? {
+            pathname: '/attendance/roster' as const,
+            params: { outlet: String(outletId) },
+          }
+        : {
+            pathname: '/spot-checks/areas' as const,
+            params: { outlet: String(outletId) },
+          },
+    [outletId],
   );
+  return {
+    /** Open it on top of the current screen, which stays underneath. */
+    open: (kind: PoolKind) => router.push(target(kind)),
+    /** Open it in place of the current screen, which is finished with. */
+    replace: (kind: PoolKind) => router.replace(target(kind)),
+  };
 }
 
 /**
@@ -185,7 +188,7 @@ export function useNewCheckGate(
       outletName={outlet?.name ?? ''}
       onFix={() => {
         setWarn(false);
-        fix('STAFF');
+        fix.open('STAFF');
       }}
       onOkay={() => {
         setWarn(false);

@@ -251,15 +251,19 @@ function EditorForm({
     });
   }
 
-  /** Make the check, then show the checks list. */
-  function createAnyway() {
+  /** Make the check, then show the checks list, or the screen that adds what is missing. */
+  function createAnyway(then: 'list' | PoolKind) {
     setPoolWarn(null);
     create.mutate(
       { ...toCheckRequest(form), outlet_id: outletId },
       {
         onError,
         onSuccess: () =>
-          guard.leave(() => router.dismissTo('/spot-checks/checks')),
+          guard.leave(() =>
+            then === 'list'
+              ? router.dismissTo('/spot-checks/checks')
+              : fixPool.replace(then),
+          ),
       },
     );
   }
@@ -651,12 +655,18 @@ function EditorForm({
         kind={poolWarn?.kind ?? null}
         outletName={outletName}
         onFix={() => {
-          const kind = poolWarn?.kind;
-          setPoolWarn(null);
-          if (kind) fixPool(kind);
+          if (!poolWarn) return;
+          // At Create the check is made first; it is saved and finished with, so
+          // the editor is replaced by the screen that adds what is missing.
+          if (poolWarn.at === 'create') createAnyway(poolWarn.kind);
+          else {
+            const kind = poolWarn.kind;
+            setPoolWarn(null);
+            fixPool.open(kind);
+          }
         }}
         onOkay={() => {
-          if (poolWarn?.at === 'create') createAnyway();
+          if (poolWarn?.at === 'create') createAnyway('list');
           else setPoolWarn(null);
         }}
         onClose={() => setPoolWarn(null)}
