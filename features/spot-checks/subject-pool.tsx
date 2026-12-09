@@ -7,6 +7,7 @@ import { api } from '@/shared/api/client';
 import { Button } from '@/shared/components/ui/button';
 import { Text } from '@/shared/components/ui/text';
 import { format, useT } from '@/shared/i18n';
+import { afterModalClose } from '@/shared/lib/after-modal-close';
 import { ToastHost } from '@/shared/components/toast/toast-host';
 
 export type PoolKind = 'STAFF' | 'AREA';
@@ -190,11 +191,11 @@ export function useNewCheckGate(
       outletName={outlet?.name ?? ''}
       onFix={() => {
         setWarn(false);
-        fix.open('STAFF');
+        afterModalClose(() => fix.open('STAFF'));
       }}
       onOkay={() => {
         setWarn(false);
-        openForm();
+        afterModalClose(openForm);
       }}
       onClose={() => setWarn(false)}
     />

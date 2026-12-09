@@ -26,6 +26,7 @@ import { format, useT, type MessageKey } from '@/shared/i18n';
 import { THEME } from '@/shared/lib/theme';
 import { currentClock } from '@/shared/lib/time';
 import { useFormatClock } from '@/shared/lib/use-clock-format';
+import { afterModalClose } from '@/shared/lib/after-modal-close';
 import { useUnsavedChanges } from '@/shared/lib/use-unsaved-changes';
 import { useAppliedTheme } from '@/shared/stores/theme-store';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -662,7 +663,7 @@ function EditorForm({
           else {
             const kind = poolWarn.kind;
             setPoolWarn(null);
-            fixPool.open(kind);
+            afterModalClose(() => fixPool.open(kind));
           }
         }}
         onOkay={() => {
