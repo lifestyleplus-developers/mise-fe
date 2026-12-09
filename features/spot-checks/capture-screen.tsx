@@ -19,6 +19,7 @@ import { usePullToRefresh } from '@/shared/lib/use-pull-to-refresh';
 import { useRouter } from 'expo-router';
 import {
   CalendarClock,
+  Check,
   ClipboardList,
   Clock,
   LayoutGrid,
@@ -197,6 +198,17 @@ export function CaptureScreen() {
       >
         <RowText name={run.spot_check_name} sub={whenLine(run)} />
         {badge ? <RunBadge badge={badge} /> : null}
+        {!admin && run.completion === 'DONE' ? (
+          <View
+            accessibilityLabel={t('spot.done')}
+            className="bg-success-soft size-6 items-center justify-center self-center rounded-full"
+          >
+            <Check
+              className="text-success-soft-foreground size-4"
+              strokeWidth={2.5}
+            />
+          </View>
+        ) : null}
         <Chevron top />
       </CardRow>
     );

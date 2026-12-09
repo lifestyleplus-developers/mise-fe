@@ -25,7 +25,7 @@ import {
   User,
 } from 'lucide-react-native';
 import * as React from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { CheckManagers } from './check-managers';
 import { useCheckText } from './check-text';
@@ -40,6 +40,8 @@ export function ChecksScreen() {
   const { data: me } = useMe();
   const text = useCheckText();
   const outlets = useSpotCheckOutlets();
+  const scrollRef = React.useRef<ScrollView | null>(null);
+  const managersTop = React.useRef(0);
   const params = useLocalSearchParams<{ outlet?: string }>();
   const [outlet, setOutletId] = useSelectedOutlet(
     outlets.outlets,
@@ -72,13 +74,26 @@ export function ChecksScreen() {
     router.replace('/modules');
   }, [moduleOff, me?.business.name, router, setModulesNotice, t]);
 
-  const all = query.data?.pages.flatMap((page) => page.results) ?? [];
+  // Newest created first (`id` follows creation), whatever order the pages arrived in.
+  const all = (query.data?.pages.flatMap((page) => page.results) ?? [])
+    .slice()
+    .sort((a, b) => b.id - a.id);
   const checks = all.filter((check) => !check.is_archived);
   const archived = all.filter((check) => check.is_archived);
   const loading =
     outlets.isPending || (query.isPending && outlet !== undefined);
   const failed = (query.isError || outlets.isError) && !forbidden && !moduleOff;
   const multiOutlet = outlets.outlets.length > 1;
+
+  /** After "See less" the card is shorter; bring its top back into view. */
+  function backToManagers() {
+    requestAnimationFrame(() => {
+      scrollRef.current?.scrollTo({
+        y: Math.max(0, managersTop.current - 12),
+        animated: true,
+      });
+    });
+  }
 
   function newCheck() {
     if (!outlet) return;
@@ -200,6 +215,7 @@ export function ChecksScreen() {
 
   return (
     <PushedScreen
+      scrollRef={scrollRef}
       title={t('spot.checks')}
       eyebrow={t('modules.spot-checks')}
       adminOnly
@@ -254,6 +270,9 @@ export function ChecksScreen() {
           key={outlet.id}
           outletId={outlet.id}
           disabled={forbidden}
+          fold={3}
+          onLayout={(y) => (managersTop.current = y)}
+          onCollapse={backToManagers}
           onLocked={() => setRoleLost(true)}
         />
       ) : null}

@@ -8,6 +8,7 @@ import { PickerField } from '@/shared/components/picker-field';
 import { RetryBanner } from '@/shared/components/retry-banner';
 import { SegmentedControl } from '@/shared/components/segmented-control';
 import { Skeleton } from '@/shared/components/skeleton';
+import { TimeField } from '@/shared/components/time-field';
 import { TimePickerSheet } from '@/shared/components/time-picker-sheet';
 import { Banner } from '@/shared/components/ui/banner';
 import { Button } from '@/shared/components/ui/button';
@@ -17,6 +18,7 @@ import { TextField } from '@/shared/components/ui/text-field';
 import { WeekdayChips } from '@/shared/components/weekday-chips';
 import { format, useT, type MessageKey } from '@/shared/i18n';
 import { THEME } from '@/shared/lib/theme';
+import { currentClock } from '@/shared/lib/time';
 import { useFormatClock } from '@/shared/lib/use-clock-format';
 import { useUnsavedChanges } from '@/shared/lib/use-unsaved-changes';
 import { useAppliedTheme } from '@/shared/stores/theme-store';
@@ -172,7 +174,10 @@ function EditorForm({
   const isNew = check === null;
   const archivedView = check?.is_archived ?? false;
   const initial = React.useMemo(
-    () => (check ? formFromCheck(check) : EMPTY_CHECK_FORM),
+    () =>
+      check
+        ? formFromCheck(check)
+        : { ...EMPTY_CHECK_FORM, start: currentClock() },
     [check],
   );
 
@@ -431,9 +436,11 @@ function EditorForm({
         <View className="gap-1.5">
           <View className="flex-row items-end gap-3">
             <View className="min-w-0 flex-1">
-              <PickerField
+              <TimeField
+                compact
                 label={t('spot.sel-time')}
-                value={form.start ? formatClock(form.start) : t('sched.choose')}
+                value={form.start ? formatClock(form.start) : ''}
+                placeholder={t('sched.choose')}
                 disabled={disabled}
                 onPress={() => setPicker('time')}
               />
@@ -455,9 +462,6 @@ function EditorForm({
               />
             </View>
           </View>
-          <Text className="px-1 text-[12px] leading-snug">
-            {`${t('spot.sel-hint')} ${t('spot.window-hint')}`}
-          </Text>
         </View>
       </View>
 

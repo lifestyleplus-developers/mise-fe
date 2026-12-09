@@ -68,3 +68,9 @@ export function isoToClock(value: string): string {
     minute: moment.getMinutes(),
   });
 }
+
+/** Now as HH:MM on the phone's local clock: the default when a form asks for a time. */
+export function currentClock(): string {
+  const now = new Date();
+  return toClockString({ hour: now.getHours(), minute: now.getMinutes() });
+}

@@ -35,7 +35,7 @@ export function Stepper({
     <View
       className={
         boxed
-          ? 'border-input-edge min-h-12 flex-row items-center justify-between rounded-[14px] border px-0.5'
+          ? 'border-input-edge bg-card h-14 flex-row items-center justify-between rounded-2xl border px-1'
           : 'flex-row items-center gap-3'
       }
     >
@@ -55,7 +55,7 @@ export function Stepper({
         numberOfLines={1}
         className={
           boxed
-            ? 'font-sans-semibold min-w-0 shrink text-center text-[15px]'
+            ? 'font-sans-bold min-w-0 shrink text-center text-[20px]'
             : 'font-sans-bold min-w-20 text-center text-[17px]'
         }
         style={{ fontVariant: ['tabular-nums'] }}

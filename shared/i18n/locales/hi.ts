@@ -963,13 +963,10 @@ export const hi = {
   'spot.subject-area':
     'चुनी जा सकने वाली जगहों में से किसी एक को चुना जाता है।',
   'spot.sel-time': 'चुनने का समय',
-  'spot.sel-hint': 'जब चुना जाता है।',
   'spot.window': 'समय',
-  'spot.minutes': '{n} मिनट',
+  'spot.minutes': '{n}मि',
   'spot.shorter': 'कम समय',
   'spot.longer': 'ज़्यादा समय',
-  'spot.window-hint':
-    'आउटलेट में चलकर पहुँचने लायक, पर इतना कम कि कोई तैयार न हो पाए।',
   'spot.prompts': 'क्या फ़ोटो लें',
   'spot.prompts-hint':
     'हर संकेत एक फ़ोटो है। हर फ़ोटो को आँकने और रखने में पैसा लगता है।',
@@ -1088,6 +1085,7 @@ export const hi = {
   'spot.edit-check': 'चेक बदलें',
   'spot.create-check': 'चेक बनाएँ',
   'spot.repeats': 'कब-कब',
+  'spot.done': 'पूरा हुआ',
   'spot.n-checks': '{n} चेक',
   'spot.n-checks-one': '1 चेक',
   'spot.week-title': 'पिछले 7 दिन',

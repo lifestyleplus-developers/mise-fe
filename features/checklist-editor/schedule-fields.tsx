@@ -13,6 +13,7 @@ import {
 import { PickerField } from '@/shared/components/picker-field';
 import { PickerSheet, useDraft } from '@/shared/components/picker-sheet';
 import { SegmentedControl } from '@/shared/components/segmented-control';
+import { TimeField } from '@/shared/components/time-field';
 import { TimePickerSheet } from '@/shared/components/time-picker-sheet';
 import { Text } from '@/shared/components/ui/text';
 import { TextField } from '@/shared/components/ui/text-field';
@@ -221,11 +222,12 @@ function ScheduleFields({
         </View>
       ) : null}
 
-      <PickerField
+      <TimeField
         label={t(
           form.recurrence === 'HOURLY' ? 'sched.first-run' : 'sched.opens-at',
         )}
-        value={form.start ? formatClock(form.start) : t('sched.choose')}
+        value={form.start ? formatClock(form.start) : ''}
+        placeholder={t('sched.choose')}
         disabled={disabled}
         error={submitted && problems.start ? t('sched.required') : undefined}
         onPress={() => setPicker('time')}

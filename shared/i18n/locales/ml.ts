@@ -990,12 +990,10 @@ export const ml = {
   'spot.subject-area':
     'തിരഞ്ഞെടുക്കാവുന്ന ഇടങ്ങളിൽ നിന്ന് ഒന്ന് തിരഞ്ഞെടുക്കും.',
   'spot.sel-time': 'തിരഞ്ഞെടുക്കുന്ന സമയം',
-  'spot.sel-hint': 'തിരഞ്ഞെടുക്കുന്ന സമയം.',
   'spot.window': 'സമയപരിധി',
-  'spot.minutes': '{n} മിനിറ്റ്',
+  'spot.minutes': '{n}മി',
   'spot.shorter': 'കുറഞ്ഞ സമയം',
   'spot.longer': 'കൂടുതൽ സമയം',
-  'spot.window-hint': 'ഔട്ട്‌ലെറ്റിൽ നടന്നെത്താൻ മതി, ആരും ഒരുങ്ങാൻ പോരാ.',
   'spot.prompts': 'എന്തിന്റെ ഫോട്ടോ',
   'spot.prompts-hint':
     'ഓരോ നിർദ്ദേശവും ഒരു ഫോട്ടോ. ഓരോ ഫോട്ടോയും വിലയിരുത്താനും സൂക്ഷിക്കാനും പണം ചെലവാകും.',
@@ -1119,6 +1117,7 @@ export const ml = {
   'spot.edit-check': 'ചെക്ക് മാറ്റുക',
   'spot.create-check': 'ചെക്ക് ഉണ്ടാക്കുക',
   'spot.repeats': 'ആവർത്തനം',
+  'spot.done': 'പൂർത്തിയായി',
   'spot.n-checks': '{n} ചെക്കുകൾ',
   'spot.n-checks-one': '1 ചെക്ക്',
   'spot.week-title': 'കഴിഞ്ഞ 7 ദിവസം',

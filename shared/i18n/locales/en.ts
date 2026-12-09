@@ -1030,13 +1030,10 @@ export const en = {
   'spot.subject-staff': 'Picked at random from the {outlet} roster.',
   'spot.subject-area': 'Picked at random from the areas that can be picked.',
   'spot.sel-time': 'Selection time',
-  'spot.sel-hint': 'When the subject is picked.',
   'spot.window': 'Window',
-  'spot.minutes': '{n} min',
+  'spot.minutes': '{n}m',
   'spot.shorter': 'Shorter window',
   'spot.longer': 'Longer window',
-  'spot.window-hint':
-    'Long enough to walk across the outlet, short enough that nobody gets prepared.',
   'spot.prompts': 'What to photograph',
   'spot.prompts-hint':
     'Each prompt is one photo. Every photo costs money to assess and store.',
@@ -1157,6 +1154,7 @@ export const en = {
   'spot.edit-check': 'Edit check',
   'spot.create-check': 'Create check',
   'spot.repeats': 'Repeats',
+  'spot.done': 'Done',
   'spot.n-checks': '{n} checks',
   'spot.n-checks-one': '1 check',
   'spot.week-title': 'Last 7 days',

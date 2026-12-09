@@ -100,7 +100,8 @@ export function hasDraft(
   state: Pick<NewChecklistState, 'form' | 'outlets' | 'tasks'>,
 ): boolean {
   return (
-    JSON.stringify(normalizeForm(state.form)) !==
+    // The opening time starts at the current time, so it alone is not a draft.
+    JSON.stringify(normalizeForm({ ...state.form, start: null })) !==
       JSON.stringify(normalizeForm(EMPTY_FORM)) ||
     state.outlets.length > 0 ||
     state.tasks.length > 0
