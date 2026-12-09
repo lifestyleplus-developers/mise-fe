@@ -208,13 +208,14 @@ export const api = {
     list(
       page: number,
       pageSize: number,
-      options?: { archivedOnly?: boolean },
+      options?: { archivedOnly?: boolean; search?: string },
     ): Promise<Page<ChecklistListItem>> {
       return call<Page<ChecklistListItem>>('/checklists', {
         query: {
           page,
           page_size: pageSize,
           is_archived: options?.archivedOnly ?? false,
+          search: options?.search || undefined,
         },
       });
     },

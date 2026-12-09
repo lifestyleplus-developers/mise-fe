@@ -10,6 +10,7 @@ import {
 } from '@/features/checklists/checklist-notice';
 import { useScheduleText } from '@/features/checklists/schedule-text';
 import { useChecklists } from '@/features/checklists/use-checklists';
+import { useHeaderSearch } from '@/features/checklists/use-header-search';
 import { isForbidden } from '@/features/outlets/outlet-errors';
 import { useOutlets } from '@/features/outlets/use-outlets';
 import { PushedScreen } from '@/features/shell/pushed-screen';
@@ -23,7 +24,7 @@ import { Banner } from '@/shared/components/ui/banner';
 import { Text } from '@/shared/components/ui/text';
 import { format, useT } from '@/shared/i18n';
 import { useRouter } from 'expo-router';
-import { ClipboardList } from 'lucide-react-native';
+import { ClipboardList, SearchX } from 'lucide-react-native';
 import * as React from 'react';
 import { View } from 'react-native';
 
@@ -37,7 +38,11 @@ export function ChecklistsAdminScreen() {
   const [show, setShow] = React.useState<Show>('active');
   const archivedView = show === 'archived';
   // Each filter is its own request: the server does the filtering.
-  const query = useChecklists({ archivedOnly: archivedView });
+  const search = useHeaderSearch();
+  const query = useChecklists({
+    archivedOnly: archivedView,
+    search: search.term,
+  });
   const outlets = useOutlets();
   const pull = usePullToRefresh(query.refetch);
   const noticeText = useChecklistNoticeText();
@@ -100,6 +105,13 @@ export function ChecklistsAdminScreen() {
   } else if (failedWithNothing) {
     // Nothing to show and nothing to claim: the banner and Retry are all there is.
     body = null;
+  } else if (visible.length === 0 && search.searching) {
+    body = (
+      <EmptyState
+        icon={SearchX}
+        title={format(t('chk-search.no-match'), { q: search.text })}
+      />
+    );
   } else if (visible.length === 0) {
     body = archivedView ? (
       <Text className="mx-4 mt-6 text-center text-[15px]">
@@ -145,8 +157,14 @@ export function ChecklistsAdminScreen() {
       onEndReached={() => {
         if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
       }}
+      pinned={search.field}
       action={
-        !archivedView && !forbidden ? <NewButton onPress={create} /> : undefined
+        forbidden ? undefined : (
+          <View className="flex-row items-center gap-2">
+            {search.button}
+            {!archivedView ? <NewButton onPress={create} /> : null}
+          </View>
+        )
       }
     >
       {forbidden ? (

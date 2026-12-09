@@ -29,6 +29,8 @@ type TabScreenProps = {
   onRefresh?: () => Promise<unknown>;
   /** Beside the title, at its right: Home's outlet filter. */
   titleAccessory?: React.ReactNode;
+  /** Under the title row, inside the header, e.g. an open search field. */
+  headerExtra?: React.ReactNode;
   /**
    * The title stays at the top while the rest scrolls under it (the owner and
    * admin Home). There is then no eyebrow.
@@ -50,6 +52,7 @@ export function TabScreen({
   onEndReached,
   onRefresh,
   titleAccessory,
+  headerExtra,
   pinTitle = false,
   overlay,
   onScrollY,
@@ -127,6 +130,7 @@ export function TabScreen({
                 {eyebrow ?? ''}
               </Text>
               {titleRow}
+              {headerExtra}
             </View>
           )}
 

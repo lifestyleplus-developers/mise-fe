@@ -472,6 +472,11 @@ export const en = {
   'chk-list.empty-body':
     'Start with the one your team does first each morning.',
   'chk-list.archived-empty': 'No archived checklists.',
+  'chk-search.open': 'Search checklists',
+  'chk-search.close': 'Close search',
+  'chk-search.placeholder': 'Search checklists',
+  'chk-search.clear': 'Clear search',
+  'chk-search.no-match': "No checklist called '{q}'.",
 
   'sched.name': 'Name',
   'sched.name-placeholder': 'e.g. Kitchen Opening',
