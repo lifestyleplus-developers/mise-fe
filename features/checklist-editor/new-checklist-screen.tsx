@@ -26,6 +26,7 @@ import { BottomSheet } from '@/shared/components/ui/bottom-sheet';
 import { Button } from '@/shared/components/ui/button';
 import { Text } from '@/shared/components/ui/text';
 import { format, useT } from '@/shared/i18n';
+import { currentClock } from '@/shared/lib/time';
 import { cn } from '@/shared/lib/utils';
 import { useNavigation, useRouter } from 'expo-router';
 import { ChevronRight, Plus, X } from 'lucide-react-native';
@@ -75,6 +76,14 @@ export function NewChecklistScreen() {
       }),
     [navigation],
   );
+
+  // A new checklist opens at the current time; the person changes it from there.
+  React.useEffect(() => {
+    const state = useNewChecklist.getState();
+    if (state.form.start === null) {
+      state.setForm({ ...state.form, start: currentClock() });
+    }
+  }, []);
 
   function discard() {
     const action = pending.current;

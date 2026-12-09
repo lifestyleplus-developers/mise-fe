@@ -2,11 +2,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import * as Notifications from 'expo-notifications';
 import { useRouter, type Href } from 'expo-router';
 import * as React from 'react';
-import { Pressable, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AutoDismissBanner } from '@/shared/components/auto-dismiss-banner';
-import { useT } from '@/shared/i18n';
 import { Bell } from 'lucide-react-native';
 
 import { onTapOffered, takeTap } from './pending-tap';
@@ -29,10 +26,8 @@ type Shown = { id: string; title: string; body: string; target: Href | null };
  * it is open. Mounted only once `me` has loaded, so a person is always signed in.
  */
 export function NotificationsHost({ userId }: { userId: number }) {
-  const t = useT();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const insets = useSafeAreaInsets();
   const [shown, setShown] = React.useState<Shown | null>(null);
 
   // Register the token for whoever is signed in. The question itself is asked
@@ -97,29 +92,16 @@ export function NotificationsHost({ userId }: { userId: number }) {
 
   if (!shown) return null;
   return (
-    <View
-      pointerEvents="box-none"
-      style={{ top: insets.top + 8 }}
-      className="absolute inset-x-4 z-50"
-    >
-      <Pressable
-        accessibilityRole="button"
-        accessibilityHint={t('ntf.open')}
-        onPress={() => {
-          const target = shown.target;
-          setShown(null);
-          if (target) router.navigate(target);
-        }}
-      >
-        <AutoDismissBanner
-          tone="notice"
-          icon={Bell}
-          message={shown.title}
-          detail={shown.body}
-          resetKey={shown.id}
-          onDismiss={() => setShown(null)}
-        />
-      </Pressable>
-    </View>
+    <AutoDismissBanner
+      tone="notice"
+      icon={Bell}
+      message={shown.title}
+      detail={shown.body}
+      resetKey={shown.id}
+      onPress={
+        shown.target ? () => router.navigate(shown.target as Href) : undefined
+      }
+      onDismiss={() => setShown(null)}
+    />
   );
 }

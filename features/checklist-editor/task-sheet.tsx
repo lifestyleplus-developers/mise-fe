@@ -386,15 +386,8 @@ function TaskSheet({
   );
 }
 
-function ErrorText({ children }: { children: React.ReactNode }) {
-  return (
-    <Text
-      accessibilityRole="alert"
-      className="text-destructive-soft-foreground px-1 text-[13px] font-medium"
-    >
-      {children}
-    </Text>
-  );
+function ErrorText({ children }: { children: string }) {
+  return <Banner tone="error" message={children} />;
 }
 
 function InfoLine({ text }: { text: string }) {

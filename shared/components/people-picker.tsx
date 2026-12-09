@@ -11,6 +11,7 @@ import { cn } from '@/shared/lib/utils';
 import { useAppliedTheme } from '@/shared/stores/theme-store';
 import * as React from 'react';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import { Banner } from '@/shared/components/ui/banner';
 
 type PickerPerson = {
   id: number;
@@ -132,14 +133,7 @@ function PeoplePicker({
         </View>
       ) : null}
 
-      {error ? (
-        <Text
-          accessibilityRole="alert"
-          className="text-destructive-soft-foreground mb-3 px-1 text-[14px] font-medium"
-        >
-          {error}
-        </Text>
-      ) : null}
+      {error ? <Banner tone="error" message={error} /> : null}
 
       {failed ? (
         <View className="-mx-4">

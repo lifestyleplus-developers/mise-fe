@@ -27,7 +27,7 @@ import { format, useT, type MessageKey } from '@/shared/i18n';
 import { useDebouncedValue } from '@/shared/lib/use-debounced-value';
 import { usePullToRefresh } from '@/shared/lib/use-pull-to-refresh';
 import { cn } from '@/shared/lib/utils';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   Archive,
   CircleCheck,
@@ -54,7 +54,12 @@ export function RosterScreen() {
   const router = useRouter();
   const { data: me, refetch: refetchMe } = useMe();
   const attendanceOutlets = useAttendanceOutlets();
-  const [outlet, setOutletId] = useSelectedOutlet(attendanceOutlets.outlets);
+  // Opened from the spot-check warning (`?outlet=ID`): start on that outlet.
+  const params = useLocalSearchParams<{ outlet?: string }>();
+  const [outlet, setOutletId] = useSelectedOutlet(
+    attendanceOutlets.outlets,
+    params.outlet ? Number(params.outlet) : undefined,
+  );
   const setModulesNotice = useModulesNotice((state) => state.setNotice);
 
   const [search, setSearch] = React.useState('');

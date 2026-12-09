@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { CaptureState } from './capture-machine';
 import { CaptureCamera } from './capture-camera';
 import { CountdownBand } from './countdown-ring';
+import { ToastHost } from '@/shared/components/toast/toast-host';
 
 type CaptureSheetProps = {
   state: CaptureState;
@@ -112,6 +113,7 @@ export function CaptureSheet({
             </View>
           </View>
         )}
+        <ToastHost />
       </Modal>
     );
   }
@@ -192,6 +194,7 @@ export function CaptureSheet({
           </View>
         </Pressable>
       </Pressable>
+      <ToastHost />
     </Modal>
   );
 }

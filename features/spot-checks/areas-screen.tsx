@@ -17,7 +17,7 @@ import { Text } from '@/shared/components/ui/text';
 import { format, useT } from '@/shared/i18n';
 import { usePullToRefresh } from '@/shared/lib/use-pull-to-refresh';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Archive, LayoutGrid, Plus } from 'lucide-react-native';
+import { Archive, LayoutGrid, Plus, TriangleAlert } from 'lucide-react-native';
 import * as React from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -56,7 +56,11 @@ function AreaRow({
           onPress={onOpen}
           className="active:bg-accent min-h-14 min-w-0 flex-1 justify-center py-2 pl-4"
         >
-          <Text className="font-sans-medium text-[15px] leading-snug">
+          <Text
+            className={`font-sans-medium text-[15px] leading-snug ${
+              area.is_eligible ? '' : 'text-muted-foreground'
+            }`}
+          >
             {area.name}
           </Text>
         </Pressable>
@@ -72,12 +76,10 @@ function AreaRow({
         </Pressable>
       </View>
       {failed ? (
-        <Text
-          accessibilityRole="alert"
-          className="text-destructive-soft-foreground font-sans-medium px-4 pb-3 text-[13px] leading-snug"
-        >
-          {`${t('admin.save-failed')} ${t('common.offline')}`}
-        </Text>
+        <Banner
+          tone="error"
+          message={`${t('admin.save-failed')} ${t('common.offline')}`}
+        />
       ) : null}
     </View>
   );
@@ -141,6 +143,9 @@ export function AreasScreen() {
     live.isSuccess &&
     live.data.length > 0 &&
     live.data.every((area) => !area.is_eligible);
+  // From every live area, not just the pages loaded so far.
+  const liveCount = live.data?.length ?? areas.length;
+  const pickable = (live.data ?? areas).filter((a) => a.is_eligible).length;
   const switchFailedFor =
     setEligible.isError && !forbidden ? setEligible.variables?.id : undefined;
 
@@ -193,34 +198,55 @@ export function AreasScreen() {
             action={forbidden ? undefined : addButton}
           />
         ) : (
-          <View className="shadow-card border-border bg-card mx-4 overflow-hidden rounded-3xl border">
-            {areas.map((area, index) => (
-              <AreaRow
-                key={area.id}
-                area={area}
-                first={index === 0}
-                readOnly={forbidden}
-                failed={switchFailedFor === area.id}
-                onOpen={() => setSheet({ kind: 'edit', area })}
-                onSwitch={(next) => toggle(area, next)}
-              />
-            ))}
-            {query.isFetchingNextPage
-              ? [0, 1].map((key) => (
-                  <View
-                    key={key}
-                    className="border-border min-h-14 flex-row items-center gap-3 border-t px-4 py-3"
-                  >
-                    <Skeleton className="h-3.5 w-2/5" />
-                    <Skeleton className="ml-auto h-3.5 w-1/5" />
-                  </View>
-                ))
-              : null}
+          <View className="mx-4">
+            <View className="flex-row items-baseline justify-between gap-2 px-1 pb-2">
+              <Text className="font-sans-semibold text-[13px]">
+                {liveCount === 1
+                  ? t('spot.n-areas-one')
+                  : format(t('spot.n-areas'), { n: String(liveCount) })}
+              </Text>
+              <Text className="text-muted-foreground font-sans-semibold text-[13px]">
+                {format(t('spot.n-can-pick'), { n: String(pickable) })}
+              </Text>
+            </View>
+            <View className="shadow-card border-border bg-card overflow-hidden rounded-3xl border">
+              {areas.map((area, index) => (
+                <AreaRow
+                  key={area.id}
+                  area={area}
+                  first={index === 0}
+                  readOnly={forbidden}
+                  failed={switchFailedFor === area.id}
+                  onOpen={() => setSheet({ kind: 'edit', area })}
+                  onSwitch={(next) => toggle(area, next)}
+                />
+              ))}
+              {query.isFetchingNextPage
+                ? [0, 1].map((key) => (
+                    <View
+                      key={key}
+                      className="border-border min-h-14 flex-row items-center gap-3 border-t px-4 py-3"
+                    >
+                      <Skeleton className="h-3.5 w-2/5" />
+                      <Skeleton className="ml-auto h-3.5 w-1/5" />
+                    </View>
+                  ))
+                : null}
+            </View>
+            {query.hasNextPage && !query.isFetchingNextPage ? (
+              <Button
+                variant="outline"
+                className="mt-3 w-full"
+                onPress={loadMore}
+              >
+                <Text>{t('spot.load-more')}</Text>
+              </Button>
+            ) : null}
           </View>
         )}
 
         {archived.length > 0 ? (
-          <View className="mx-4 mt-3">
+          <View className="mx-4 mt-1">
             {/* A switch, so the archived list can be hidden again (TODO B14). */}
             <Pressable
               accessibilityRole="button"
@@ -229,7 +255,11 @@ export function AreasScreen() {
               className="min-h-11 justify-center px-1"
             >
               <Text className="font-sans-semibold text-[14px] underline">
-                {t(showArchived ? 'spot.hide-archived' : 'spot.show-archived')}
+                {showArchived
+                  ? t('spot.hide-archived')
+                  : format(t('spot.show-archived-n'), {
+                      n: String(archived.length),
+                    })}
               </Text>
             </Pressable>
             {showArchived ? (
@@ -263,16 +293,11 @@ export function AreasScreen() {
   return (
     <PushedScreen
       title={t('spot.areas')}
-      eyebrow={
-        multiOutlet && outlet
-          ? format(t('spot.eyebrow'), { outlet: outlet.name })
-          : t('modules.spot-checks')
-      }
+      eyebrow={t('modules.spot-checks')}
       adminOnly
       backHref="/spot-checks"
       onRefresh={pull.onRefresh}
       refreshing={pull.refreshing}
-      onEndReached={loadMore}
       action={
         forbidden || loading || !outlet ? undefined : (
           <Button size="sm" onPress={() => setSheet({ kind: 'add' })}>
@@ -281,9 +306,8 @@ export function AreasScreen() {
           </Button>
         )
       }
-    >
-      {multiOutlet && outlet ? (
-        <View className="mx-4 mb-3">
+      titleAccessory={
+        multiOutlet && outlet ? (
           <OutletPicker
             outlets={outlets.outlets}
             value={outlet.id}
@@ -293,9 +317,9 @@ export function AreasScreen() {
               setEligible.reset();
             }}
           />
-        </View>
-      ) : null}
-
+        ) : null
+      }
+    >
       {failed ? (
         <RetryBanner
           message={t('common.offline')}
@@ -319,7 +343,11 @@ export function AreasScreen() {
       ) : null}
       {noneEligible && !forbidden ? (
         <View className="mx-4 mb-3">
-          <Banner tone="notice" message={t('spot.none-eligible')} />
+          <Banner
+            tone="notice"
+            icon={TriangleAlert}
+            message={t('spot.none-eligible')}
+          />
         </View>
       ) : null}
 

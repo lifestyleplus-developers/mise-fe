@@ -560,9 +560,7 @@ export function RunScreen() {
                         </Pressable>
                       ) : null}
                       {!isImage && rowError?.message ? (
-                        <Text className="font-sans-medium text-[13px] text-destructive-soft-foreground">
-                          {rowError.message}
-                        </Text>
+                        <Banner tone="error" message={rowError.message} />
                       ) : null}
                     </View>
                   ) : null}

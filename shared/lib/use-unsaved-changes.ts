@@ -1,6 +1,8 @@
 import { useNavigation } from 'expo-router';
 import * as React from 'react';
 
+import { afterModalClose } from './after-modal-close';
+
 type UnsavedChangesOptions<T> = {
   /** The form as it was loaded or last saved. */
   initial: T;
@@ -81,7 +83,8 @@ export function useUnsavedChanges<T>({
     const action = pending.current;
     pending.current = null;
     setDiscardOpen(false);
-    if (action) leave(() => navigation.dispatch(action));
+    // Let the dialog finish closing first: leaving while it fades freezes iOS.
+    if (action) afterModalClose(() => leave(() => navigation.dispatch(action)));
   }
 
   return {

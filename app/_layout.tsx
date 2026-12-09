@@ -18,7 +18,9 @@ import { NotoSansMalayalam_400Regular } from '@expo-google-fonts/noto-sans-malay
 import { PlayfairDisplay_600SemiBold } from '@expo-google-fonts/playfair-display';
 import { askOnFirstOpen } from '@/features/notifications/register';
 import { TapListener } from '@/features/notifications/tap-listener';
+import { DismissKeyboardOnTap } from '@/shared/components/dismiss-keyboard-on-tap';
 import { ScreenError } from '@/shared/components/error-screen';
+import { ToastHost } from '@/shared/components/toast/toast-host';
 import { ThemeTransition } from '@/shared/components/theme-transition';
 import { PortalHost } from '@rn-primitives/portal';
 import { LucideProvider } from 'lucide-react-native';
@@ -87,7 +89,7 @@ export default function RootLayout() {
         <SafeAreaProvider>
           <LucideProvider color={THEME[applied].foreground}>
             <StatusBar style={applied === 'dark' ? 'light' : 'dark'} />
-            <View
+            <DismissKeyboardOnTap
               style={{
                 flex: 1,
                 backgroundColor: WASH[applied].backgroundColor,
@@ -120,10 +122,11 @@ export default function RootLayout() {
                   />
                 </Stack>
               </ThemeProvider>
-            </View>
+            </DismissKeyboardOnTap>
             <TapListener />
             <ThemeTransition />
             <PortalHost />
+            <ToastHost />
           </LucideProvider>
         </SafeAreaProvider>
       )}

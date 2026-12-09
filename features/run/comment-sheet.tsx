@@ -9,9 +9,14 @@ import {
   Modal,
   Platform,
   Pressable,
+  StyleSheet,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ToastHost } from '@/shared/components/toast/toast-host';
+
+/** How far below the screen the card starts before springing up. */
+const OFFSCREEN = 600;
 
 type CommentSheetProps = {
   visible: boolean;
@@ -42,6 +47,7 @@ export function CommentSheet({
   const insets = useSafeAreaInsets();
   const [draft, setDraft] = React.useState(initialValue);
   const [keyboardHeight] = React.useState(() => new Animated.Value(0));
+  const [slide] = React.useState(() => new Animated.Value(OFFSCREEN));
 
   // The sheet rides up with the keyboard. KeyboardAvoidingView cannot do it on
   // Android: inside a translucent Modal on an edge-to-edge app the window does
@@ -79,6 +85,17 @@ export function CommentSheet({
     [keyboardHeight, insets.bottom],
   );
 
+  // Slide the card up each time the sheet opens.
+  React.useEffect(() => {
+    if (!visible) return;
+    slide.setValue(OFFSCREEN);
+    Animated.spring(slide, {
+      toValue: 0,
+      useNativeDriver: true,
+      bounciness: 0,
+    }).start();
+  }, [visible, slide]);
+
   const canSave = draft.trim() !== '';
 
   return (
@@ -88,7 +105,9 @@ export function CommentSheet({
       key={`${visible ? 'open' : 'closed'}:${title}:${initialValue}`}
       visible={visible}
       transparent
-      animationType="slide"
+      // The backdrop fades in place and only the card slides. A native "slide"
+      // would carry the backdrop up with it, showing its moving top edge.
+      animationType="fade"
       statusBarTranslucent
       onRequestClose={onClose}
     >
@@ -104,47 +123,53 @@ export function CommentSheet({
           accessibilityRole="button"
           accessibilityLabel={t('run.comment-cancel')}
           onPress={onClose}
-          className="flex-1 bg-black/30"
+          style={StyleSheet.absoluteFill}
+          className="bg-black/30"
         />
-        <View className="bg-background rounded-t-3xl px-4">
-          <View className="bg-muted mx-auto mt-2 h-1.5 w-10 rounded-full" />
-          {context ? (
-            <Text className="text-muted-foreground mt-3 text-[13px]">
-              {context}
-            </Text>
-          ) : null}
-          <Text
-            variant="h3"
-            className="mt-1 text-left text-[20px] leading-snug"
-          >
-            {title}
-          </Text>
-          <Input
-            className="mt-3"
-            multiline
-            numberOfLines={3}
-            value={draft}
-            onChangeText={setDraft}
-            placeholder={t('run.comment-placeholder')}
-            autoFocus
-            accessibilityLabel={t('run.comment-title')}
-          />
-          <View className="mt-3 flex-row gap-2">
-            <Button variant="outline" className="flex-1" onPress={onClose}>
-              <Text>{t('run.comment-cancel')}</Text>
-            </Button>
-            <Button
-              className="flex-1"
-              disabled={!canSave}
-              onPress={() => onSave(draft.trim())}
+        <Animated.View
+          style={{ transform: [{ translateY: slide }], flexShrink: 1 }}
+        >
+          <View className="bg-background rounded-t-3xl px-4">
+            <View className="bg-muted mx-auto mt-2 h-1.5 w-10 rounded-full" />
+            {context ? (
+              <Text className="text-muted-foreground mt-3 text-[13px]">
+                {context}
+              </Text>
+            ) : null}
+            <Text
+              variant="h3"
+              className="mt-1 text-left text-[20px] leading-snug"
             >
-              <Text>{t('run.comment-save')}</Text>
-            </Button>
+              {title}
+            </Text>
+            <Input
+              className="mt-3"
+              multiline
+              numberOfLines={3}
+              value={draft}
+              onChangeText={setDraft}
+              placeholder={t('run.comment-placeholder')}
+              autoFocus
+              accessibilityLabel={t('run.comment-title')}
+            />
+            <View className="mt-3 flex-row gap-2">
+              <Button variant="outline" className="flex-1" onPress={onClose}>
+                <Text>{t('run.comment-cancel')}</Text>
+              </Button>
+              <Button
+                className="flex-1"
+                disabled={!canSave}
+                onPress={() => onSave(draft.trim())}
+              >
+                <Text>{t('run.comment-save')}</Text>
+              </Button>
+            </View>
+            {/* The card's bottom padding plus the keyboard's height. */}
+            <Animated.View style={{ height: bottomRoom }} />
           </View>
-          {/* The card's bottom padding plus the keyboard's height. */}
-          <Animated.View style={{ height: bottomRoom }} />
-        </View>
+        </Animated.View>
       </View>
+      <ToastHost />
     </Modal>
   );
 }

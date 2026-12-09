@@ -9,6 +9,8 @@ type FilterChipProps = {
   clearLabel: string;
   onOpen: () => void;
   onClear: () => void;
+  /** Cut a long label with an ellipsis instead of letting the chip grow. */
+  truncate?: boolean;
 };
 
 /** A dropdown-style filter chip: "All outlets ▾", or "Koramangala ▾ ✕" once picked. */
@@ -18,16 +20,22 @@ export function FilterChip({
   clearLabel,
   onOpen,
   onClear,
+  truncate = false,
 }: FilterChipProps) {
   if (!value) {
     return (
       <Pressable
         accessibilityRole="button"
         onPress={onOpen}
-        className="border-input-edge bg-card active:bg-accent min-h-11 shrink-0 flex-row items-center gap-1 rounded-full border px-3.5"
+        className={`border-input-edge bg-card active:bg-accent min-h-11 flex-row items-center gap-1 rounded-full border px-3.5 ${truncate ? 'max-w-[45%] min-w-0 shrink' : 'shrink-0'}`}
       >
-        <Text className="font-sans-semibold text-[13px]">{label}</Text>
-        <ChevronDown className="text-foreground size-4" />
+        <Text
+          numberOfLines={truncate ? 1 : undefined}
+          className={`font-sans-semibold text-[13px] ${truncate ? 'shrink' : ''}`}
+        >
+          {label}
+        </Text>
+        <ChevronDown className="text-foreground size-4 shrink-0" />
       </Pressable>
     );
   }

@@ -214,6 +214,7 @@ export function InventoryCard({
         outlets.length > 1 ? (
           <FilterChip
             label={outlet.name}
+            truncate
             value={undefined}
             clearLabel=""
             onOpen={() => setSheetOpen(true)}

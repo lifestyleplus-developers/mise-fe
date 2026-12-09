@@ -5,6 +5,7 @@ import { useT } from '@/shared/i18n';
 import { cn } from '@/shared/lib/utils';
 import * as React from 'react';
 import { View } from 'react-native';
+import { Banner } from '@/shared/components/ui/banner';
 
 type ReadingFieldProps = {
   /** The numeric answer as text, kept as the user typed it ('-15', '4..5'). */
@@ -65,9 +66,7 @@ export function ReadingField({
           <View />
         )}
         {invalid ? (
-          <Text className="font-sans-semibold text-[13px] text-destructive-soft-foreground">
-            {t('run.enter-number')}
-          </Text>
+          <Banner tone="error" message={t('run.enter-number')} />
         ) : null}
       </View>
       <View className="flex-row items-center">
@@ -98,11 +97,7 @@ export function ReadingField({
           </Button>
         ) : null}
       </View>
-      {error && !invalid ? (
-        <Text className="font-sans-medium text-[13px] text-destructive-soft-foreground">
-          {error}
-        </Text>
-      ) : null}
+      {error && !invalid ? <Banner tone="error" message={error} /> : null}
     </View>
   );
 }

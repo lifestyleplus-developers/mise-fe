@@ -15,6 +15,7 @@ import type {
   SpotCheckOutcome,
   SpotCheckResult,
   SpotCheckRun,
+  SpotCheckRunsQuery,
 } from '@/shared/api/types';
 
 import { spotCheckKeys } from './spot-check-keys';
@@ -28,6 +29,10 @@ export type RunFilters = {
   state?: 'revealed' | 'scheduled' | 'closed';
   outletId?: number;
   outcome?: SpotCheckOutcome;
+  /** The closed run as a whole; lists closed runs only. */
+  verdict?: SpotCheckRunsQuery['verdict'];
+  /** With `scheduled`: only what opens before midnight tonight. */
+  today?: boolean;
 };
 
 /** Whether any run on the pages read so far still has a result being assessed. */

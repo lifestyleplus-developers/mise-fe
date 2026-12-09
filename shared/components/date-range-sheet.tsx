@@ -19,6 +19,7 @@ import { cn } from '@/shared/lib/utils';
 import { useLanguageStore } from '@/shared/stores/language-store';
 import * as React from 'react';
 import { Pressable, View } from 'react-native';
+import { Banner } from '@/shared/components/ui/banner';
 
 type NamedPreset = Exclude<RangePreset, 'custom'>;
 
@@ -176,14 +177,7 @@ function DateRangeSheet({
           })}
         </View>
 
-        {!valid ? (
-          <Text
-            accessibilityRole="alert"
-            className="text-destructive text-[14px]"
-          >
-            {t('range.bad')}
-          </Text>
-        ) : null}
+        {!valid ? <Banner tone="error" message={t('range.bad')} /> : null}
 
         {/* Remounted per field so each opens scrolled to its own value. */}
         <View key={editing} className="flex-row gap-2">

@@ -13,6 +13,7 @@ import {
 import { PickerField } from '@/shared/components/picker-field';
 import { PickerSheet, useDraft } from '@/shared/components/picker-sheet';
 import { SegmentedControl } from '@/shared/components/segmented-control';
+import { TimeField } from '@/shared/components/time-field';
 import { TimePickerSheet } from '@/shared/components/time-picker-sheet';
 import { Text } from '@/shared/components/ui/text';
 import { TextField } from '@/shared/components/ui/text-field';
@@ -30,6 +31,7 @@ import {
 } from '@/shared/lib/use-clock-format';
 import * as React from 'react';
 import { View } from 'react-native';
+import { Banner } from '@/shared/components/ui/banner';
 
 const FREQUENCIES = ['HOURLY', 'DAILY', 'WEEKLY', 'MONTHLY'] as const;
 
@@ -221,11 +223,12 @@ function ScheduleFields({
         </View>
       ) : null}
 
-      <PickerField
+      <TimeField
         label={t(
           form.recurrence === 'HOURLY' ? 'sched.first-run' : 'sched.opens-at',
         )}
-        value={form.start ? formatClock(form.start) : t('sched.choose')}
+        value={form.start ? formatClock(form.start) : ''}
+        placeholder={t('sched.choose')}
         disabled={disabled}
         error={submitted && problems.start ? t('sched.required') : undefined}
         onPress={() => setPicker('time')}
@@ -370,15 +373,8 @@ function LastRunSheet({
   );
 }
 
-function ErrorText({ children }: { children: React.ReactNode }) {
-  return (
-    <Text
-      accessibilityRole="alert"
-      className="text-destructive-soft-foreground px-1 text-[13px]"
-    >
-      {children}
-    </Text>
-  );
+function ErrorText({ children }: { children: string }) {
+  return <Banner tone="error" message={children} />;
 }
 
 /** One line saying what the schedule means, once it is complete and sound. */

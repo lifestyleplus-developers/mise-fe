@@ -969,11 +969,25 @@ export type SpotCheckRun = {
   score?: number | null;
 };
 
-/** GET /spot-check-runs filters. `outcome` matches a result's effective (overridden) outcome. */
+/**
+ * What a closed run comes to as a whole, the first that applies: `assessing` (a result
+ * still pending, or none written yet), `review`, `failed`, `not_done` (no photograph),
+ * `passed`. The platform's `run_verdict`; `?verdict=` takes all but `assessing`.
+ */
+export type SpotCheckVerdict =
+  'assessing' | 'review' | 'failed' | 'not_done' | 'passed';
+
+/**
+ * GET /spot-check-runs filters. `outcome` matches a result's effective (overridden)
+ * outcome; `verdict` matches the closed run as a whole, and lists closed runs only.
+ */
 export type SpotCheckRunsQuery = {
   state?: 'revealed' | 'scheduled' | 'closed';
   outletId?: number;
   outcome?: SpotCheckOutcome;
+  verdict?: Exclude<SpotCheckVerdict, 'assessing'>;
+  /** With `scheduled`: only what opens before midnight tonight, not tomorrow's. */
+  today?: boolean;
   page: number;
   pageSize: number;
 };
@@ -1189,6 +1203,16 @@ export type HomeLatestFailure = {
  * by its final verdict. `completed` is every run but `not_done`; a `partial` one
  * counts in neither passed nor failed.
  */
+/** One business day of the spot-check screen's Last 7 days: runs closed that day, each by its verdict. */
+export type HomeSpotCheckDay = {
+  /** YYYY-MM-DD */
+  date: string;
+  passed: number;
+  failed: number;
+  review: number;
+  not_done: number;
+};
+
 export type HomeSpotChecks = {
   from: string;
   to: string;
@@ -1206,6 +1230,8 @@ export type HomeSpotChecks = {
     passed: number;
     completed: number;
   }[];
+  /** Every day of the range, oldest first. Not the card's classing: review comes before a failure. */
+  days: HomeSpotCheckDay[];
 };
 
 /**

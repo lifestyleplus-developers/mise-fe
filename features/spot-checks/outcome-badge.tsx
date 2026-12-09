@@ -1,10 +1,11 @@
+import type { SpotCheckVerdict } from '@/shared/api/types';
 import { Text } from '@/shared/components/ui/text';
-import { useT, type MessageKey } from '@/shared/i18n';
+import { format, useT, type MessageKey } from '@/shared/i18n';
 import { cn } from '@/shared/lib/utils';
 import { Check, CircleDashed, Eye, Flag } from 'lucide-react-native';
 import { ActivityIndicator, View } from 'react-native';
 
-import type { OutcomeKind } from './spot-outcome';
+import type { OutcomeKind, RunBadgeInfo } from './spot-outcome';
 
 const BADGE: Record<
   OutcomeKind,
@@ -64,7 +65,50 @@ type OutcomeBadgeProps = {
  */
 export function OutcomeBadge({ outcome, size = 'md' }: OutcomeBadgeProps) {
   const t = useT();
-  const { label, box, ink } = BADGE[outcome];
+  return <Badge kind={outcome} text={t(BADGE[outcome].label)} size={size} />;
+}
+
+/** A run's verdict drawn as the outcome it stands for. */
+const VERDICT_KIND: Record<SpotCheckVerdict, OutcomeKind> = {
+  assessing: 'PENDING_JUDGEMENT',
+  review: 'NEEDS_REVIEW',
+  failed: 'FAIL',
+  not_done: 'NOT_DONE',
+  passed: 'PASS',
+};
+
+type RunBadgeProps = {
+  badge: RunBadgeInfo;
+  size?: 'sm' | 'md';
+};
+
+/**
+ * A closed run as a whole, from `runBadge`: Being assessed, N to review, N failed, Not
+ * done or Passed, in the colours of the outcome each stands for. A PARTIAL run's "N of M
+ * photos" belongs on the row's second line, not here.
+ */
+export function RunBadge({ badge, size = 'sm' }: RunBadgeProps) {
+  const t = useT();
+  const kind = VERDICT_KIND[badge.verdict];
+  const text =
+    badge.verdict === 'review'
+      ? format(t('spot.badge-review'), { n: String(badge.count) })
+      : badge.verdict === 'failed'
+        ? format(t('spot.badge-failed'), { n: String(badge.count) })
+        : t(BADGE[kind].label);
+  return <Badge kind={kind} text={text} size={size} />;
+}
+
+function Badge({
+  kind: outcome,
+  text,
+  size,
+}: {
+  kind: OutcomeKind;
+  text: string;
+  size: 'sm' | 'md';
+}) {
+  const { box, ink } = BADGE[outcome];
   return (
     <View
       accessibilityRole="text"
@@ -85,7 +129,7 @@ export function OutcomeBadge({ outcome, size = 'md' }: OutcomeBadgeProps) {
           ink,
         )}
       >
-        {t(label)}
+        {text}
       </Text>
     </View>
   );

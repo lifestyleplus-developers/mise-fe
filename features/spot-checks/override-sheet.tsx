@@ -1,10 +1,10 @@
 import { FormSheet } from '@/shared/components/form-sheet';
-import { OptionList } from '@/shared/components/option-list';
+import { SegmentedControl } from '@/shared/components/segmented-control';
 import { Banner } from '@/shared/components/ui/banner';
 import { Input } from '@/shared/components/ui/input';
 import { Text } from '@/shared/components/ui/text';
 import type { SpotCheckOutcome, SpotCheckResult } from '@/shared/api/types';
-import { useT } from '@/shared/i18n';
+import { format, useT, type MessageKey } from '@/shared/i18n';
 import * as React from 'react';
 import { View } from 'react-native';
 
@@ -13,6 +13,11 @@ import { useOverrideSpotCheckResult } from './use-spot-check-runs';
 
 type OverridableOutcome = Exclude<SpotCheckOutcome, 'PENDING_JUDGEMENT'>;
 const OUTCOMES: OverridableOutcome[] = ['PASS', 'FAIL', 'NEEDS_REVIEW'];
+const WORD: Record<OverridableOutcome, MessageKey> = {
+  PASS: 'spot.passed',
+  FAIL: 'spot.failed',
+  NEEDS_REVIEW: 'spot.review',
+};
 
 type OverrideSheetProps = {
   runId: number;
@@ -63,32 +68,36 @@ export function OverrideSheet({ runId, result, onClose }: OverrideSheetProps) {
   return (
     <FormSheet
       visible={result !== null}
-      title={result?.assertion_text ?? ''}
+      title={t('spot.override')}
       onClose={close}
       onSubmit={save}
       isSubmitting={override.isPending}
       submitDisabled={!canSave}
       submitLabel={t('spot.override')}
     >
+      {result && result.outcome !== 'PENDING_JUDGEMENT' ? (
+        <Text className="text-muted-foreground text-[14px] leading-snug">
+          {format(t('spot.assessed-as'), {
+            text: result.assertion_text,
+            outcome: t(WORD[result.outcome]),
+          })}
+        </Text>
+      ) : null}
+
       <View className="gap-2">
         <Text className="font-sans-semibold text-[14px] leading-snug">
           {t('spot.override-to')}
         </Text>
-        <OptionList
+        <SegmentedControl
           value={to}
+          label={t('spot.override-to')}
           onChange={(value) => {
             setTo(value);
             override.reset();
           }}
           options={OUTCOMES.map((outcome) => ({
             value: outcome,
-            label: t(
-              outcome === 'PASS'
-                ? 'spot.passed'
-                : outcome === 'FAIL'
-                  ? 'spot.failed'
-                  : 'spot.review',
-            ),
+            label: t(WORD[outcome]),
           }))}
         />
       </View>

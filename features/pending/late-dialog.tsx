@@ -8,6 +8,7 @@ import { isoToClock } from '@/shared/lib/time';
 import { useFormatClock } from '@/shared/lib/use-clock-format';
 
 import { useLateRefusals, type LateGroup } from './late-refusals';
+import { ToastHost } from '@/shared/components/toast/toast-host';
 
 /**
  * "Your answer wasn't recorded" (FE Spec §6, case 4): the person did the work and
@@ -63,6 +64,7 @@ export function LateDialog() {
           </Button>
         </View>
       </View>
+      <ToastHost />
     </Modal>
   );
 }

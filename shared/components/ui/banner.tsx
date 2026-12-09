@@ -1,90 +1,51 @@
-import { cn } from '@/shared/lib/utils';
-import { CircleAlert, Info, X } from 'lucide-react-native';
+import { useBridgeToast } from '@/shared/components/toast/use-toast';
 import * as React from 'react';
-import { Pressable, Text, View } from 'react-native';
 
 type BannerProps = {
   tone: 'error' | 'notice';
   message: string;
   detail?: string;
   icon?: React.ComponentType<{ className?: string }>;
-  /** Adds a close button; `dismissLabel` is its accessibility label. */
+  /** Called when the person closes the popup or it times out. */
   onDismiss?: () => void;
+  /** Makes the popup tappable; it closes when tapped. */
+  onPress?: () => void;
+  /** @deprecated The popup's close button has a fixed label. */
   dismissLabel?: string;
+  /** How long the popup stays, in ms. Errors stay longer than notices. */
+  duration?: number;
+  /** Restarts the countdown when it changes, even if the text did not. */
+  resetKey?: string | number;
 };
 
+/**
+ * Shows its message as a popup (toast) rather than inline. Mount it while the
+ * message applies and unmount it when it does not: it raises the toast on
+ * mount, updates it as the props change and removes it on unmount. It draws
+ * nothing in the layout.
+ */
 function Banner({
   tone,
   message,
   detail,
-  icon: Icon,
+  icon,
   onDismiss,
-  dismissLabel,
+  onPress,
+  duration,
+  resetKey,
 }: BannerProps) {
-  const ResolvedIcon = Icon ?? (tone === 'error' ? CircleAlert : Info);
-
-  return (
-    <View
-      accessibilityRole={tone === 'error' ? 'alert' : 'text'}
-      className={cn(
-        'flex-row items-start gap-2.5 rounded-2xl px-4 py-3',
-        tone === 'error'
-          ? 'bg-destructive-soft'
-          : 'border-input-edge bg-card border',
-      )}
-    >
-      <ResolvedIcon
-        className={cn(
-          'mt-0.5 size-5 shrink-0',
-          tone === 'error'
-            ? 'text-destructive-soft-foreground'
-            : 'text-foreground',
-        )}
-      />
-      <View className="min-w-0 flex-1">
-        <Text
-          className={cn(
-            'font-sans-medium text-[14px] leading-snug',
-            tone === 'error'
-              ? 'text-destructive-soft-foreground'
-              : 'text-foreground',
-          )}
-        >
-          {message}
-        </Text>
-        {detail ? (
-          <Text
-            className={cn(
-              'mt-1 text-[14px] leading-snug',
-              tone === 'error'
-                ? 'text-destructive-soft-foreground'
-                : 'text-foreground',
-            )}
-          >
-            {detail}
-          </Text>
-        ) : null}
-      </View>
-      {onDismiss ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={dismissLabel}
-          onPress={onDismiss}
-          hitSlop={8}
-          className="-mt-1 -mr-2 size-8 shrink-0 items-center justify-center rounded-full active:opacity-60"
-        >
-          <X
-            className={cn(
-              'size-[18px]',
-              tone === 'error'
-                ? 'text-destructive-soft-foreground'
-                : 'text-foreground',
-            )}
-          />
-        </Pressable>
-      ) : null}
-    </View>
-  );
+  useBridgeToast({
+    tone,
+    message,
+    detail,
+    icon,
+    duration: duration ?? (tone === 'error' ? 6000 : 4000),
+    closable: true,
+    onClose: onDismiss,
+    onPress,
+    resetKey,
+  });
+  return null;
 }
 
 export { Banner };

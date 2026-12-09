@@ -10,7 +10,7 @@ import { Text } from '@/shared/components/ui/text';
 import { ThemeToggle } from '@/shared/components/theme-toggle';
 import { TextField } from '@/shared/components/ui/text-field';
 import { LOGIN_FAILURE, type LoginFailure } from '@/shared/constants/errors';
-import { THEME } from '@/shared/lib/theme';
+import { THEME, WASH } from '@/shared/lib/theme';
 import { useT, type MessageKey } from '@/shared/i18n';
 import { useHeldWrites } from '@/shared/stores/held-writes-store';
 import { useLanguageStore } from '@/shared/stores/language-store';
@@ -76,7 +76,16 @@ export function LoginScreen() {
   if (resume === 'checking' && state.kind === 'idle') return null;
 
   return (
-    <SafeAreaView className="flex-1">
+    <SafeAreaView
+      className="flex-1"
+      // Opaque, same wash as behind every screen: the fade into Login covers the
+      // screen it replaces instead of showing it through (iOS).
+      style={{
+        backgroundColor: WASH[colorScheme ?? 'light'].backgroundColor,
+        experimental_backgroundImage:
+          WASH[colorScheme ?? 'light'].backgroundImage,
+      }}
+    >
       <ScrollView
         contentContainerClassName="flex-grow justify-center pb-16"
         keyboardShouldPersistTaps="handled"

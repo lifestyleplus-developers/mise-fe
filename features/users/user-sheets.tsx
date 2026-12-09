@@ -99,12 +99,7 @@ export function AddUserSheet({
           }
         />
         {failure === 'username-taken' ? (
-          <Text
-            accessibilityRole="alert"
-            className="text-destructive-soft-foreground font-sans-medium mt-1.5 px-1 text-[13px]"
-          >
-            {t('users.username-taken')}
-          </Text>
+          <Banner tone="error" message={t('users.username-taken')} />
         ) : null}
       </View>
       <TextField

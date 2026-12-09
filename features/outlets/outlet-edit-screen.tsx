@@ -182,12 +182,7 @@ function OutletForm({ outlet }: { outlet: Outlet }) {
             }
           />
           {renameFailure === 'name-taken' ? (
-            <Text
-              accessibilityRole="alert"
-              className="text-destructive-soft-foreground font-sans-medium mt-1.5 px-1 text-[13px]"
-            >
-              {t('outlets.name-taken')}
-            </Text>
+            <Banner tone="error" message={t('outlets.name-taken')} />
           ) : null}
         </View>
         <Button
@@ -238,9 +233,7 @@ function OutletForm({ outlet }: { outlet: Outlet }) {
           className="border-destructive/50 bg-card min-h-12 w-full px-5"
         >
           <Archive className="text-destructive-soft-foreground size-[18px]" />
-          <Text className="text-destructive-soft-foreground font-sans-semibold text-[15px]">
-            {t('outlets.archive')}
-          </Text>
+          <Banner tone="error" message={t('outlets.archive')} />
         </Button>
       </View>
 

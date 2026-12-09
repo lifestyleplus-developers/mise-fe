@@ -2,6 +2,7 @@ import { Button } from '@/shared/components/ui/button';
 import { Text } from '@/shared/components/ui/text';
 import * as React from 'react';
 import { Modal as RNModal, Pressable } from 'react-native';
+import { ToastHost } from '@/shared/components/toast/toast-host';
 
 type ModalDialogProps = {
   visible: boolean;
@@ -58,6 +59,7 @@ export function ModalDialog({
           </Button>
         </Pressable>
       </Pressable>
+      <ToastHost />
     </RNModal>
   );
 }

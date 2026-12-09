@@ -5,6 +5,7 @@ import {
   ChecklistCardSkeleton,
 } from '@/features/checklists/checklist-card';
 import { useChecklists } from '@/features/checklists/use-checklists';
+import { useHeaderSearch } from '@/features/checklists/use-header-search';
 import { FilterChip } from '@/features/home/filter-chip';
 import { useRuns } from '@/features/home/use-runs';
 import { useOutlets } from '@/features/outlets/use-outlets';
@@ -94,7 +95,8 @@ export function ChecklistsScreen() {
   const { data: me } = useMe();
   const t = useT();
   const formatClock = useFormatClock();
-  const query = useChecklists();
+  const search = useHeaderSearch();
+  const query = useChecklists({ search: search.term });
   const outletsQuery = useOutlets();
   const [outlet, setOutlet] = React.useState<string>();
   const [filterSheet, setFilterSheet] = React.useState(false);
@@ -327,6 +329,13 @@ export function ChecklistsScreen() {
   } else if (!query.data) {
     // Failed with nothing cached: the banner and Retry are all there is.
     body = null;
+  } else if (rows.length === 0 && search.searching) {
+    body = (
+      <EmptyState
+        icon={SearchX}
+        title={format(t('chk-search.no-match'), { q: search.text })}
+      />
+    );
   } else if (rows.length === 0) {
     body = isAdmin ? (
       <EmptyState
@@ -400,6 +409,8 @@ export function ChecklistsScreen() {
     <TabScreen
       title={t('tab.checklists')}
       eyebrow={me.business.name}
+      titleAccessory={search.button}
+      headerExtra={search.field}
       onRefresh={() =>
         Promise.all([
           query.refetch(),

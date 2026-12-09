@@ -2,12 +2,19 @@ import { useModulesNotice } from '@/features/shell/modules-notice';
 import { PushedScreen } from '@/features/shell/pushed-screen';
 import type { SpotCheck } from '@/shared/api/types';
 import { ConfirmDialog } from '@/shared/components/confirm-dialog';
+import {
+  EmptyPoolDialog,
+  poolIsEmpty,
+  useFixPool,
+  type PoolKind,
+} from './subject-pool';
 import { DayOfMonthSheet } from '@/shared/components/day-of-month-sheet';
 import { DiscardChangesDialog } from '@/shared/components/discard-changes-dialog';
 import { PickerField } from '@/shared/components/picker-field';
 import { RetryBanner } from '@/shared/components/retry-banner';
 import { SegmentedControl } from '@/shared/components/segmented-control';
 import { Skeleton } from '@/shared/components/skeleton';
+import { TimeField } from '@/shared/components/time-field';
 import { TimePickerSheet } from '@/shared/components/time-picker-sheet';
 import { Banner } from '@/shared/components/ui/banner';
 import { Button } from '@/shared/components/ui/button';
@@ -17,11 +24,13 @@ import { TextField } from '@/shared/components/ui/text-field';
 import { WeekdayChips } from '@/shared/components/weekday-chips';
 import { format, useT, type MessageKey } from '@/shared/i18n';
 import { THEME } from '@/shared/lib/theme';
+import { currentClock } from '@/shared/lib/time';
 import { useFormatClock } from '@/shared/lib/use-clock-format';
+import { afterModalClose } from '@/shared/lib/after-modal-close';
 import { useUnsavedChanges } from '@/shared/lib/use-unsaved-changes';
 import { useAppliedTheme } from '@/shared/stores/theme-store';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Archive, Info, Plus } from 'lucide-react-native';
+import { Archive, Plus } from 'lucide-react-native';
 import * as React from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
@@ -172,7 +181,10 @@ function EditorForm({
   const isNew = check === null;
   const archivedView = check?.is_archived ?? false;
   const initial = React.useMemo(
-    () => (check ? formFromCheck(check) : EMPTY_CHECK_FORM),
+    () =>
+      check
+        ? formFromCheck(check)
+        : { ...EMPTY_CHECK_FORM, start: currentClock() },
     [check],
   );
 
@@ -184,6 +196,13 @@ function EditorForm({
   const [sheet, setSheet] = React.useState<RowSheet>(null);
   const [picker, setPicker] = React.useState<'time' | 'day' | null>(null);
   const [archivingCheck, setArchivingCheck] = React.useState(false);
+  // "Nobody or nowhere to pick from": told when Area is chosen and again at Create.
+  const [poolWarn, setPoolWarn] = React.useState<{
+    kind: PoolKind;
+    at: 'switch' | 'create';
+  } | null>(null);
+  const [checkingPool, setCheckingPool] = React.useState(false);
+  const fixPool = useFixPool(outletId);
 
   const create = useCreateSpotCheck();
   const update = useUpdateSpotCheck(check?.id ?? 0);
@@ -199,7 +218,6 @@ function EditorForm({
   const locked = failure === 'forbidden' || failure === 'gone';
   const disabled = archivedView || locked || saving;
   const outletName = outlets.outlets.find((o) => o.id === outletId)?.name ?? '';
-  const multiOutlet = outlets.outlets.length > 1;
 
   function edit(patch: Partial<CheckForm>) {
     setForm((current) => ({ ...current, ...patch }));
@@ -226,10 +244,43 @@ function EditorForm({
     setErrorOpen(true);
   }
 
-  function save() {
-    if (!canSaveCheck(form) || saving) return;
+  function chooseSubject(subject: CheckForm['subject']) {
+    edit({ subject });
+    if (!isNew || subject !== 'AREA') return;
+    void poolIsEmpty('AREA', outletId).then((empty) => {
+      if (empty) setPoolWarn({ kind: 'AREA', at: 'switch' });
+    });
+  }
+
+  /** Make the check, then show the checks list, or the screen that adds what is missing. */
+  function createAnyway(then: 'list' | PoolKind) {
+    setPoolWarn(null);
+    create.mutate(
+      { ...toCheckRequest(form), outlet_id: outletId },
+      {
+        onError,
+        onSuccess: () =>
+          guard.leave(() =>
+            then === 'list'
+              ? router.dismissTo('/spot-checks/checks')
+              : fixPool.replace(then),
+          ),
+      },
+    );
+  }
+
+  async function save() {
+    if (!canSaveCheck(form) || saving || checkingPool) return;
     const request = toCheckRequest(form);
     if (isNew) {
+      // A check with no roster or no areas never runs: say so before it is made.
+      setCheckingPool(true);
+      const empty = await poolIsEmpty(form.subject, outletId);
+      setCheckingPool(false);
+      if (empty) {
+        setPoolWarn({ kind: form.subject, at: 'create' });
+        return;
+      }
       create.mutate(
         { ...request, outlet_id: outletId },
         { onError, onSuccess: () => guard.leave(leave) },
@@ -287,7 +338,11 @@ function EditorForm({
     setSheet(null);
   }
 
-  const title = check?.name ?? t('spot.new-check');
+  const title = isNew
+    ? t('spot.new-check')
+    : archivedView || locked
+      ? (check?.name ?? '')
+      : t('spot.edit-check');
   const prompts = liveRows(form.prompts);
   const items = liveRows(form.items);
   const readOnly = archivedView || locked;
@@ -311,7 +366,7 @@ function EditorForm({
           color={THEME[theme].primaryForeground}
         />
       ) : null}
-      <Text>{t('admin.save')}</Text>
+      <Text>{isNew ? t('spot.create-check') : t('admin.save')}</Text>
     </Button>
   );
 
@@ -324,26 +379,15 @@ function EditorForm({
     <PushedScreen
       title={title}
       eyebrow={
-        multiOutlet && outletName
+        outletName
           ? format(t('spot.eyebrow'), { outlet: outletName })
-          : t('spot.checks')
+          : t('modules.spot-checks')
       }
       adminOnly
       backHref="/spot-checks/checks"
       footer={footer}
     >
-      <View className="gap-3 pb-3">
-        {!isNew && !readOnly ? (
-          <View className="mx-4 flex-row items-start gap-2 px-1">
-            <Info className="text-foreground mt-px size-4 shrink-0" />
-            <Text className="min-w-0 flex-1 text-[13px] leading-snug">
-              {t('spot.apply-next')}
-            </Text>
-          </View>
-        ) : null}
-      </View>
-
-      <View className="shadow-card border-border bg-card mx-4 gap-5 rounded-3xl border p-4">
+      <View className="shadow-card border-border bg-card mx-4 gap-4 rounded-3xl border p-4">
         <TextField
           label={t('spot.name')}
           placeholder={t('spot.name-ph')}
@@ -368,7 +412,7 @@ function EditorForm({
                 { value: 'STAFF', label: t('spot.staff') },
                 { value: 'AREA', label: t('spot.area') },
               ]}
-              onChange={(subject) => edit({ subject })}
+              onChange={chooseSubject}
             />
           </View>
           <Text className="px-1 text-[13px] leading-snug">
@@ -395,14 +439,14 @@ function EditorForm({
 
         <View className="gap-2">
           <Text className="font-sans-semibold text-[13px]">
-            {t('sched.how-often')}
+            {t('spot.repeats')}
           </Text>
           <View
             pointerEvents={disabled ? 'none' : 'auto'}
             className={disabled ? 'opacity-60' : undefined}
           >
             <SegmentedControl
-              label={t('sched.how-often')}
+              label={t('spot.repeats')}
               value={form.recurrence}
               options={CHECK_FREQUENCIES.map((value) => ({
                 value,
@@ -437,34 +481,34 @@ function EditorForm({
         ) : null}
 
         <View className="gap-1.5">
-          <PickerField
-            label={t('spot.sel-time')}
-            value={form.start ? formatClock(form.start) : t('sched.choose')}
-            disabled={disabled}
-            onPress={() => setPicker('time')}
-          />
-          <Text className="px-1 text-[12px] leading-snug">
-            {t('spot.sel-hint')}
-          </Text>
-        </View>
-
-        <View className="gap-2">
-          <Text className="font-sans-semibold text-[13px]">
-            {t('spot.window')}
-          </Text>
-          <Stepper
-            display={format(t('spot.minutes'), { n: String(form.window) })}
-            lessLabel={t('spot.shorter')}
-            moreLabel={t('spot.longer')}
-            disabled={disabled}
-            lessDisabled={form.window <= MIN_REVEAL_WINDOW}
-            moreDisabled={form.window >= MAX_REVEAL_WINDOW}
-            onLess={() => edit({ window: stepWindow(form.window, -1) })}
-            onMore={() => edit({ window: stepWindow(form.window, 1) })}
-          />
-          <Text className="px-1 text-[12px] leading-snug">
-            {t('spot.window-hint')}
-          </Text>
+          <View className="flex-row items-end gap-3">
+            <View className="min-w-0 flex-1">
+              <TimeField
+                compact
+                label={t('spot.sel-time')}
+                value={form.start ? formatClock(form.start) : ''}
+                placeholder={t('sched.choose')}
+                disabled={disabled}
+                onPress={() => setPicker('time')}
+              />
+            </View>
+            <View className="min-w-0 flex-1 gap-1.5">
+              <Text className="font-sans-semibold text-[13px]">
+                {t('spot.window')}
+              </Text>
+              <Stepper
+                boxed
+                display={format(t('spot.minutes'), { n: String(form.window) })}
+                lessLabel={t('spot.shorter')}
+                moreLabel={t('spot.longer')}
+                disabled={disabled}
+                lessDisabled={form.window <= MIN_REVEAL_WINDOW}
+                moreDisabled={form.window >= MAX_REVEAL_WINDOW}
+                onLess={() => edit({ window: stepWindow(form.window, -1) })}
+                onMore={() => edit({ window: stepWindow(form.window, 1) })}
+              />
+            </View>
+          </View>
         </View>
       </View>
 
@@ -505,7 +549,10 @@ function EditorForm({
       </Section>
 
       {!isNew && !readOnly ? (
-        <View className="mx-4 mt-6">
+        <View className="mx-4 mt-6 gap-4">
+          <Text className="text-muted-foreground px-1 text-[13px] leading-snug">
+            {t('spot.apply-next')}
+          </Text>
           <Button
             variant="outline"
             disabled={saving}
@@ -605,6 +652,27 @@ function EditorForm({
         onDismiss={() => setErrorOpen(false)}
       />
 
+      <EmptyPoolDialog
+        kind={poolWarn?.kind ?? null}
+        outletName={outletName}
+        onFix={() => {
+          if (!poolWarn) return;
+          // At Create the check is made first; it is saved and finished with, so
+          // the editor is replaced by the screen that adds what is missing.
+          if (poolWarn.at === 'create') createAnyway(poolWarn.kind);
+          else {
+            const kind = poolWarn.kind;
+            setPoolWarn(null);
+            afterModalClose(() => fixPool.open(kind));
+          }
+        }}
+        onOkay={() => {
+          if (poolWarn?.at === 'create') createAnyway('list');
+          else setPoolWarn(null);
+        }}
+        onClose={() => setPoolWarn(null)}
+      />
+
       <DiscardChangesDialog
         visible={guard.discardOpen}
         onKeepEditing={guard.keepEditing}
@@ -634,19 +702,21 @@ function Section({
     <View className="mx-4 mt-5">
       <Text
         accessibilityRole="header"
-        className="font-display px-1 text-[20px] leading-tight"
+        className="font-sans-semibold px-1 text-[13px]"
       >
         {title}
       </Text>
-      <Text className="mt-1 px-1 text-[13px] leading-snug">{hint}</Text>
+      <Text className="text-muted-foreground mt-0.5 px-1 text-[13px] leading-snug">
+        {hint}
+      </Text>
       {children}
       {readOnly ? null : (
         <Button
           variant="outline"
-          className="border-input-edge mt-2 w-full"
+          className="border-input-edge mt-2.5 self-start px-4"
           onPress={onAdd}
         >
-          <Plus className="text-foreground size-[18px]" />
+          <Plus className="text-foreground size-4" />
           <Text>{addLabel}</Text>
         </Button>
       )}

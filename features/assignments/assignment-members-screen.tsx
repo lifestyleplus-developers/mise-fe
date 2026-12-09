@@ -4,7 +4,7 @@ import {
   classifyTeamError,
   type TeamFailure,
 } from '@/features/assignments/team-errors';
-import { TeamPicker } from '@/features/assignments/team-picker';
+import { TeamTickSheet } from '@/features/assignments/team-tick-sheet';
 import { useStopRunning } from '@/features/assignments/use-assignments';
 import {
   useMembers,
@@ -26,7 +26,7 @@ import { canAdminister } from '@/shared/constants/roles';
 import { format, useT } from '@/shared/i18n';
 import { cn } from '@/shared/lib/utils';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Plus, Store, UserX, Users } from 'lucide-react-native';
+import { Plus, Store, UserX } from 'lucide-react-native';
 import * as React from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
@@ -170,13 +170,25 @@ export function AssignmentMembersScreen() {
   ) {
     return (
       <View className="mb-5">
-        <Text
-          accessibilityRole="header"
-          variant="h3"
-          className="mx-5 mb-2 text-[17px] leading-tight"
-        >
-          {heading}
-        </Text>
+        <View className="mx-4 mb-2 min-h-11 flex-row items-center justify-between gap-3 pl-1">
+          <Text
+            accessibilityRole="header"
+            variant="h3"
+            className="min-w-0 shrink text-[17px] leading-tight"
+          >
+            {heading}
+          </Text>
+          {add ? (
+            <Button
+              size="sm"
+              accessibilityLabel={add.label}
+              onPress={add.onPress}
+            >
+              <Plus className="text-primary-foreground size-4" />
+              <Text>{t('team.add')}</Text>
+            </Button>
+          ) : null}
+        </View>
         {items.length === 0 ? (
           <Text className="shadow-card border-border bg-card mx-4 rounded-3xl border px-4 py-4 text-[14px] leading-snug">
             {empty}
@@ -196,32 +208,15 @@ export function AssignmentMembersScreen() {
             ))}
           </View>
         )}
-        {add ? (
-          <View className="mx-4 mt-3">
-            <Button variant="outline" className="w-full" onPress={add.onPress}>
-              <Plus className="text-foreground size-4" />
-              <Text>{add.label}</Text>
-            </Button>
-          </View>
-        ) : null}
       </View>
     );
   }
-
-  const footer =
-    locked || loadFailed || stopped ? undefined : (
-      <Button className="w-full" onPress={() => openPicker('CL_IMP')}>
-        <Users className="text-primary-foreground size-4" />
-        <Text>{t('team.add-member')}</Text>
-      </Button>
-    );
 
   return (
     <PushedScreen
       title={checklistName || t('checklists.team')}
       eyebrow={singleOutlet ? undefined : outletName || undefined}
       backHref="/checklists"
-      footer={footer}
     >
       <View className="gap-3 pb-3">
         {lockedBy ? (
@@ -289,6 +284,10 @@ export function AssignmentMembersScreen() {
             team,
             t('team.members-empty'),
             true,
+            {
+              label: t('team.add-member'),
+              onPress: () => openPicker('CL_IMP'),
+            },
           )}
           <View className="mx-4 -mt-3 mb-4">
             <Pressable
@@ -365,15 +364,16 @@ export function AssignmentMembersScreen() {
       </BottomSheet>
 
       {picker ? (
-        <TeamPicker
+        <TeamTickSheet
           assignmentId={assignmentId}
           role={picker}
+          team={all}
           title={t(
             picker === 'CL_IMP' ? 'team.add-member' : 'team.add-manager',
           )}
           viewerIsAdmin={viewerIsAdmin}
           onClose={() => setPicker(null)}
-          onAdded={(name) => setNotice(format(t('team.added'), { name }))}
+          onSaved={() => setNotice(t('team.saved'))}
           onLocked={setFailure}
         />
       ) : null}

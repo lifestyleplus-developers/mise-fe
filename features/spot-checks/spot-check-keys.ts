@@ -15,6 +15,8 @@ export const spotCheckKeys = {
     state?: 'revealed' | 'scheduled' | 'closed';
     outletId?: number;
     outcome?: string;
+    verdict?: string;
+    today?: boolean;
   }) => ['spot-checks', 'runs', filters] as const,
   run: (id: number) => ['spot-checks', 'run', id] as const,
 };

@@ -1,13 +1,18 @@
 import { useMe } from '@/features/auth/use-me';
+import { PreferencesCard } from '@/features/more/preferences-card';
 import { ProfileCard } from '@/features/more/profile-card';
+import { SignOutButton } from '@/features/more/sign-out-button';
 import { TabScreen } from '@/features/shell/tab-screen';
 import { ListGroup } from '@/shared/components/list-group';
 import { canAdminister } from '@/shared/constants/roles';
 import { useT } from '@/shared/i18n';
 import { useRouter } from 'expo-router';
-import { ClipboardList, Settings, Store, Users } from 'lucide-react-native';
+import { ClipboardList, Store, Users } from 'lucide-react-native';
 
-/** More tab: Settings, plus Administration for OWNER and ADMIN. */
+/**
+ * More tab: who is signed in, language and theme, Administration for OWNER and
+ * ADMIN, and sign out. There is no separate Settings screen.
+ */
 export function MoreScreen() {
   const { data: me } = useMe();
   const t = useT();
@@ -21,17 +26,9 @@ export function MoreScreen() {
         fullName={me.user.full_name}
         username={me.user.username}
         role={me.user.tenant_role}
+        businessName={me.business.name}
       />
-      <ListGroup
-        rows={[
-          {
-            id: 'settings',
-            icon: Settings,
-            label: t('more.settings'),
-            onSelect: () => router.push('/settings'),
-          },
-        ]}
-      />
+      <PreferencesCard />
       {canAdminister(me.user.tenant_role) ? (
         <ListGroup
           heading={t('more.administration')}
@@ -57,6 +54,7 @@ export function MoreScreen() {
           ]}
         />
       ) : null}
+      <SignOutButton />
     </TabScreen>
   );
 }
