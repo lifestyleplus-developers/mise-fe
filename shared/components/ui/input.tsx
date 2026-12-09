@@ -1,8 +1,10 @@
+import { markTouchOnInput } from '@/shared/components/dismiss-keyboard-on-tap';
 import { cn } from '@/shared/lib/utils';
 import { Platform, TextInput } from 'react-native';
 
 function Input({
   className,
+  onTouchEnd,
   ...props
 }: React.ComponentProps<typeof TextInput> & React.RefAttributes<TextInput>) {
   return (
@@ -26,6 +28,10 @@ function Input({
           ),
         className,
       )}
+      onTouchEnd={(event) => {
+        markTouchOnInput();
+        onTouchEnd?.(event);
+      }}
       {...props}
     />
   );
