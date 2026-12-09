@@ -987,6 +987,15 @@ export const en = {
   'spot.results': 'Results',
   'spot.checks': 'Checks',
   'spot.areas': 'Areas',
+  'spot.pool-staff-title': "No one on {outlet}'s roster",
+  'spot.pool-staff-body':
+    "A staff check picks someone at random from the roster, so it can't run until people are added.",
+  'spot.pool-area-title': 'No areas at {outlet}',
+  'spot.pool-area-body':
+    "An area check picks an area at random, so it can't run until areas are added.",
+  'spot.pool-add-staff': 'Add staff',
+  'spot.pool-add-areas': 'Add areas',
+  'spot.pool-okay': 'Okay',
   'spot.new-check': 'New check',
 
   // SPT-06: areas list and area sheet.

@@ -48,6 +48,7 @@ import {
 } from './links';
 import { sentCount } from './capture-view';
 import { CheckManagers } from './check-managers';
+import { useNewCheckGate } from './subject-pool';
 import { RunBadge } from './outcome-badge';
 import { runBadge, subjectName } from './spot-outcome';
 import { useAreas } from './use-areas';
@@ -77,6 +78,7 @@ export function CaptureScreen() {
   const outlets = useSpotCheckOutlets();
   const admin = outlets.admin;
   const [outlet, setOutletId] = useSelectedOutlet(outlets.outlets);
+  const newCheck = useNewCheckGate(outlet);
   const [liveOpen, setLiveOpen] = React.useState(false);
   const [upOpen, setUpOpen] = React.useState(false);
   const scrollRef = React.useRef<ScrollView | null>(null);
@@ -185,14 +187,6 @@ export function CaptureScreen() {
     });
   }
 
-  function newCheck() {
-    if (!outlet) return;
-    router.push({
-      pathname: '/spot-checks/checks/new',
-      params: { outlet: String(outlet.id) },
-    });
-  }
-
   function whenLine(run: SpotCheckRun) {
     return [
       subjectName(run),
@@ -279,7 +273,7 @@ export function CaptureScreen() {
       scrollRef={scrollRef}
       action={
         headOffice ? (
-          <Button size="sm" onPress={newCheck}>
+          <Button size="sm" onPress={newCheck.start}>
             <Plus className="text-primary-foreground size-4" />
             <Text>{t('spot.new-check')}</Text>
           </Button>
@@ -550,6 +544,7 @@ export function CaptureScreen() {
           </Card>
         </Section>
       ) : null}
+      {newCheck.dialog}
     </PushedScreen>
   );
 }

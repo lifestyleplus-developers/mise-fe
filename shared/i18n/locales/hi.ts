@@ -919,6 +919,15 @@ export const hi = {
   'spot.results': 'परिणाम',
   'spot.checks': 'चेक',
   'spot.areas': 'क्षेत्र',
+  'spot.pool-staff-title': '{outlet} की सूची में कोई नहीं है',
+  'spot.pool-staff-body':
+    'स्टाफ़ जाँच सूची से किसी को यादृच्छिक चुनती है, इसलिए लोग जोड़े जाने तक यह नहीं चलेगी।',
+  'spot.pool-area-title': '{outlet} में कोई क्षेत्र नहीं है',
+  'spot.pool-area-body':
+    'क्षेत्र जाँच किसी क्षेत्र को यादृच्छिक चुनती है, इसलिए क्षेत्र जोड़े जाने तक यह नहीं चलेगी।',
+  'spot.pool-add-staff': 'स्टाफ़ जोड़ें',
+  'spot.pool-add-areas': 'क्षेत्र जोड़ें',
+  'spot.pool-okay': 'ठीक है',
   'spot.new-check': 'नया चेक',
 
   // SPT-06: areas list and area sheet.

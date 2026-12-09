@@ -928,6 +928,15 @@ export const kn = {
   'spot.results': 'ಫಲಿತಾಂಶಗಳು',
   'spot.checks': 'ಚೆಕ್‌ಗಳು',
   'spot.areas': 'ಸ್ಥಳಗಳು',
+  'spot.pool-staff-title': '{outlet} ರೋಸ್ಟರ್‌ನಲ್ಲಿ ಯಾರೂ ಇಲ್ಲ',
+  'spot.pool-staff-body':
+    'ಸಿಬ್ಬಂದಿ ತಪಾಸಣೆ ರೋಸ್ಟರ್‌ನಿಂದ ಯಾದೃಚ್ಛಿಕವಾಗಿ ಒಬ್ಬರನ್ನು ಆಯ್ಕೆ ಮಾಡುತ್ತದೆ, ಆದ್ದರಿಂದ ಜನರನ್ನು ಸೇರಿಸುವವರೆಗೆ ಅದು ನಡೆಯುವುದಿಲ್ಲ.',
+  'spot.pool-area-title': '{outlet} ನಲ್ಲಿ ಪ್ರದೇಶಗಳಿಲ್ಲ',
+  'spot.pool-area-body':
+    'ಪ್ರದೇಶ ತಪಾಸಣೆ ಯಾದೃಚ್ಛಿಕವಾಗಿ ಒಂದು ಪ್ರದೇಶವನ್ನು ಆಯ್ಕೆ ಮಾಡುತ್ತದೆ, ಆದ್ದರಿಂದ ಪ್ರದೇಶಗಳನ್ನು ಸೇರಿಸುವವರೆಗೆ ಅದು ನಡೆಯುವುದಿಲ್ಲ.',
+  'spot.pool-add-staff': 'ಸಿಬ್ಬಂದಿ ಸೇರಿಸಿ',
+  'spot.pool-add-areas': 'ಪ್ರದೇಶಗಳನ್ನು ಸೇರಿಸಿ',
+  'spot.pool-okay': 'ಸರಿ',
   'spot.new-check': 'ಹೊಸ ಚೆಕ್',
 
   // SPT-06: areas list and area sheet.

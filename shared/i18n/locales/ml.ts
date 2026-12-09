@@ -946,6 +946,15 @@ export const ml = {
   'spot.results': 'ഫലങ്ങൾ',
   'spot.checks': 'ചെക്കുകൾ',
   'spot.areas': 'ഇടങ്ങൾ',
+  'spot.pool-staff-title': '{outlet} റോസ്റ്ററിൽ ആരുമില്ല',
+  'spot.pool-staff-body':
+    'സ്റ്റാഫ് പരിശോധന റോസ്റ്ററിൽ നിന്ന് ഒരാളെ ക്രമരഹിതമായി തിരഞ്ഞെടുക്കും, അതിനാൽ ആളുകളെ ചേർക്കുന്നതുവരെ അത് പ്രവർത്തിക്കില്ല.',
+  'spot.pool-area-title': '{outlet}-ൽ ഏരിയകളില്ല',
+  'spot.pool-area-body':
+    'ഏരിയ പരിശോധന ഒരു ഏരിയ ക്രമരഹിതമായി തിരഞ്ഞെടുക്കും, അതിനാൽ ഏരിയകൾ ചേർക്കുന്നതുവരെ അത് പ്രവർത്തിക്കില്ല.',
+  'spot.pool-add-staff': 'സ്റ്റാഫിനെ ചേർക്കുക',
+  'spot.pool-add-areas': 'ഏരിയകൾ ചേർക്കുക',
+  'spot.pool-okay': 'ശരി',
   'spot.new-check': 'പുതിയ ചെക്ക്',
 
   // SPT-06: areas list and area sheet.

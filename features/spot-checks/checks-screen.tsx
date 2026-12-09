@@ -30,6 +30,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { CheckManagers } from './check-managers';
 import { useCheckText } from './check-text';
 import { spotCheckEditHref } from './links';
+import { useNewCheckGate } from './subject-pool';
 import { useSpotChecks } from './use-spot-checks';
 import { useSpotCheckOutlets } from './use-spot-check-outlets';
 
@@ -47,6 +48,7 @@ export function ChecksScreen() {
     outlets.outlets,
     params.outlet ? Number(params.outlet) : undefined,
   );
+  const newCheck = useNewCheckGate(outlet);
   const setModulesNotice = useModulesNotice((state) => state.setNotice);
 
   const [showArchived, setShowArchived] = React.useState(false);
@@ -95,14 +97,6 @@ export function ChecksScreen() {
     });
   }
 
-  function newCheck() {
-    if (!outlet) return;
-    router.push({
-      pathname: '/spot-checks/checks/new',
-      params: { outlet: String(outlet.id) },
-    });
-  }
-
   function loadMore() {
     if (query.hasNextPage && !query.isFetchingNextPage) {
       void query.fetchNextPage();
@@ -110,7 +104,7 @@ export function ChecksScreen() {
   }
 
   const newButton = (
-    <Button onPress={newCheck}>
+    <Button onPress={newCheck.start}>
       <Plus className="text-primary-foreground size-4" />
       <Text>{t('spot.new-check')}</Text>
     </Button>
@@ -224,7 +218,7 @@ export function ChecksScreen() {
       refreshing={pull.refreshing}
       action={
         forbidden || loading || !outlet ? undefined : (
-          <Button size="sm" onPress={newCheck}>
+          <Button size="sm" onPress={newCheck.start}>
             <Plus className="text-primary-foreground size-4" />
             <Text>{t('spot.new-check')}</Text>
           </Button>
@@ -303,6 +297,7 @@ export function ChecksScreen() {
           ) : null}
         </View>
       ) : null}
+      {newCheck.dialog}
     </PushedScreen>
   );
 }

@@ -2,6 +2,12 @@ import { useModulesNotice } from '@/features/shell/modules-notice';
 import { PushedScreen } from '@/features/shell/pushed-screen';
 import type { SpotCheck } from '@/shared/api/types';
 import { ConfirmDialog } from '@/shared/components/confirm-dialog';
+import {
+  EmptyPoolDialog,
+  poolIsEmpty,
+  useFixPool,
+  type PoolKind,
+} from './subject-pool';
 import { DayOfMonthSheet } from '@/shared/components/day-of-month-sheet';
 import { DiscardChangesDialog } from '@/shared/components/discard-changes-dialog';
 import { PickerField } from '@/shared/components/picker-field';
@@ -189,6 +195,13 @@ function EditorForm({
   const [sheet, setSheet] = React.useState<RowSheet>(null);
   const [picker, setPicker] = React.useState<'time' | 'day' | null>(null);
   const [archivingCheck, setArchivingCheck] = React.useState(false);
+  // "Nobody or nowhere to pick from": told when Area is chosen and again at Create.
+  const [poolWarn, setPoolWarn] = React.useState<{
+    kind: PoolKind;
+    at: 'switch' | 'create';
+  } | null>(null);
+  const [checkingPool, setCheckingPool] = React.useState(false);
+  const fixPool = useFixPool(outletId);
 
   const create = useCreateSpotCheck();
   const update = useUpdateSpotCheck(check?.id ?? 0);
@@ -230,10 +243,39 @@ function EditorForm({
     setErrorOpen(true);
   }
 
-  function save() {
-    if (!canSaveCheck(form) || saving) return;
+  function chooseSubject(subject: CheckForm['subject']) {
+    edit({ subject });
+    if (!isNew || subject !== 'AREA') return;
+    void poolIsEmpty('AREA', outletId).then((empty) => {
+      if (empty) setPoolWarn({ kind: 'AREA', at: 'switch' });
+    });
+  }
+
+  /** Make the check, then show the checks list. */
+  function createAnyway() {
+    setPoolWarn(null);
+    create.mutate(
+      { ...toCheckRequest(form), outlet_id: outletId },
+      {
+        onError,
+        onSuccess: () =>
+          guard.leave(() => router.dismissTo('/spot-checks/checks')),
+      },
+    );
+  }
+
+  async function save() {
+    if (!canSaveCheck(form) || saving || checkingPool) return;
     const request = toCheckRequest(form);
     if (isNew) {
+      // A check with no roster or no areas never runs: say so before it is made.
+      setCheckingPool(true);
+      const empty = await poolIsEmpty(form.subject, outletId);
+      setCheckingPool(false);
+      if (empty) {
+        setPoolWarn({ kind: form.subject, at: 'create' });
+        return;
+      }
       create.mutate(
         { ...request, outlet_id: outletId },
         { onError, onSuccess: () => guard.leave(leave) },
@@ -365,7 +407,7 @@ function EditorForm({
                 { value: 'STAFF', label: t('spot.staff') },
                 { value: 'AREA', label: t('spot.area') },
               ]}
-              onChange={(subject) => edit({ subject })}
+              onChange={chooseSubject}
             />
           </View>
           <Text className="px-1 text-[13px] leading-snug">
@@ -603,6 +645,21 @@ function EditorForm({
         }
         actionLabel={t('common.ok')}
         onDismiss={() => setErrorOpen(false)}
+      />
+
+      <EmptyPoolDialog
+        kind={poolWarn?.kind ?? null}
+        outletName={outletName}
+        onFix={() => {
+          const kind = poolWarn?.kind;
+          setPoolWarn(null);
+          if (kind) fixPool(kind);
+        }}
+        onOkay={() => {
+          if (poolWarn?.at === 'create') createAnyway();
+          else setPoolWarn(null);
+        }}
+        onClose={() => setPoolWarn(null)}
       />
 
       <DiscardChangesDialog
