@@ -180,12 +180,11 @@ export function AssignmentMembersScreen() {
           </Text>
           {add ? (
             <Button
-              variant="outline"
               size="sm"
               accessibilityLabel={add.label}
               onPress={add.onPress}
             >
-              <Plus className="text-foreground size-4" />
+              <Plus className="text-primary-foreground size-4" />
               <Text>{t('team.add')}</Text>
             </Button>
           ) : null}
