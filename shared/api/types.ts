@@ -986,6 +986,8 @@ export type SpotCheckRunsQuery = {
   outletId?: number;
   outcome?: SpotCheckOutcome;
   verdict?: Exclude<SpotCheckVerdict, 'assessing'>;
+  /** With `scheduled`: only what opens before midnight tonight, not tomorrow's. */
+  today?: boolean;
   page: number;
   pageSize: number;
 };

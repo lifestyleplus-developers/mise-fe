@@ -862,6 +862,7 @@ export const api = {
           outlet_id: query.outletId,
           outcome: query.outcome,
           verdict: query.verdict,
+          today: query.today,
           page: query.page,
           page_size: query.pageSize,
         },

@@ -1070,7 +1070,6 @@ export const en = {
   'spot.closed-done': 'Done. Results will appear in Results.',
   'spot.closed-none': 'Not done. The window closed before any photo was taken.',
   'spot.closed-partial': '{n} of {total} photos · assessed on these',
-  'spot.scheduled': '{name} · scheduled',
   'spot.no-checks': 'No spot checks are set up at this outlet yet.',
   'spot.view-only':
     'Viewing only. Only a Spot-check Manager can take these photos.',

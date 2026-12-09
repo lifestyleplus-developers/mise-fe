@@ -51,21 +51,30 @@ export function CardRow({
   label,
 }: {
   first: boolean;
-  onPress: () => void;
+  /** Left out for a row that only informs: it is then not a button. */
+  onPress?: () => void;
   children: React.ReactNode;
   align?: 'center' | 'start';
   label?: string;
 }) {
+  const className = cn(
+    'min-h-14 flex-row gap-3 py-2.5 pr-3 pl-4',
+    align === 'start' ? 'items-start' : 'items-center',
+    !first && 'border-border border-t',
+  );
+  if (!onPress) {
+    return (
+      <View accessibilityLabel={label} className={className}>
+        {children}
+      </View>
+    );
+  }
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      className={cn(
-        'active:bg-accent min-h-14 flex-row gap-3 py-2.5 pr-3 pl-4',
-        align === 'start' ? 'items-start' : 'items-center',
-        !first && 'border-border border-t',
-      )}
+      className={cn('active:bg-accent', className)}
     >
       {children}
     </Pressable>

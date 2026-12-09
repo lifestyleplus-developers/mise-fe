@@ -31,6 +31,8 @@ export type RunFilters = {
   outcome?: SpotCheckOutcome;
   /** The closed run as a whole; lists closed runs only. */
   verdict?: SpotCheckRunsQuery['verdict'];
+  /** With `scheduled`: only what opens before midnight tonight. */
+  today?: boolean;
 };
 
 /** Whether any run on the pages read so far still has a result being assessed. */

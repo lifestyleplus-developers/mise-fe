@@ -46,6 +46,7 @@ import {
   spotCheckResultsHref,
   spotCheckReviewHref,
 } from './links';
+import { sentCount } from './capture-view';
 import { CheckManagers } from './check-managers';
 import { RunBadge } from './outcome-badge';
 import { runBadge, subjectName } from './spot-outcome';
@@ -88,7 +89,10 @@ export function CaptureScreen() {
   const headOffice = admin && outlet !== undefined;
 
   const revealed = useSpotCheckRuns({ state: 'revealed', outletId }, ready);
-  const scheduled = useSpotCheckRuns({ state: 'scheduled', outletId }, ready);
+  const scheduled = useSpotCheckRuns(
+    { state: 'scheduled', outletId, today: true },
+    ready,
+  );
   const toReview = useSpotCheckRuns(
     { state: 'closed', outletId, verdict: 'review' },
     headOffice,
@@ -127,9 +131,26 @@ export function CaptureScreen() {
     router.replace('/modules');
   }, [moduleOff, me?.business.name, router, setModulesNotice, t]);
 
+  // A check whose window just closed leaves "Now" and joins the results, so read
+  // those lists again at once rather than waiting for the next pull.
+  const onWindowClosed = () => {
+    void revealed.refetch();
+    void closed.refetch();
+    if (headOffice) {
+      void toReview.refetch();
+      void week.refetch();
+    }
+  };
+
   const live = (revealed.data?.pages.flatMap((page) => page.results) ?? [])
     .slice()
-    .sort((a, b) => (a.window_close ?? '').localeCompare(b.window_close ?? ''));
+    // Checks still to do come first, soonest to close first; finished ones sink to
+    // the bottom and stay until their window ends, then move to the results.
+    .sort(
+      (a, b) =>
+        Number(allPhotosIn(a)) - Number(allPhotosIn(b)) ||
+        (a.window_close ?? '').localeCompare(b.window_close ?? ''),
+    );
   const upcoming = scheduled.data?.pages.flatMap((page) => page.results) ?? [];
   const reviewRuns = (
     toReview.data?.pages.flatMap((page) => page.results) ?? []
@@ -308,6 +329,7 @@ export function CaptureScreen() {
                 first={index === 0}
                 mine={run.manager?.id === me?.user.id}
                 onPress={() => router.push(spotCheckCaptureHref(run.id))}
+                onClosed={onWindowClosed}
               />
             ))}
           </Card>
@@ -347,78 +369,69 @@ export function CaptureScreen() {
         </View>
       ) : null}
 
-      {live.length === 0 && upcoming.length > 0 && !nothingSetUp ? (
-        admin ? (
-          <Section
-            title={t('spot.upcoming')}
-            onLayout={(y) => (tops.current.upcoming = y)}
-          >
-            <Card>
-              {upShown.map((run, index) => {
-                const kind = kindOf.get(run.spot_check_id);
-                return (
-                  <CardRow
-                    key={run.id}
-                    first={index === 0}
-                    onPress={() =>
-                      router.push(spotCheckEditHref(run.spot_check_id))
+      {upcoming.length > 0 && !nothingSetUp && (!admin || live.length === 0) ? (
+        <Section
+          title={t('spot.upcoming')}
+          onLayout={(y) => (tops.current.upcoming = y)}
+        >
+          <Card>
+            {upShown.map((run, index) => {
+              const kind = admin ? kindOf.get(run.spot_check_id) : undefined;
+              return (
+                <CardRow
+                  key={run.id}
+                  first={index === 0}
+                  onPress={
+                    admin
+                      ? () => router.push(spotCheckEditHref(run.spot_check_id))
+                      : undefined
+                  }
+                >
+                  <Tile Icon={CalendarClock} />
+                  <RowText
+                    name={run.spot_check_name}
+                    sub={
+                      kind
+                        ? t(
+                            kind === 'STAFF'
+                              ? 'spot.staff-check'
+                              : 'spot.area-check',
+                          )
+                        : undefined
                     }
-                  >
-                    <Tile Icon={CalendarClock} />
-                    <RowText
-                      name={run.spot_check_name}
-                      sub={
-                        kind
-                          ? t(
-                              kind === 'STAFF'
-                                ? 'spot.staff-check'
-                                : 'spot.area-check',
-                            )
-                          : undefined
-                      }
-                    />
-                    <Chevron />
-                  </CardRow>
-                );
-              })}
-            </Card>
-            <FoldButtons
-              more={
-                !upOpen && upcoming.length > FOLD
+                  />
+                  {admin ? <Chevron /> : null}
+                </CardRow>
+              );
+            })}
+          </Card>
+          <FoldButtons
+            more={
+              !upOpen && upcoming.length > FOLD
+                ? {
+                    label: t('spot.load-more'),
+                    onPress: () => setUpOpen(true),
+                  }
+                : upOpen && scheduled.hasNextPage
                   ? {
                       label: t('spot.load-more'),
-                      onPress: () => setUpOpen(true),
-                    }
-                  : upOpen && scheduled.hasNextPage
-                    ? {
-                        label: t('spot.load-more'),
-                        onPress: () => void scheduled.fetchNextPage(),
-                      }
-                    : undefined
-              }
-              less={
-                upOpen
-                  ? {
-                      label: t('spot.see-less'),
-                      onPress: () => {
-                        setUpOpen(false);
-                        backTo('upcoming');
-                      },
+                      onPress: () => void scheduled.fetchNextPage(),
                     }
                   : undefined
-              }
-            />
-          </Section>
-        ) : (
-          <View className="border-border bg-card mx-4 mb-5 flex-row items-center gap-2 rounded-3xl border border-dashed p-4">
-            <CalendarClock className="text-muted-foreground size-5 shrink-0" />
-            <Text className="text-muted-foreground min-w-0 flex-1 text-[15px] leading-snug font-semibold">
-              {format(t('spot.scheduled'), {
-                name: upcoming[0]?.spot_check_name ?? '',
-              })}
-            </Text>
-          </View>
-        )
+            }
+            less={
+              upOpen
+                ? {
+                    label: t('spot.see-less'),
+                    onPress: () => {
+                      setUpOpen(false);
+                      backTo('upcoming');
+                    },
+                  }
+                : undefined
+            }
+          />
+        </Section>
       ) : null}
 
       {headOffice && !nothingSetUp && reviewCount > 0 ? (
@@ -541,20 +554,37 @@ export function CaptureScreen() {
   );
 }
 
+/** Every prompt of the run has its photograph: nothing left to take. */
+function allPhotosIn(run: SpotCheckRun): boolean {
+  const prompts = run.captures ?? [];
+  return prompts.length > 0 && sentCount(prompts) === prompts.length;
+}
+
 /** One live check: its name, who or what, the time left, and who takes the photos. */
 function LiveRow({
   run,
   first,
   mine,
   onPress,
+  onClosed,
 }: {
   run: SpotCheckRun;
   first: boolean;
   mine: boolean;
   onPress: () => void;
+  onClosed: () => void;
 }) {
   const t = useT();
-  const { value } = useSpotCountdown(run.window_close ?? undefined);
+  const { value, closed } = useSpotCountdown(run.window_close ?? undefined);
+  // Every prompt has its photograph: nothing left to take, so no timer to watch.
+  const done = allPhotosIn(run);
+  const closedRef = React.useRef(onClosed);
+  React.useEffect(() => {
+    closedRef.current = onClosed;
+  });
+  React.useEffect(() => {
+    if (closed) closedRef.current();
+  }, [closed]);
   return (
     <CardRow first={first} onPress={onPress} align="start">
       <View className="min-w-0 flex-1 gap-0.5">
@@ -572,19 +602,31 @@ function LiveRow({
           </Text>
         ) : null}
       </View>
-      <View
-        accessibilityRole="timer"
-        accessibilityLabel={`${value} ${t('spot.left')}`}
-        className="bg-warning-soft flex-row items-center gap-1 self-center rounded-xl px-2.5 py-1"
-      >
-        <Clock className="text-warning-soft-foreground size-3.5" />
-        <Text
-          className="text-warning-soft-foreground font-sans-bold text-[13px]"
-          style={{ fontVariant: ['tabular-nums'] }}
+      {done ? (
+        <View
+          accessibilityLabel={t('spot.done')}
+          className="bg-success-soft size-7 items-center justify-center self-center rounded-full"
         >
-          {value}
-        </Text>
-      </View>
+          <Check
+            className="text-success-soft-foreground size-4"
+            strokeWidth={2.5}
+          />
+        </View>
+      ) : (
+        <View
+          accessibilityRole="timer"
+          accessibilityLabel={`${value} ${t('spot.left')}`}
+          className="bg-warning-soft flex-row items-center gap-1 self-center rounded-xl px-2.5 py-1"
+        >
+          <Clock className="text-warning-soft-foreground size-3.5" />
+          <Text
+            className="text-warning-soft-foreground font-sans-bold text-[13px]"
+            style={{ fontVariant: ['tabular-nums'] }}
+          >
+            {value}
+          </Text>
+        </View>
+      )}
     </CardRow>
   );
 }
