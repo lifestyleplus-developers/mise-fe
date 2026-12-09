@@ -15,6 +15,7 @@ import * as React from 'react';
 import { Pressable, View } from 'react-native';
 
 import { classifyAreaError } from './area-errors';
+import { FoldButtons } from './landing-parts';
 import {
   useAppointSpotCheckManager,
   useRemoveSpotCheckManager,
@@ -29,6 +30,12 @@ type CheckManagersProps = {
   onKnown?: (managers: readonly SpotCheckManager[]) => void;
   /** A refusal that means the screen cannot go on. */
   onLocked: () => void;
+  /** Show at most this many people, the rest behind "Show N more". */
+  fold?: number;
+  /** Where the card sits, so the screen can scroll back to it. */
+  onLayout?: (y: number) => void;
+  /** "See less" was pressed. */
+  onCollapse?: () => void;
 };
 
 /**
@@ -41,19 +48,28 @@ export function CheckManagers({
   disabled,
   onKnown,
   onLocked,
+  fold,
+  onLayout,
+  onCollapse,
 }: CheckManagersProps) {
   const t = useT();
   const managers = useSpotCheckManagers(outletId);
   const [picking, setPicking] = React.useState(false);
+  const [open, setOpen] = React.useState(false);
 
   React.useEffect(() => {
     if (managers.data) onKnown?.(managers.data);
   }, [managers.data, onKnown]);
 
   const people = managers.data ?? [];
+  const folded = fold !== undefined && !open && people.length > fold;
+  const shown = folded ? people.slice(0, fold) : people;
 
   return (
-    <View className="mx-4 mb-5">
+    <View
+      className="mx-4 mb-5"
+      onLayout={(event) => onLayout?.(event.nativeEvent.layout.y)}
+    >
       <View className="flex-row items-center justify-between gap-2 px-1 pb-2">
         <Text
           accessibilityRole="header"
@@ -81,7 +97,7 @@ export function CheckManagers({
       ) : (
         <View className="shadow-card border-border bg-card overflow-hidden rounded-3xl border">
           {people.length > 0 ? (
-            people.map((person, index) => (
+            shown.map((person, index) => (
               <View
                 key={person.id}
                 className={cn(
@@ -105,6 +121,31 @@ export function CheckManagers({
           )}
         </View>
       )}
+      {fold !== undefined && people.length > fold ? (
+        <FoldButtons
+          more={
+            folded
+              ? {
+                  label: format(t('spot.show-more-n'), {
+                    n: String(people.length - fold),
+                  }),
+                  onPress: () => setOpen(true),
+                }
+              : undefined
+          }
+          less={
+            open
+              ? {
+                  label: t('spot.see-less'),
+                  onPress: () => {
+                    setOpen(false);
+                    onCollapse?.();
+                  },
+                }
+              : undefined
+          }
+        />
+      ) : null}
 
       {picking ? (
         <ManagersSheet

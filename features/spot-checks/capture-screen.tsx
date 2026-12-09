@@ -24,11 +24,10 @@ import {
   LayoutGrid,
   ListChecks,
   Plus,
-  Users,
   ScanSearch,
 } from 'lucide-react-native';
 import * as React from 'react';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { closedDay, useDayLabel } from './closed-day';
 import {
@@ -46,10 +45,10 @@ import {
   spotCheckResultsHref,
   spotCheckReviewHref,
 } from './links';
+import { CheckManagers } from './check-managers';
 import { RunBadge } from './outcome-badge';
 import { runBadge, subjectName } from './spot-outcome';
 import { useAreas } from './use-areas';
-import { useSpotCheckManagers } from './use-spot-check-managers';
 import { useSpotCheckOutlets } from './use-spot-check-outlets';
 import { useSpotCheckRuns } from './use-spot-check-runs';
 import { useSpotChecks } from './use-spot-checks';
@@ -78,6 +77,9 @@ export function CaptureScreen() {
   const [outlet, setOutletId] = useSelectedOutlet(outlets.outlets);
   const [liveOpen, setLiveOpen] = React.useState(false);
   const [upOpen, setUpOpen] = React.useState(false);
+  const scrollRef = React.useRef<ScrollView | null>(null);
+  const tops = React.useRef<Record<string, number>>({});
+  const [managersLocked, setManagersLocked] = React.useState(false);
 
   // Head office reads one outlet at a time; a Spot-check Manager reads their own runs.
   const ready = me !== undefined && (!admin || outlet !== undefined);
@@ -97,7 +99,6 @@ export function CaptureScreen() {
   );
   const areas = useAreas({ outletId, includeArchived: false }, headOffice);
   const week = useSpotWeek(outletId, headOffice);
-  const managers = useSpotCheckManagers(outletId, headOffice);
 
   const pull = usePullToRefresh(() => {
     void revealed.refetch();
@@ -151,6 +152,16 @@ export function CaptureScreen() {
     (ready && (revealed.isPending || scheduled.isPending)) ||
     (headOffice && checks.isPending);
   const failed = (revealed.isError || outlets.isError) && !moduleOff;
+
+  /** After "See less" the page is shorter; bring the section's top back into view. */
+  function backTo(key: string) {
+    requestAnimationFrame(() => {
+      const y = tops.current[key];
+      if (y !== undefined) {
+        scrollRef.current?.scrollTo({ y: Math.max(0, y - 12), animated: true });
+      }
+    });
+  }
 
   function newCheck() {
     if (!outlet) return;
@@ -232,6 +243,7 @@ export function CaptureScreen() {
   return (
     <PushedScreen
       {...header}
+      scrollRef={scrollRef}
       action={
         headOffice ? (
           <Button size="sm" onPress={newCheck}>
@@ -267,6 +279,7 @@ export function CaptureScreen() {
       {live.length > 0 ? (
         <Section
           title={t('spot.now')}
+          onLayout={(y) => (tops.current.now = y)}
           aside={
             live.length > 1 ? (
               <Text className="text-muted-foreground font-sans-semibold text-[13px]">
@@ -301,7 +314,10 @@ export function CaptureScreen() {
               liveOpen && live.length > FOLD
                 ? {
                     label: t('spot.see-less'),
-                    onPress: () => setLiveOpen(false),
+                    onPress: () => {
+                      setLiveOpen(false);
+                      backTo('now');
+                    },
                   }
                 : undefined
             }
@@ -321,7 +337,10 @@ export function CaptureScreen() {
 
       {live.length === 0 && upcoming.length > 0 && !nothingSetUp ? (
         admin ? (
-          <Section title={t('spot.upcoming')}>
+          <Section
+            title={t('spot.upcoming')}
+            onLayout={(y) => (tops.current.upcoming = y)}
+          >
             <Card>
               {upShown.map((run, index) => {
                 const kind = kindOf.get(run.spot_check_id);
@@ -369,7 +388,10 @@ export function CaptureScreen() {
                 upOpen
                   ? {
                       label: t('spot.see-less'),
-                      onPress: () => setUpOpen(false),
+                      onPress: () => {
+                        setUpOpen(false);
+                        backTo('upcoming');
+                      },
                     }
                   : undefined
               }
@@ -448,6 +470,18 @@ export function CaptureScreen() {
       ) : null}
 
       {headOffice ? (
+        <CheckManagers
+          key={outlet.id}
+          outletId={outlet.id}
+          disabled={managersLocked}
+          fold={FOLD}
+          onLayout={(y) => (tops.current.managers = y)}
+          onCollapse={() => backTo('managers')}
+          onLocked={() => setManagersLocked(true)}
+        />
+      ) : null}
+
+      {headOffice ? (
         <Section title={t('spot.manage')}>
           <Card>
             <CardRow
@@ -465,24 +499,6 @@ export function CaptureScreen() {
               </Text>
               <Text className="text-muted-foreground text-[14px]">
                 {format(t('spot.n-live-short'), { n: String(checkCount) })}
-              </Text>
-              <Chevron />
-            </CardRow>
-            <CardRow
-              first={false}
-              onPress={() =>
-                router.push({
-                  pathname: '/spot-checks/checks',
-                  params: { outlet: String(outlet.id) },
-                })
-              }
-            >
-              <Tile Icon={Users} />
-              <Text className="font-sans-medium min-w-0 flex-1 text-[15px]">
-                {t('spot.managers')}
-              </Text>
-              <Text className="text-muted-foreground text-[14px]">
-                {managers.data ? String(managers.data.length) : ''}
               </Text>
               <Chevron />
             </CardRow>

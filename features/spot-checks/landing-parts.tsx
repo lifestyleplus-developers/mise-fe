@@ -9,15 +9,21 @@ import { Pressable, View } from 'react-native';
 export function Section({
   title,
   aside,
+  onLayout,
   children,
 }: {
   title: string;
+  /** Where the section sits (y in the scroll content). */
+  onLayout?: (y: number) => void;
   /** Sits after the title, e.g. "· 5 live" or a count pill. */
   aside?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <View className="mx-4 mb-5">
+    <View
+      className="mx-4 mb-5"
+      onLayout={(event) => onLayout?.(event.nativeEvent.layout.y)}
+    >
       <View className="flex-row items-center gap-2 px-1 pb-2">
         <Text className="font-sans-semibold text-[13px]">{title}</Text>
         {aside}
