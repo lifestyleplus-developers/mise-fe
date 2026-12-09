@@ -15,8 +15,8 @@ export const homeKeys = {
   live: (outletId?: number) => ['home', 'live', outletId ?? null] as const,
   checklists: (span: DaySpan, outletId?: number) =>
     ['home', 'checklists', span.from, span.to, outletId ?? null] as const,
-  spotChecks: (span: DaySpan) =>
-    ['home', 'spot-checks', span.from, span.to] as const,
+  spotChecks: (span: DaySpan, outletId?: number) =>
+    ['home', 'spot-checks', span.from, span.to, outletId ?? null] as const,
   attendance: (span: DaySpan, outletId?: number) =>
     ['home', 'attendance', span.from, span.to, outletId ?? null] as const,
   inStock: (outletId?: number) =>

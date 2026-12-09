@@ -727,10 +727,13 @@ export const api = {
       });
     },
 
-    /** GET /reports/home/spot-checks?from=&to= — every outlet with spot checks on. */
-    homeSpotChecks(span: DaySpan): Promise<HomeSpotChecks> {
+    /**
+     * GET /reports/home/spot-checks?from=&to=&outlet_id= — every outlet with spot checks
+     * on, or the one given (404 unless it is live with spot checks on).
+     */
+    homeSpotChecks(span: DaySpan, outletId?: number): Promise<HomeSpotChecks> {
       return call<HomeSpotChecks>('/reports/home/spot-checks', {
-        query: { from: span.from, to: span.to },
+        query: { from: span.from, to: span.to, outlet_id: outletId },
       });
     },
 
@@ -858,6 +861,7 @@ export const api = {
           state: query.state,
           outlet_id: query.outletId,
           outcome: query.outcome,
+          verdict: query.verdict,
           page: query.page,
           page_size: query.pageSize,
         },
