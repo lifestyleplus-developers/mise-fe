@@ -8,34 +8,6 @@ import type {
 import type { PhotoLine } from './prompt-row';
 import type { PromptState } from './prompt-state';
 
-/** What the Spot checks entry shows. */
-export type LandingKind = 'list' | 'scheduled' | 'noChecks' | 'empty';
-
-type LandingInput = {
-  revealed: number;
-  scheduled: number;
-  /** ADMIN or OWNER: the only ones who can set checks up. */
-  admin: boolean;
-  /** Live checks across the outlets this person can read. */
-  checkCount: number;
-};
-
-/**
- * Revealed (active) checks are always a list, one or many; none is the next one
- * scheduled (never its subject), or nothing. Head office with no checks at all is
- * told so, with the way to set them up.
- */
-export function landingKind({
-  revealed,
-  scheduled,
-  admin,
-  checkCount,
-}: LandingInput): LandingKind {
-  if (revealed > 0) return 'list';
-  if (scheduled > 0) return 'scheduled';
-  return admin && checkCount === 0 ? 'noChecks' : 'empty';
-}
-
 export type ClosedSummary =
   | { kind: 'done' }
   | { kind: 'none' }

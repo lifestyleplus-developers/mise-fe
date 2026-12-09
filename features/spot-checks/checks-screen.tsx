@@ -15,7 +15,7 @@ import { Button } from '@/shared/components/ui/button';
 import { Text } from '@/shared/components/ui/text';
 import { format, useT } from '@/shared/i18n';
 import { usePullToRefresh } from '@/shared/lib/use-pull-to-refresh';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   Archive,
   ChevronRight,
@@ -40,7 +40,11 @@ export function ChecksScreen() {
   const { data: me } = useMe();
   const text = useCheckText();
   const outlets = useSpotCheckOutlets();
-  const [outlet, setOutletId] = useSelectedOutlet(outlets.outlets);
+  const params = useLocalSearchParams<{ outlet?: string }>();
+  const [outlet, setOutletId] = useSelectedOutlet(
+    outlets.outlets,
+    params.outlet ? Number(params.outlet) : undefined,
+  );
   const setModulesNotice = useModulesNotice((state) => state.setNotice);
 
   const [showArchived, setShowArchived] = React.useState(false);

@@ -964,7 +964,6 @@ export const ml = {
     'പുതിയ ചെക്കുകൾക്ക് ഇത് തിരഞ്ഞെടുക്കില്ല. പഴയ ഫലങ്ങളിൽ തുടരും.',
   'spot.empty-areas': 'ഇതുവരെ ഇടങ്ങളില്ല. പരിശോധിക്കേണ്ട ഭാഗങ്ങൾ ചേർക്കുക.',
   'spot.forbidden-areas': 'ഇടങ്ങൾ ഹെഡ് ഓഫീസിന് മാത്രമേ മാറ്റാനാകൂ.',
-  'spot.show-archived': 'ആർക്കൈവ് ചെയ്തവ കാണിക്കുക',
   'spot.hide-archived': 'ആർക്കൈവ് ചെയ്തവ മറയ്ക്കുക',
   'spot.archived': 'ആർക്കൈവ് ചെയ്തു',
   'spot.archive': 'ആർക്കൈവ് ചെയ്യുക',
@@ -972,8 +971,6 @@ export const ml = {
   'spot.cached': 'അവസാന പട്ടിക കാണിക്കുന്നു',
 
   // SPT-05: checks list and check editor.
-  'spot.no-managers':
-    'ചെക്ക് വെളിപ്പെടുമ്പോൾ ആരെയും അറിയിക്കില്ല. ഒരു സ്പോട്ട്-ചെക്ക് മാനേജറെ ചേർക്കുക.',
   'spot.row-line': '{subject} · {freq} · {time} · {n} മിനിറ്റ്',
   'spot.count-photos.one': '1 ഫോട്ടോ',
   'spot.count-photos.many': '{n} ഫോട്ടോ',
@@ -983,8 +980,6 @@ export const ml = {
   'spot.area': 'ഇടം',
   'spot.managers': 'സ്പോട്ട്-ചെക്ക് മാനേജർമാർ',
   'spot.add-manager': 'മാനേജറെ ചേർക്കുക',
-  'spot.already-manager': 'ഇവിടെ ഇതിനകം സ്പോട്ട്-ചെക്ക് മാനേജർ',
-  'spot.remove': 'നീക്കുക',
   'spot.empty-checks': 'ഇതുവരെ സ്പോട്ട് ചെക്കുകൾ ഇല്ല.',
   'spot.apply-next':
     'മാറ്റങ്ങൾ ഇനി ഷെഡ്യൂൾ ചെയ്യുന്ന ചെക്കുകൾക്ക് ബാധകമാണ്. ഇതിനകം ഷെഡ്യൂൾ ചെയ്ത ചെക്കുകൾ (24 മണിക്കൂർ മുന്നോട്ട് വരെ) അവയുടെ നിർദ്ദേശങ്ങളും ചെക്ക് ഇനങ്ങളും അങ്ങനെ തന്നെ നിലനിർത്തും. പഴയ ഫലങ്ങൾ അവ വിലയിരുത്തിയത് നിലനിർത്തും.',
@@ -1038,7 +1033,6 @@ export const ml = {
   'spot.closed-none': 'ചെയ്തില്ല. ഒരു ഫോട്ടോ എടുക്കും മുമ്പ് സമയം അടച്ചു.',
   'spot.closed-partial': '{total}-ൽ {n} ഫോട്ടോ · ഇവയിൽ വിലയിരുത്തി',
   'spot.scheduled': '{name} · നിശ്ചയിച്ചത്',
-  'spot.nothing': 'ഇപ്പോൾ സ്പോട്ട് ചെക്ക് ഇല്ല.',
   'spot.no-checks':
     'ഈ ഔട്ട്‌ലെറ്റിൽ ഇതുവരെ സ്പോട്ട് ചെക്കുകൾ സജ്ജമാക്കിയിട്ടില്ല.',
   'spot.view-only':
@@ -1046,7 +1040,6 @@ export const ml = {
   'spot.role-lost': 'ഈ ചെക്കിന് നിങ്ങൾക്ക് ഫോട്ടോ എടുക്കാനാവില്ല.',
   'spot.n-waiting-one': '1 ഫോട്ടോ അയയ്ക്കാൻ കാത്തിരിക്കുന്നു',
   'spot.n-waiting': '{n} ഫോട്ടോകൾ അയയ്ക്കാൻ കാത്തിരിക്കുന്നു',
-  'spot.closes-at': '{time}-ന് അടയ്ക്കും',
   'spot.why': 'ഈ സ്പോട്ട് ചെക്കിന്റെ ഫോട്ടോകൾ എടുക്കാൻ mise-ന് ക്യാമറ വേണം.',
   'cam.name': 'ക്യാമറ',
   'cam.continue': 'തുടരുക',
@@ -1072,7 +1065,6 @@ export const ml = {
   'spot.filter-empty': 'ഈ ഫിൽട്ടറിൽ ഒന്നും പൊരുത്തപ്പെടുന്നില്ല.',
   'spot.clear-filter': 'ഫിൽട്ടർ ഒഴിവാക്കുക',
   'spot.results-empty': 'ഇതുവരെ ഒരു സ്പോട്ട് ചെക്കും അടഞ്ഞിട്ടില്ല.',
-  'spot.tally': '{passed} പാസ് · {failed} ഫെയിൽ · {review} പരിശോധന വേണം',
   'spot.badge-review': '{n} പരിശോധന വേണം',
   'spot.badge-failed': '{n} ഫെയിൽ',
   'spot.photos-of': '{total}-ൽ {n} ഫോട്ടോ',
@@ -1127,6 +1119,28 @@ export const ml = {
   'spot.edit-check': 'ചെക്ക് മാറ്റുക',
   'spot.create-check': 'ചെക്ക് ഉണ്ടാക്കുക',
   'spot.repeats': 'ആവർത്തനം',
+  'spot.n-checks': '{n} ചെക്കുകൾ',
+  'spot.n-checks-one': '1 ചെക്ക്',
+  'spot.week-title': 'കഴിഞ്ഞ 7 ദിവസം',
+  'spot.week-aria':
+    'ദിവസേനയുള്ള ചെക്കുകൾ. ഒരു ദിവസത്തിന്റെ കണക്ക് കാണാൻ അതിൽ ടാപ്പ് ചെയ്യുക.',
+  'spot.day-aria': '{day}: {total}, {passed} വിജയം, {failed} പരാജയം',
+  'spot.now': 'ഇപ്പോൾ',
+  'spot.now-live': '{n} സജീവം',
+  'spot.you-take': 'ഫോട്ടോ എടുക്കേണ്ടത് നിങ്ങളാണ്',
+  'spot.show-more-n': '{n} എണ്ണം കൂടി കാണിക്കുക',
+  'spot.see-less': 'കുറച്ച് കാണിക്കുക',
+  'spot.upcoming': 'വരാനിരിക്കുന്നവ',
+  'spot.staff-check': 'സ്റ്റാഫ് ചെക്ക്',
+  'spot.area-check': 'ഏരിയ ചെക്ക്',
+  'spot.manage': 'നിയന്ത്രിക്കുക',
+  'spot.n-live-short': '{n} സജീവം',
+  'spot.recent-results': 'സമീപകാല ഫലങ്ങൾ',
+  'spot.your-recent': 'നിങ്ങളുടെ സമീപകാല ചെക്കുകൾ',
+  'spot.all-results': 'എല്ലാ ഫലങ്ങളും',
+  'spot.none-title': 'സ്പോട്ട് ചെക്കുകൾ ഇതുവരെയില്ല',
+  'spot.none-member':
+    'നിങ്ങൾക്കായി ഒരു സ്പോട്ട് ചെക്ക് ഉണ്ടാക്കിയാൽ അത് ഇവിടെ കാണാം.',
   'spot.own-only': 'മറ്റൊരാൾക്ക് നൽകിയ ചെക്കിന്റെ ഫലങ്ങൾ കാണിക്കില്ല.',
   'spot.photos': 'ഫോട്ടോകൾ',
   'spot.override': 'മാറ്റുക',
