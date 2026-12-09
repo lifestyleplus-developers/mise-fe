@@ -2,16 +2,11 @@ import { useMe } from '@/features/auth/use-me';
 import { useModulesNotice } from '@/features/shell/modules-notice';
 import { PushedScreen } from '@/features/shell/pushed-screen';
 import { ApiError } from '@/shared/api/client';
-import type {
-  SpotCheckResult,
-  SpotCheckRun,
-  SpotCheckRunCapture,
-} from '@/shared/api/types';
+import type { SpotCheckResult } from '@/shared/api/types';
 import { RetryBanner } from '@/shared/components/retry-banner';
 import { SkeletonRows } from '@/shared/components/skeleton';
 import { Banner } from '@/shared/components/ui/banner';
 import { Text } from '@/shared/components/ui/text';
-import { canAdminister } from '@/shared/constants/roles';
 import { format, useT } from '@/shared/i18n';
 import { isoToClock } from '@/shared/lib/time';
 import { useFormatClock } from '@/shared/lib/use-clock-format';
@@ -22,99 +17,20 @@ import { ScrollView, View } from 'react-native';
 
 import { closedDay, useDayLabel } from './closed-day';
 import { OverrideSheet } from './override-sheet';
-import { PhotoTile } from './photo-tile';
 import { ResultRow } from './result-row';
+import {
+  canOverrideRun,
+  captureTiles,
+  photographers,
+  subjectLine,
+} from './run-summary';
 import { ScoreRing } from './score-ring';
-import { subjectName, tallyResults } from './spot-outcome';
+import { tallyResults } from './spot-outcome';
 import { useSpotCheckRun } from './use-spot-check-runs';
 
 type RunResultsScreenProps = {
   runId: number;
 };
-
-/** The photographs this run holds, as the review screen shows them: read-only. */
-function captureTiles(
-  capture: SpotCheckRunCapture,
-  t: ReturnType<typeof useT>,
-  time: (iso: string) => string,
-) {
-  const tiles: React.ReactNode[] = [];
-  const photo = capture.photo;
-  const earlier = capture.earlier_photos[capture.earlier_photos.length - 1];
-  if (!photo) {
-    tiles.push(
-      <PhotoTile
-        key={`${capture.position}-missing`}
-        kind="missing"
-        label={t('spot.not-taken')}
-        sub={capture.prompt}
-      />,
-    );
-  } else {
-    const purged = photo.purged_at !== null;
-    tiles.push(
-      <PhotoTile
-        key={`${capture.position}-photo`}
-        kind={purged ? 'purged' : 'photo'}
-        label={
-          purged
-            ? t('spot.purged')
-            : format(t('spot.by-at'), {
-                name: photo.captured_by.full_name,
-                time: time(photo.captured_at),
-              })
-        }
-        sub={capture.prompt}
-        uri={photo.image_url}
-      />,
-    );
-    if (earlier) {
-      const earlierPurged = earlier.purged_at !== null;
-      tiles.push(
-        <PhotoTile
-          key={`${capture.position}-earlier`}
-          kind={earlierPurged ? 'purged' : 'replaced'}
-          label={
-            earlierPurged
-              ? t('spot.purged')
-              : format(t('spot.replaced'), {
-                  name: earlier.captured_by.full_name,
-                  time: time(earlier.captured_at),
-                })
-          }
-          uri={earlier.image_url}
-        />,
-      );
-    }
-  }
-  return tiles;
-}
-
-/** "Priya N. (staff)" or "Walk-in chiller (area)". */
-function subjectLine(run: SpotCheckRun, t: ReturnType<typeof useT>) {
-  if (!run.subject) return '';
-  return format(
-    t(
-      run.subject.type === 'STAFF'
-        ? 'spot.subject-is-staff'
-        : 'spot.subject-is-area',
-    ),
-    { name: subjectName(run) },
-  );
-}
-
-/** Who sent the photographs this run was judged on, each once, in the order sent. */
-function photographers(captures: readonly SpotCheckRunCapture[]) {
-  const names: string[] = [];
-  const sorted = captures
-    .flatMap((capture) => (capture.photo ? [capture.photo] : []))
-    .sort((a, b) => a.captured_at.localeCompare(b.captured_at));
-  for (const photo of sorted) {
-    const name = photo.captured_by.full_name;
-    if (!names.includes(name)) names.push(name);
-  }
-  return names;
-}
 
 /**
  * One closed run's result (SPT-03): its score, who and what it was, the photographs,
@@ -181,9 +97,7 @@ export function RunResultsScreen({ runId }: RunResultsScreenProps) {
     (a, b) => a.assertion_position - b.assertion_position,
   );
   const tally = tallyResults(results);
-  const canOverride =
-    !!me &&
-    (canAdminister(me.user.tenant_role) || run.manager?.id === me.user.id);
+  const canOverride = canOverrideRun(me, run);
   const names = photographers(captures);
 
   let outcomeLine: React.ReactNode = null;

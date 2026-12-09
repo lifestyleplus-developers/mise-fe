@@ -14,7 +14,7 @@ import { isoToClock } from '@/shared/lib/time';
 import { useFormatClock } from '@/shared/lib/use-clock-format';
 import { usePullToRefresh } from '@/shared/lib/use-pull-to-refresh';
 import { useRouter } from 'expo-router';
-import { Camera } from 'lucide-react-native';
+import { Camera, Eye } from 'lucide-react-native';
 import * as React from 'react';
 import { View } from 'react-native';
 
@@ -29,9 +29,9 @@ import {
 import { CaptureSheet } from './capture-sheet';
 import { closedLine } from './closed-line';
 import { CountdownRing } from './countdown-ring';
+import { ProgressPhotos, LiveCard } from './progress-view';
 import { PromptRow } from './prompt-row';
 import { promptState, type PromptState } from './prompt-state';
-import { SpotCheckLinks } from './spot-check-links';
 import { subjectName } from './spot-outcome';
 import { useCaptureFlow } from './use-capture-flow';
 import { useSpotCountdown } from './use-spot-countdown';
@@ -98,7 +98,6 @@ export function RunPage({ runId, backHref = '/modules' }: RunPageProps) {
     // Not loaded, failed, or (🔒) not revealed yet: nothing about it to draw.
     return (
       <PushedScreen title={t('modules.spot-checks')} {...frame}>
-        <SpotCheckLinks />
         {query.isError && !moduleOff ? (
           status === 403 ? (
             <View className="mx-4">
@@ -124,6 +123,7 @@ export function RunPage({ runId, backHref = '/modules' }: RunPageProps) {
       key={run.id}
       run={run}
       userId={me?.user.id}
+      outletName={outlet?.name}
       refetching={query.isRefetching}
       failed={query.isError}
       refetch={refetch}
@@ -135,6 +135,7 @@ export function RunPage({ runId, backHref = '/modules' }: RunPageProps) {
 type RunBodyProps = {
   run: SpotCheckRun;
   userId: number | undefined;
+  outletName: string | undefined;
   failed: boolean;
   refetching: boolean;
   refetch: () => void;
@@ -147,6 +148,7 @@ type RunBodyProps = {
 function RunBody({
   run,
   userId,
+  outletName,
   failed,
   refetching,
   refetch,
@@ -252,6 +254,63 @@ function RunBody({
     total: captures.length,
   });
 
+  const retryBanner = failed ? (
+    <RetryBanner
+      message={t('common.offline')}
+      retryLabel={t('common.retry')}
+      onRetry={refetch}
+      retrying={refetching}
+    />
+  ) : null;
+  const closedCard = (
+    <View className="border-border bg-card mx-4 mb-3 rounded-3xl border px-4 py-4">
+      <Text className="font-sans-bold text-[20px] leading-tight">
+        {format(t('spot.closed-at'), {
+          time: run.window_close ? time(run.window_close) : '',
+        })}
+      </Text>
+      <Text className="mt-1.5 text-[15px] leading-snug">
+        {closedLine(summary, t)}
+      </Text>
+    </View>
+  );
+
+  // Progress: someone who isn't taking the photos follows along, view only.
+  if (!isManager) {
+    return (
+      <PushedScreen
+        {...frame}
+        title={run.spot_check_name}
+        eyebrow={
+          closed
+            ? frame.eyebrow
+            : outletName
+              ? format(t('spot.live-now'), { outlet: outletName })
+              : t('spot.live-now-plain')
+        }
+        titleAccessory={
+          <View
+            accessibilityLabel={t('spot.view-only')}
+            className="flex-row items-center gap-1"
+          >
+            <Eye className="text-muted-foreground size-[15px]" />
+            <Text className="text-muted-foreground font-sans-semibold text-[13px]">
+              {t('spot.view-only-short')}
+            </Text>
+          </View>
+        }
+      >
+        {retryBanner}
+        {!closed && run.window_close ? (
+          <LiveCard run={run} closesAt={time(run.window_close)} />
+        ) : (
+          closedCard
+        )}
+        <ProgressPhotos run={run} closed={closed} time={time} />
+      </PushedScreen>
+    );
+  }
+
   const footer =
     canCapture && next ? (
       <Button className="min-h-12 w-full" onPress={() => take(next.position)}>
@@ -279,16 +338,7 @@ function RunBody({
         {run.spot_check_name}
       </Text>
 
-      <SpotCheckLinks />
-
-      {failed ? (
-        <RetryBanner
-          message={t('common.offline')}
-          retryLabel={t('common.retry')}
-          onRetry={refetch}
-          retrying={refetching}
-        />
-      ) : null}
+      {retryBanner}
       {waiting > 0 ? (
         <View className="mx-4 mb-3">
           <PendingPill
@@ -305,25 +355,10 @@ function RunBody({
           <Banner tone="error" message={t('spot.role-lost')} />
         </View>
       ) : null}
-      {!isManager && !forbidden ? (
-        <View className="mx-4 mb-3">
-          <Banner tone="notice" message={t('spot.view-only')} />
-        </View>
-      ) : null}
-
       {!closed && run.window_close ? (
         <CountdownRing windowClose={run.window_close} />
       ) : (
-        <View className="border-border bg-card mx-4 mb-3 rounded-3xl border px-4 py-4">
-          <Text className="font-sans-bold text-[20px] leading-tight">
-            {format(t('spot.closed-at'), {
-              time: run.window_close ? time(run.window_close) : '',
-            })}
-          </Text>
-          <Text className="mt-1.5 text-[15px] leading-snug">
-            {closedLine(summary, t)}
-          </Text>
-        </View>
+        closedCard
       )}
 
       <View className="shadow-card border-border bg-card mx-4 overflow-hidden rounded-3xl border">

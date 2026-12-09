@@ -21,7 +21,7 @@ import { useFormatClock } from '@/shared/lib/use-clock-format';
 import { useUnsavedChanges } from '@/shared/lib/use-unsaved-changes';
 import { useAppliedTheme } from '@/shared/stores/theme-store';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Archive, Info, Plus } from 'lucide-react-native';
+import { Archive, Plus } from 'lucide-react-native';
 import * as React from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
@@ -199,7 +199,6 @@ function EditorForm({
   const locked = failure === 'forbidden' || failure === 'gone';
   const disabled = archivedView || locked || saving;
   const outletName = outlets.outlets.find((o) => o.id === outletId)?.name ?? '';
-  const multiOutlet = outlets.outlets.length > 1;
 
   function edit(patch: Partial<CheckForm>) {
     setForm((current) => ({ ...current, ...patch }));
@@ -287,7 +286,11 @@ function EditorForm({
     setSheet(null);
   }
 
-  const title = check?.name ?? t('spot.new-check');
+  const title = isNew
+    ? t('spot.new-check')
+    : archivedView || locked
+      ? (check?.name ?? '')
+      : t('spot.edit-check');
   const prompts = liveRows(form.prompts);
   const items = liveRows(form.items);
   const readOnly = archivedView || locked;
@@ -311,7 +314,7 @@ function EditorForm({
           color={THEME[theme].primaryForeground}
         />
       ) : null}
-      <Text>{t('admin.save')}</Text>
+      <Text>{isNew ? t('spot.create-check') : t('admin.save')}</Text>
     </Button>
   );
 
@@ -324,26 +327,15 @@ function EditorForm({
     <PushedScreen
       title={title}
       eyebrow={
-        multiOutlet && outletName
+        outletName
           ? format(t('spot.eyebrow'), { outlet: outletName })
-          : t('spot.checks')
+          : t('modules.spot-checks')
       }
       adminOnly
       backHref="/spot-checks/checks"
       footer={footer}
     >
-      <View className="gap-3 pb-3">
-        {!isNew && !readOnly ? (
-          <View className="mx-4 flex-row items-start gap-2 px-1">
-            <Info className="text-foreground mt-px size-4 shrink-0" />
-            <Text className="min-w-0 flex-1 text-[13px] leading-snug">
-              {t('spot.apply-next')}
-            </Text>
-          </View>
-        ) : null}
-      </View>
-
-      <View className="shadow-card border-border bg-card mx-4 gap-5 rounded-3xl border p-4">
+      <View className="shadow-card border-border bg-card mx-4 gap-4 rounded-3xl border p-4">
         <TextField
           label={t('spot.name')}
           placeholder={t('spot.name-ph')}
@@ -395,14 +387,14 @@ function EditorForm({
 
         <View className="gap-2">
           <Text className="font-sans-semibold text-[13px]">
-            {t('sched.how-often')}
+            {t('spot.repeats')}
           </Text>
           <View
             pointerEvents={disabled ? 'none' : 'auto'}
             className={disabled ? 'opacity-60' : undefined}
           >
             <SegmentedControl
-              label={t('sched.how-often')}
+              label={t('spot.repeats')}
               value={form.recurrence}
               options={CHECK_FREQUENCIES.map((value) => ({
                 value,
@@ -437,33 +429,34 @@ function EditorForm({
         ) : null}
 
         <View className="gap-1.5">
-          <PickerField
-            label={t('spot.sel-time')}
-            value={form.start ? formatClock(form.start) : t('sched.choose')}
-            disabled={disabled}
-            onPress={() => setPicker('time')}
-          />
+          <View className="flex-row items-end gap-3">
+            <View className="min-w-0 flex-1">
+              <PickerField
+                label={t('spot.sel-time')}
+                value={form.start ? formatClock(form.start) : t('sched.choose')}
+                disabled={disabled}
+                onPress={() => setPicker('time')}
+              />
+            </View>
+            <View className="min-w-0 flex-1 gap-1.5">
+              <Text className="font-sans-semibold text-[13px]">
+                {t('spot.window')}
+              </Text>
+              <Stepper
+                boxed
+                display={format(t('spot.minutes'), { n: String(form.window) })}
+                lessLabel={t('spot.shorter')}
+                moreLabel={t('spot.longer')}
+                disabled={disabled}
+                lessDisabled={form.window <= MIN_REVEAL_WINDOW}
+                moreDisabled={form.window >= MAX_REVEAL_WINDOW}
+                onLess={() => edit({ window: stepWindow(form.window, -1) })}
+                onMore={() => edit({ window: stepWindow(form.window, 1) })}
+              />
+            </View>
+          </View>
           <Text className="px-1 text-[12px] leading-snug">
-            {t('spot.sel-hint')}
-          </Text>
-        </View>
-
-        <View className="gap-2">
-          <Text className="font-sans-semibold text-[13px]">
-            {t('spot.window')}
-          </Text>
-          <Stepper
-            display={format(t('spot.minutes'), { n: String(form.window) })}
-            lessLabel={t('spot.shorter')}
-            moreLabel={t('spot.longer')}
-            disabled={disabled}
-            lessDisabled={form.window <= MIN_REVEAL_WINDOW}
-            moreDisabled={form.window >= MAX_REVEAL_WINDOW}
-            onLess={() => edit({ window: stepWindow(form.window, -1) })}
-            onMore={() => edit({ window: stepWindow(form.window, 1) })}
-          />
-          <Text className="px-1 text-[12px] leading-snug">
-            {t('spot.window-hint')}
+            {`${t('spot.sel-hint')} ${t('spot.window-hint')}`}
           </Text>
         </View>
       </View>
@@ -505,7 +498,10 @@ function EditorForm({
       </Section>
 
       {!isNew && !readOnly ? (
-        <View className="mx-4 mt-6">
+        <View className="mx-4 mt-6 gap-4">
+          <Text className="text-muted-foreground px-1 text-[13px] leading-snug">
+            {t('spot.apply-next')}
+          </Text>
           <Button
             variant="outline"
             disabled={saving}
@@ -634,19 +630,21 @@ function Section({
     <View className="mx-4 mt-5">
       <Text
         accessibilityRole="header"
-        className="font-display px-1 text-[20px] leading-tight"
+        className="font-sans-semibold px-1 text-[13px]"
       >
         {title}
       </Text>
-      <Text className="mt-1 px-1 text-[13px] leading-snug">{hint}</Text>
+      <Text className="text-muted-foreground mt-0.5 px-1 text-[13px] leading-snug">
+        {hint}
+      </Text>
       {children}
       {readOnly ? null : (
         <Button
           variant="outline"
-          className="border-input-edge mt-2 w-full"
+          className="border-input-edge mt-2.5 self-start px-4"
           onPress={onAdd}
         >
-          <Plus className="text-foreground size-[18px]" />
+          <Plus className="text-foreground size-4" />
           <Text>{addLabel}</Text>
         </Button>
       )}

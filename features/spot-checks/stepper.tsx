@@ -13,6 +13,8 @@ type StepperProps = {
   lessDisabled?: boolean;
   moreDisabled?: boolean;
   disabled?: boolean;
+  /** One bordered box with the buttons inside it, to fit half a row (the reveal window). */
+  boxed?: boolean;
 };
 
 /** A value changed by a step either way (the reveal window, an item's weight). */
@@ -25,13 +27,22 @@ export function Stepper({
   lessDisabled = false,
   moreDisabled = false,
   disabled = false,
+  boxed = false,
 }: StepperProps) {
+  const buttonVariant = boxed ? 'ghost' : 'outline';
+  const buttonClass = boxed ? 'size-11' : 'border-input-edge size-11';
   return (
-    <View className="flex-row items-center gap-3">
+    <View
+      className={
+        boxed
+          ? 'border-input-edge min-h-12 flex-row items-center justify-between rounded-[14px] border px-0.5'
+          : 'flex-row items-center gap-3'
+      }
+    >
       <Button
-        variant="outline"
+        variant={buttonVariant}
         size="icon"
-        className="border-input-edge size-11"
+        className={buttonClass}
         accessibilityLabel={lessLabel}
         disabled={disabled || lessDisabled}
         onPress={onLess}
@@ -41,15 +52,20 @@ export function Stepper({
       <Text
         accessibilityRole="adjustable"
         accessibilityLiveRegion="polite"
-        className="font-sans-bold min-w-20 text-center text-[17px]"
+        numberOfLines={1}
+        className={
+          boxed
+            ? 'font-sans-semibold min-w-0 shrink text-center text-[15px]'
+            : 'font-sans-bold min-w-20 text-center text-[17px]'
+        }
         style={{ fontVariant: ['tabular-nums'] }}
       >
         {display}
       </Text>
       <Button
-        variant="outline"
+        variant={buttonVariant}
         size="icon"
-        className="border-input-edge size-11"
+        className={buttonClass}
         accessibilityLabel={moreLabel}
         disabled={disabled || moreDisabled}
         onPress={onMore}
