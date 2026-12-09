@@ -85,7 +85,6 @@ export const ml = {
 
   'time.am': 'AM',
   'time.pm': 'PM',
-  'more.settings': 'ക്രമീകരണങ്ങൾ',
   'more.administration': 'ഭരണം',
   'more.outlets': 'ഔട്ട്‌ലെറ്റുകൾ',
   'more.users': 'ഉപയോക്താക്കൾ',
@@ -93,12 +92,7 @@ export const ml = {
 
   'language.title': 'ഭാഷ',
   'language.waiting': 'നിങ്ങളുടെ അക്കൗണ്ടിൽ സേവ് ചെയ്യാൻ കാത്തിരിക്കുന്നു',
-  'settings.profile': 'പ്രൊഫൈൽ',
-  'profile.full-name': 'പൂർണ്ണനാമം',
-  'profile.username': 'ഉപയോക്തൃനാമം',
-  'profile.role': 'റോൾ',
   'profile.business': 'ബിസിനസ്',
-  'profile.hint': 'പേരോ പാസ്‌വേഡോ മാറ്റാൻ നിങ്ങളുടെ മാനേജരോട് ചോദിക്കുക.',
   'role.OWNER': 'ഉടമ',
   'role.ADMIN': 'അഡ്മിനിസ്ട്രേറ്റർ',
   'role.MEMBER': 'അംഗം',
@@ -301,8 +295,6 @@ export const ml = {
   'users.reactivate': 'വീണ്ടും സജീവമാക്കുക',
   'users.no-longer-access':
     'ഇനി നിങ്ങൾക്ക് ആക്സസ് ഇല്ല. നിങ്ങളുടെ റോൾ മാറിയിരിക്കാം.',
-  'profile.hint-admin':
-    'നിങ്ങളുടെ പേരോ പാസ്‌വേഡോ മാറ്റാൻ കൂടുതൽ → ഉപയോക്താക്കൾ എന്നതിലേക്ക് പോകുക.',
   'theme.title': 'തീം',
   'theme.light': 'ലൈറ്റ്',
   'theme.dark': 'ഡാർക്ക്',

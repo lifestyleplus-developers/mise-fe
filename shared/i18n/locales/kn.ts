@@ -84,7 +84,6 @@ export const kn = {
 
   'time.am': 'AM',
   'time.pm': 'PM',
-  'more.settings': 'ಸೆಟ್ಟಿಂಗ್‌ಗಳು',
   'more.administration': 'ಆಡಳಿತ',
   'more.outlets': 'ಔಟ್‌ಲೆಟ್‌ಗಳು',
   'more.users': 'ಬಳಕೆದಾರರು',
@@ -92,13 +91,7 @@ export const kn = {
 
   'language.title': 'ಭಾಷೆ',
   'language.waiting': 'ನಿಮ್ಮ ಖಾತೆಗೆ ಉಳಿಸಲು ಕಾಯುತ್ತಿದೆ',
-  'settings.profile': 'ಪ್ರೊಫೈಲ್',
-  'profile.full-name': 'ಪೂರ್ಣ ಹೆಸರು',
-  'profile.username': 'ಬಳಕೆದಾರ ಹೆಸರು',
-  'profile.role': 'ಪಾತ್ರ',
   'profile.business': 'ವ್ಯವಹಾರ',
-  'profile.hint':
-    'ಹೆಸರು ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ಬದಲಾಯಿಸಲು ನಿಮ್ಮ ಮ್ಯಾನೇಜರ್ ಅವರನ್ನು ಕೇಳಿ.',
   'role.OWNER': 'ಮಾಲೀಕರು',
   'role.ADMIN': 'ನಿರ್ವಾಹಕರು',
   'role.MEMBER': 'ಸದಸ್ಯರು',
@@ -300,8 +293,6 @@ export const kn = {
   'users.reactivate': 'ಮತ್ತೆ ಸಕ್ರಿಯಗೊಳಿಸಿ',
   'users.no-longer-access':
     'ನಿಮಗೆ ಇನ್ನು ಪ್ರವೇಶವಿಲ್ಲ. ನಿಮ್ಮ ಪಾತ್ರ ಬದಲಾಗಿರಬಹುದು.',
-  'profile.hint-admin':
-    'ನಿಮ್ಮ ಹೆಸರು ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ಬದಲಾಯಿಸಲು ಇನ್ನಷ್ಟು → ಬಳಕೆದಾರರು ಗೆ ಹೋಗಿ.',
   'theme.title': 'ಥೀಮ್',
   'theme.light': 'ಲೈಟ್',
   'theme.dark': 'ಡಾರ್ಕ್',

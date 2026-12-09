@@ -215,7 +215,7 @@ export const en = {
   'checklists.empty-business': 'No checklists yet',
   'checklists.empty-business-action': 'Create a checklist',
 
-  'more.settings': 'Settings',
+  'more.preferences': 'Preferences',
   'more.administration': 'Administration',
   'more.outlets': 'Outlets',
   'more.users': 'Users',
@@ -299,13 +299,7 @@ export const en = {
 
   'language.title': 'Language',
   'language.waiting': 'Waiting to save to your account',
-  'settings.profile': 'Profile',
-  'profile.full-name': 'Full name',
-  'profile.username': 'Username',
-  'profile.role': 'Role',
   'profile.business': 'Business',
-  'profile.hint': 'To change your name or password, ask your manager.',
-  'profile.hint-admin': 'To change your name or password, go to More → Users.',
   'role.OWNER': 'Owner',
   'role.ADMIN': 'Administrator',
   'role.MEMBER': 'Member',

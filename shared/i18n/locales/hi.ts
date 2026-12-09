@@ -97,7 +97,6 @@ export const hi = {
 
   'time.am': 'am',
   'time.pm': 'pm',
-  'more.settings': 'सेटिंग्स',
   'more.administration': 'प्रशासन',
   'more.outlets': 'आउटलेट',
   'more.users': 'उपयोगकर्ता',
@@ -105,12 +104,7 @@ export const hi = {
 
   'language.title': 'भाषा',
   'language.waiting': 'आपके खाते में सेव होने का इंतज़ार',
-  'settings.profile': 'प्रोफ़ाइल',
-  'profile.full-name': 'पूरा नाम',
-  'profile.username': 'यूज़रनेम',
-  'profile.role': 'भूमिका',
   'profile.business': 'बिज़नेस',
-  'profile.hint': 'नाम या पासवर्ड बदलने के लिए अपने मैनेजर से पूछें।',
   'role.OWNER': 'मालिक',
   'role.ADMIN': 'प्रशासक',
   'role.MEMBER': 'सदस्य',
@@ -296,8 +290,6 @@ export const hi = {
   'users.reactivate': 'फिर से सक्रिय करें',
   'users.no-longer-access':
     'अब आपके पास एक्सेस नहीं है। आपकी भूमिका बदल गई होगी।',
-  'profile.hint-admin':
-    'अपना नाम या पासवर्ड बदलने के लिए और → उपयोगकर्ता पर जाएँ।',
   'theme.title': 'थीम',
   'theme.light': 'लाइट',
   'theme.dark': 'डार्क',

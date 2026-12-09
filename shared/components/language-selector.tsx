@@ -1,6 +1,4 @@
-import { OptionList } from '@/shared/components/option-list';
-import { BottomSheet } from '@/shared/components/ui/bottom-sheet';
-import { Button } from '@/shared/components/ui/button';
+import { LanguageSheet } from '@/shared/components/language-sheet';
 import { Text } from '@/shared/components/ui/text';
 import {
   INTERFACE_LANGUAGES,
@@ -42,32 +40,12 @@ function LanguageSelector({
         <Text className="font-sans-semibold text-[14px]">{current.label}</Text>
       </Pressable>
 
-      <BottomSheet
+      <LanguageSheet
         visible={open}
-        title={t('language.title')}
-        onDismiss={() => setOpen(false)}
-        footer={
-          <Button
-            variant="outline"
-            className="w-full"
-            onPress={() => setOpen(false)}
-          >
-            <Text>{t('admin.cancel')}</Text>
-          </Button>
-        }
-      >
-        <OptionList
-          value={value}
-          options={INTERFACE_LANGUAGES.map(({ code, label }) => ({
-            value: code,
-            label,
-          }))}
-          onChange={(language) => {
-            onChange(language);
-            setOpen(false);
-          }}
-        />
-      </BottomSheet>
+        value={value}
+        onChange={onChange}
+        onClose={() => setOpen(false)}
+      />
     </>
   );
 }
