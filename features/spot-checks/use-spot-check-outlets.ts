@@ -5,9 +5,10 @@ import { canAdminister } from '@/shared/constants/roles';
 
 /**
  * The outlets this person can open spot checks at: every outlet with them on for an
- * ADMIN or OWNER, and those they are a Spot-check Manager at for anyone else. In the
- * order the business made them. `/auth/me` already leaves out an outlet whose module
- * is off, so an outlet that was switched off drops out of the list.
+ * ADMIN or OWNER, and those they are a Spot-check Manager at for anyone else, sorted
+ * by name so every Spot checks screen starts on the same outlet. `/auth/me` already
+ * leaves out an outlet whose module is off, so an outlet that was switched off drops
+ * out of the list.
  */
 export function useSpotCheckOutlets() {
   const { data: me } = useMe();
@@ -24,7 +25,7 @@ export function useSpotCheckOutlets() {
         (admin || managed.has(outlet.id)),
     )
     .map((outlet) => ({ id: outlet.id, name: outlet.name }))
-    .sort((a, b) => a.id - b.id);
+    .sort((a, b) => a.name.localeCompare(b.name) || a.id - b.id);
 
   return {
     outlets: list,

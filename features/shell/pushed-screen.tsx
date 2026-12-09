@@ -48,6 +48,10 @@ type PushedScreenProps = {
   footer?: React.ReactNode;
   /** A small line above the title, e.g. the section the title belongs to. */
   eyebrow?: string;
+  /** Sits at the end of the title's line, e.g. an outlet chip. */
+  titleAccessory?: React.ReactNode;
+  /** Pinned under the title, above the scrolling content, e.g. filter chips. */
+  pinned?: React.ReactNode;
   /** False while something on the screen is being dragged. */
   scrollEnabled?: boolean;
   children: React.ReactNode;
@@ -65,6 +69,8 @@ export function PushedScreen({
   onEndReached,
   footer,
   eyebrow,
+  titleAccessory,
+  pinned,
   scrollEnabled = true,
   children,
 }: PushedScreenProps) {
@@ -122,12 +128,25 @@ export function PushedScreen({
               {eyebrow}
             </Text>
           ) : null}
-          <Text
-            variant="h1"
-            className="mt-1 px-3 text-left text-[26px] leading-tight"
-          >
-            {title}
-          </Text>
+          {titleAccessory ? (
+            <View className="mt-1 flex-row items-center justify-between gap-2 pr-2 pl-3">
+              <Text
+                variant="h1"
+                className="min-w-0 shrink text-left text-[26px] leading-tight"
+              >
+                {title}
+              </Text>
+              <View className="max-w-[55%] shrink-0">{titleAccessory}</View>
+            </View>
+          ) : (
+            <Text
+              variant="h1"
+              className="mt-1 px-3 text-left text-[26px] leading-tight"
+            >
+              {title}
+            </Text>
+          )}
+          {pinned ? <View className="mt-3">{pinned}</View> : null}
         </View>
         <ScrollView
           ref={scroll}

@@ -2,7 +2,7 @@ import { PushedScreen } from '@/features/shell/pushed-screen';
 import { useModulesNotice } from '@/features/shell/modules-notice';
 import { useMe } from '@/features/auth/use-me';
 import { ApiError } from '@/shared/api/client';
-import type { SpotCheckOutcome, SpotCheckRun } from '@/shared/api/types';
+import type { SpotCheckRun, SpotCheckRunsQuery } from '@/shared/api/types';
 import { EmptyState } from '@/shared/components/empty-state';
 import { FilterChips } from '@/shared/components/filter-chips';
 import {
@@ -11,45 +11,70 @@ import {
 } from '@/shared/components/outlet-picker';
 import { RetryBanner } from '@/shared/components/retry-banner';
 import { Skeleton, SkeletonRows } from '@/shared/components/skeleton';
+import { Button } from '@/shared/components/ui/button';
 import { Text } from '@/shared/components/ui/text';
 import { format, useT } from '@/shared/i18n';
 import { isoToClock } from '@/shared/lib/time';
 import { useFormatClock } from '@/shared/lib/use-clock-format';
 import { usePullToRefresh } from '@/shared/lib/use-pull-to-refresh';
-import { useRouter } from 'expo-router';
-import { ListChecks } from 'lucide-react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { ChevronRight, ListChecks } from 'lucide-react-native';
 import * as React from 'react';
 import { Pressable, View } from 'react-native';
 
-import { closedSummary, sentCount } from './capture-view';
-import { closedLine } from './closed-line';
+import { closedDay, useDayLabel } from './closed-day';
 import { spotCheckResultsHref } from './links';
-import { SpotCheckLinks } from './spot-check-links';
-import { subjectName, tallyResults } from './spot-outcome';
+import { RunBadge } from './outcome-badge';
+import { runBadge, subjectName } from './spot-outcome';
 import { useSpotCheckOutlets } from './use-spot-check-outlets';
 import { useSpotCheckRuns } from './use-spot-check-runs';
 
-type FilterValue = 'ALL' | SpotCheckOutcome;
+type FilterValue = 'ALL' | NonNullable<SpotCheckRunsQuery['verdict']>;
 
 /**
- * Results (SPT-03, the list): every closed run, grouped under itself with its tally.
- * Runs still waiting on a review sort first, then newest. Filter by outcome.
+ * Closed runs under the business's day they closed, newest day first. The list puts
+ * runs waiting on a review first, so a day's runs need not sit together in it; within
+ * a day they keep the list's order, so those waiting on a review still lead.
+ */
+function byDay(runs: readonly SpotCheckRun[]) {
+  const groups = new Map<string, SpotCheckRun[]>();
+  for (const run of runs) {
+    const day = closedDay(run.window_close);
+    const group = groups.get(day);
+    if (group) group.push(run);
+    else groups.set(day, [run]);
+  }
+  return [...groups.entries()]
+    .map(([day, dayRuns]) => ({ day, runs: dayRuns }))
+    .sort((a, b) => b.day.localeCompare(a.day));
+}
+
+/**
+ * Results (SPT-03, the list): every closed run at one outlet, under the day it
+ * closed, each with one badge for the run as a whole. Filtered by the run as a whole
+ * (`?verdict=`). Opened with `?outlet=` to start on the outlet the Spot checks
+ * screen was showing.
  */
 export function ResultsScreen() {
   const t = useT();
   const router = useRouter();
   const formatClock = useFormatClock();
+  const dayLabel = useDayLabel();
   const { data: me } = useMe();
   const setModulesNotice = useModulesNotice((state) => state.setNotice);
+  const params = useLocalSearchParams<{ outlet?: string }>();
   const outlets = useSpotCheckOutlets();
-  const [outlet, setOutletId] = useSelectedOutlet(outlets.outlets);
+  const [outlet, setOutletId] = useSelectedOutlet(
+    outlets.outlets,
+    params.outlet ? Number(params.outlet) : undefined,
+  );
   const [filter, setFilter] = React.useState<FilterValue>('ALL');
 
   const query = useSpotCheckRuns(
     {
       state: 'closed',
       outletId: outlet?.id,
-      outcome: filter === 'ALL' ? undefined : filter,
+      verdict: filter === 'ALL' ? undefined : filter,
     },
     outlet !== undefined,
   );
@@ -70,11 +95,11 @@ export function ResultsScreen() {
     router.replace('/modules');
   }, [moduleOff, me?.business.name, router, setModulesNotice, t]);
 
-  const runs = query.data?.pages.flatMap((page) => page.results) ?? [];
+  const pages = query.data?.pages ?? [];
+  const runs = pages.flatMap((page) => page.results);
   const loading =
     outlets.isPending || (query.isPending && outlet !== undefined);
   const failed = query.isError || outlets.isError;
-  const multiOutlet = outlets.outlets.length > 1;
 
   function loadMore() {
     if (query.hasNextPage && !query.isFetchingNextPage) {
@@ -84,52 +109,50 @@ export function ResultsScreen() {
 
   const options: { value: FilterValue; label: string }[] = [
     { value: 'ALL', label: t('spot.filter-all') },
-    { value: 'PASS', label: t('spot.passed') },
-    { value: 'FAIL', label: t('spot.failed') },
-    { value: 'NEEDS_REVIEW', label: t('spot.review') },
+    { value: 'review', label: t('spot.review') },
+    { value: 'failed', label: t('spot.failed') },
+    { value: 'passed', label: t('spot.passed') },
+    { value: 'not_done', label: t('spot.not-done') },
   ];
 
   function row(run: SpotCheckRun, index: number) {
-    const ownOnly = run.results === null;
-    const tally = ownOnly ? null : tallyResults(run.results ?? []);
+    const badge = runBadge(run);
+    const second = [
+      subjectName(run),
+      run.window_close ? formatClock(isoToClock(run.window_close)) : '',
+      badge?.photos
+        ? format(t('spot.photos-of'), {
+            n: String(badge.photos.sent),
+            total: String(badge.photos.total),
+          })
+        : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
     return (
       <Pressable
         key={run.id}
         accessibilityRole="button"
         onPress={() => router.push(spotCheckResultsHref(run.id))}
-        className={`min-h-16 gap-0.5 px-4 py-3 active:bg-accent ${
+        className={`active:bg-accent min-h-16 flex-row items-start gap-3 py-3 pr-3 pl-4 ${
           index > 0 ? 'border-border border-t' : ''
         }`}
       >
-        <Text className="font-sans-semibold text-[16px] leading-snug">
-          {run.spot_check_name}
-        </Text>
-        <Text className="text-muted-foreground text-[13px] leading-snug">
-          {subjectName(run)}
-          {run.window_close
-            ? ` · ${format(t('spot.closed-at'), { time: formatClock(isoToClock(run.window_close)) })}`
-            : ''}
-        </Text>
-        <Text className="mt-0.5 text-[13px] leading-snug">
-          {ownOnly
-            ? t('spot.own-only')
-            : run.completion === 'NOT_DONE'
-              ? closedLine(
-                  closedSummary({
-                    completion: run.completion,
-                    sent: sentCount(run.captures ?? []),
-                    total: run.captures?.length ?? 0,
-                  }),
-                  t,
-                )
-              : tally!.pending > 0
-                ? t('spot.assessing')
-                : format(t('spot.tally'), {
-                    passed: String(tally!.passed),
-                    failed: String(tally!.failed),
-                    review: String(tally!.review),
-                  })}
-        </Text>
+        <View className="min-w-0 flex-1 gap-0.5">
+          <Text className="font-sans-semibold text-[15px] leading-snug">
+            {run.spot_check_name}
+          </Text>
+          <Text className="text-muted-foreground text-[13px] leading-snug">
+            {second}
+          </Text>
+          {badge === null ? (
+            <Text className="mt-0.5 text-[13px] leading-snug">
+              {t('spot.own-only')}
+            </Text>
+          ) : null}
+        </View>
+        {badge ? <RunBadge badge={badge} /> : null}
+        <ChevronRight className="text-muted-foreground size-5 self-center" />
       </Pressable>
     );
   }
@@ -161,13 +184,32 @@ export function ResultsScreen() {
     body = <EmptyState icon={ListChecks} title={t('spot.results-empty')} />;
   } else {
     body = (
-      <View className="shadow-card border-border bg-card mx-4 overflow-hidden rounded-3xl border">
-        {runs.map((run, index) => row(run, index))}
+      <View className="gap-5">
+        {byDay(runs).map((group) => (
+          <View key={group.day} className="mx-4">
+            <Text className="font-sans-semibold px-1 pb-2 text-[13px]">
+              {dayLabel(group.day)}
+            </Text>
+            <View className="shadow-card border-border bg-card overflow-hidden rounded-3xl border">
+              {group.runs.map((run, index) => row(run, index))}
+            </View>
+          </View>
+        ))}
         {query.isFetchingNextPage ? (
-          <View className="border-border min-h-16 gap-2 border-t px-4 py-3">
+          <View className="border-border bg-card mx-4 min-h-16 gap-2 rounded-3xl border px-4 py-3">
             <Skeleton className="h-3.5 w-2/5" />
             <Skeleton className="h-3 w-3/5" />
           </View>
+        ) : query.hasNextPage ? (
+          <View className="mx-4">
+            <Button variant="outline" className="w-full" onPress={loadMore}>
+              <Text>{t('spot.load-more')}</Text>
+            </Button>
+          </View>
+        ) : pages.length > 1 ? (
+          <Text className="text-muted-foreground text-center text-[13px]">
+            {t('spot.no-more')}
+          </Text>
         ) : null}
       </View>
     );
@@ -176,20 +218,12 @@ export function ResultsScreen() {
   return (
     <PushedScreen
       title={t('spot.results')}
-      eyebrow={
-        multiOutlet && outlet
-          ? format(t('spot.eyebrow'), { outlet: outlet.name })
-          : t('modules.spot-checks')
-      }
+      eyebrow={t('modules.spot-checks')}
       backHref="/spot-checks"
       onRefresh={pull.onRefresh}
       refreshing={pull.refreshing}
-      onEndReached={loadMore}
-    >
-      <SpotCheckLinks />
-
-      {multiOutlet && outlet ? (
-        <View className="mx-4 mb-3">
+      titleAccessory={
+        outlet ? (
           <OutletPicker
             outlets={outlets.outlets}
             value={outlet.id}
@@ -198,9 +232,19 @@ export function ResultsScreen() {
               setFilter('ALL');
             }}
           />
+        ) : null
+      }
+      pinned={
+        <View className="px-2">
+          <FilterChips
+            value={filter}
+            onChange={setFilter}
+            options={options}
+            label={t('spot.filter-label')}
+          />
         </View>
-      ) : null}
-
+      }
+    >
       {failed ? (
         <RetryBanner
           message={t('common.offline')}
@@ -217,15 +261,6 @@ export function ResultsScreen() {
           {t('spot.cached')}
         </Text>
       ) : null}
-
-      <View className="mx-4 mb-3">
-        <FilterChips
-          value={filter}
-          onChange={setFilter}
-          options={options}
-          label={t('spot.filter-all')}
-        />
-      </View>
 
       {body}
     </PushedScreen>
