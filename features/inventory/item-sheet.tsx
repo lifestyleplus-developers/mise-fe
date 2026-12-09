@@ -175,17 +175,17 @@ function ItemSheet({
             }}
           />
           {failure === 'duplicate' ? (
-            <Text
-              accessibilityRole="alert"
-              className="text-destructive-soft-foreground font-sans-medium mt-1.5 px-1 text-[13px]"
-            >
-              {multiOutlet
-                ? format(t('inv.dup'), {
-                    outlet: outletName,
-                    name: name.trim(),
-                  })
-                : format(t('inv.dup-single'), { name: name.trim() })}
-            </Text>
+            <Banner
+              tone="error"
+              message={
+                multiOutlet
+                  ? format(t('inv.dup'), {
+                      outlet: outletName,
+                      name: name.trim(),
+                    })
+                  : format(t('inv.dup-single'), { name: name.trim() })
+              }
+            />
           ) : null}
         </View>
 
@@ -252,9 +252,7 @@ function ItemSheet({
             onPress={() => setConfirmingArchive(true)}
           >
             <Archive className="text-destructive-soft-foreground size-[18px]" />
-            <Text className="text-destructive-soft-foreground font-sans-semibold text-[15px]">
-              {t('inv.archive-item')}
-            </Text>
+            <Banner tone="error" message={t('inv.archive-item')} />
           </Button>
         )}
       </FormSheet>

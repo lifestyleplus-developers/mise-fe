@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ToastHost } from '@/shared/components/toast/toast-host';
 
 type CommentSheetProps = {
   visible: boolean;
@@ -145,6 +146,7 @@ export function CommentSheet({
           <Animated.View style={{ height: bottomRoom }} />
         </View>
       </View>
+      <ToastHost />
     </Modal>
   );
 }

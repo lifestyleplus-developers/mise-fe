@@ -19,6 +19,7 @@ import { PlayfairDisplay_600SemiBold } from '@expo-google-fonts/playfair-display
 import { askOnFirstOpen } from '@/features/notifications/register';
 import { TapListener } from '@/features/notifications/tap-listener';
 import { ScreenError } from '@/shared/components/error-screen';
+import { ToastHost } from '@/shared/components/toast/toast-host';
 import { ThemeTransition } from '@/shared/components/theme-transition';
 import { PortalHost } from '@rn-primitives/portal';
 import { LucideProvider } from 'lucide-react-native';
@@ -124,6 +125,7 @@ export default function RootLayout() {
             <TapListener />
             <ThemeTransition />
             <PortalHost />
+            <ToastHost />
           </LucideProvider>
         </SafeAreaProvider>
       )}

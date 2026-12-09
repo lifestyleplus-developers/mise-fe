@@ -6,6 +6,7 @@ import { cn } from '@/shared/lib/utils';
 import { Camera, RefreshCw } from 'lucide-react-native';
 import * as React from 'react';
 import { Image, Platform, Pressable, View } from 'react-native';
+import { Banner } from '@/shared/components/ui/banner';
 
 type PhotoRowProps = {
   /** The thumbnail the upload produced, once one exists. */
@@ -81,14 +82,7 @@ export function PhotoRow({
 
   return (
     <>
-      {failed ? (
-        <Text
-          accessibilityRole="alert"
-          className="font-sans-medium text-destructive-soft-foreground mt-1.5 text-[13px]"
-        >
-          {t('run.photo-failed')}
-        </Text>
-      ) : null}
+      {failed ? <Banner tone="error" message={t('run.photo-failed')} /> : null}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('run.take-photo')}

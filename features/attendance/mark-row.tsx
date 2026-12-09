@@ -9,6 +9,7 @@ import { cn } from '@/shared/lib/utils';
 import { Check, MessageSquare, X } from 'lucide-react-native';
 import * as React from 'react';
 import { Pressable, View } from 'react-native';
+import { Banner } from '@/shared/components/ui/banner';
 
 /** A mark that has not landed: still going, or refused by the platform. */
 export type MarkQueueState = {
@@ -207,17 +208,11 @@ function Queue({
   }
   if (queue.code === 'window_closed') {
     return (
-      <View
-        accessibilityRole="alert"
-        className="bg-warning-soft gap-0.5 rounded-2xl px-3 py-2"
-      >
-        <Text className="text-warning-soft-foreground font-sans-semibold text-[14px]">
-          {format(t('att.late'), { time: closedAt ?? '' })}
-        </Text>
-        <Text className="text-warning-soft-foreground text-[14px]">
-          {format(t('att.late-line'), { name })}
-        </Text>
-      </View>
+      <Banner
+        tone="notice"
+        message={format(t('att.late'), { time: closedAt ?? '' })}
+        detail={format(t('att.late-line'), { name })}
+      />
     );
   }
   return (

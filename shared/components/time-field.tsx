@@ -1,6 +1,7 @@
 import { Text } from '@/shared/components/ui/text';
 import { cn } from '@/shared/lib/utils';
 import { Pressable, View } from 'react-native';
+import { Banner } from '@/shared/components/ui/banner';
 
 type TimeFieldProps = {
   label: string;
@@ -63,14 +64,7 @@ function TimeField({
           {value || placeholder}
         </Text>
       </Pressable>
-      {error ? (
-        <Text
-          accessibilityRole="alert"
-          className="text-destructive-soft-foreground mt-1 px-1 text-[13px]"
-        >
-          {error}
-        </Text>
-      ) : null}
+      {error ? <Banner tone="error" message={error} /> : null}
     </View>
   );
 }

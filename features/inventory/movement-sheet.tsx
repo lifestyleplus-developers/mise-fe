@@ -13,6 +13,7 @@ import { format, useT, type MessageKey } from '@/shared/i18n';
 import { Info, Minus, Plus } from 'lucide-react-native';
 import * as React from 'react';
 import { Pressable, View } from 'react-native';
+import { Banner } from '@/shared/components/ui/banner';
 
 /** Decimal places a quantity may carry: litres and kilograms two, the rest whole. */
 const DECIMALS: Record<InventoryUnit, number> = {
@@ -211,12 +212,7 @@ function MovementSheet({
           </Text>
         ) : null}
         {touched && kind !== 'COUNT' && quantity !== null && quantity <= 0 ? (
-          <Text
-            accessibilityRole="alert"
-            className="text-destructive-soft-foreground font-sans-medium px-1 text-[13px] leading-snug"
-          >
-            {t('inv.zero-err')}
-          </Text>
+          <Banner tone="error" message={t('inv.zero-err')} />
         ) : null}
         {live ? (
           <View

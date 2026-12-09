@@ -7,6 +7,7 @@ import { api } from '@/shared/api/client';
 import { Button } from '@/shared/components/ui/button';
 import { Text } from '@/shared/components/ui/text';
 import { format, useT } from '@/shared/i18n';
+import { ToastHost } from '@/shared/components/toast/toast-host';
 
 export type PoolKind = 'STAFF' | 'AREA';
 
@@ -149,6 +150,7 @@ export function EmptyPoolDialog({
           </View>
         </Pressable>
       </Pressable>
+      <ToastHost />
     </Modal>
   );
 }

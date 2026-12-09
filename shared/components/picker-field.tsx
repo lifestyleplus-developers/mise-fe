@@ -2,6 +2,7 @@ import { Text } from '@/shared/components/ui/text';
 import { cn } from '@/shared/lib/utils';
 import { ChevronRight } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
+import { Banner } from '@/shared/components/ui/banner';
 
 type PickerFieldProps = {
   label: string;
@@ -41,14 +42,7 @@ function PickerField({
         </View>
         <ChevronRight className="text-muted-foreground size-5" />
       </Pressable>
-      {error ? (
-        <Text
-          accessibilityRole="alert"
-          className="text-destructive-soft-foreground mt-1 px-1 text-[13px]"
-        >
-          {error}
-        </Text>
-      ) : null}
+      {error ? <Banner tone="error" message={error} /> : null}
     </View>
   );
 }

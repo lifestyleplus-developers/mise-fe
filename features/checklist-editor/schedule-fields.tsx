@@ -31,6 +31,7 @@ import {
 } from '@/shared/lib/use-clock-format';
 import * as React from 'react';
 import { View } from 'react-native';
+import { Banner } from '@/shared/components/ui/banner';
 
 const FREQUENCIES = ['HOURLY', 'DAILY', 'WEEKLY', 'MONTHLY'] as const;
 
@@ -372,15 +373,8 @@ function LastRunSheet({
   );
 }
 
-function ErrorText({ children }: { children: React.ReactNode }) {
-  return (
-    <Text
-      accessibilityRole="alert"
-      className="text-destructive-soft-foreground px-1 text-[13px]"
-    >
-      {children}
-    </Text>
-  );
+function ErrorText({ children }: { children: string }) {
+  return <Banner tone="error" message={children} />;
 }
 
 /** One line saying what the schedule means, once it is complete and sound. */

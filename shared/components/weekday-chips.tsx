@@ -2,6 +2,7 @@ import { Text } from '@/shared/components/ui/text';
 import { useT, type MessageKey } from '@/shared/i18n';
 import { cn } from '@/shared/lib/utils';
 import { Pressable, View } from 'react-native';
+import { Banner } from '@/shared/components/ui/banner';
 
 type WeekdayChipsProps = {
   /** 1 = Monday … 7 = Sunday. */
@@ -71,14 +72,7 @@ function WeekdayChips({
           );
         })}
       </View>
-      {error ? (
-        <Text
-          accessibilityRole="alert"
-          className="text-destructive-soft-foreground mt-1 px-1 text-[13px]"
-        >
-          {error}
-        </Text>
-      ) : null}
+      {error ? <Banner tone="error" message={error} /> : null}
     </View>
   );
 }

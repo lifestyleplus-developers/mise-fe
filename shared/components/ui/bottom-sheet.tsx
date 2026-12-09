@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ToastHost } from '@/shared/components/toast/toast-host';
 
 type BottomSheetProps = {
   visible: boolean;
@@ -122,6 +123,7 @@ export function BottomSheet({
           </View>
         </Animated.View>
       </View>
+      <ToastHost />
     </RNModal>
   );
 }

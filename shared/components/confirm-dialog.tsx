@@ -3,6 +3,7 @@ import { Text } from '@/shared/components/ui/text';
 import { cn } from '@/shared/lib/utils';
 import * as React from 'react';
 import { Modal, Pressable, View } from 'react-native';
+import { ToastHost } from '@/shared/components/toast/toast-host';
 
 type ConfirmAction = { label: string; onPress: () => void };
 
@@ -93,6 +94,7 @@ function ConfirmDialog({
           </View>
         </Pressable>
       </Pressable>
+      <ToastHost />
     </Modal>
   );
 }

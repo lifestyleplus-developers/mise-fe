@@ -1,7 +1,5 @@
-import { Button } from '@/shared/components/ui/button';
-import { Text } from '@/shared/components/ui/text';
+import { useBridgeToast } from '@/shared/components/toast/use-toast';
 import { WifiOff } from 'lucide-react-native';
-import { View } from 'react-native';
 
 type RetryBannerProps = {
   message: string;
@@ -11,33 +9,27 @@ type RetryBannerProps = {
   retrying?: boolean;
 };
 
-/** Inline "can't reach the server" banner with a Retry (FE Spec §3.2, Error state). */
+/**
+ * "Can't reach the server" with a Retry (FE Spec §3.2, Error state), shown as
+ * a popup. It stays until the problem clears (the screen stops rendering it)
+ * and has no close button, so a screen left empty by the failure always keeps
+ * its way to try again.
+ */
 function RetryBanner({
   message,
   retryLabel,
   onRetry,
   retrying = false,
 }: RetryBannerProps) {
-  return (
-    <View
-      accessibilityRole="alert"
-      className="bg-warning-soft mx-4 mb-3 flex-row flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl py-2 pr-2 pl-4"
-    >
-      <WifiOff className="text-warning-soft-foreground size-5 shrink-0" />
-      <Text className="font-sans-medium text-warning-soft-foreground min-w-[8rem] flex-1 text-[14px] leading-snug">
-        {message}
-      </Text>
-      <Button
-        variant="outline"
-        size="sm"
-        onPress={onRetry}
-        disabled={retrying}
-        className="ml-auto"
-      >
-        <Text>{retryLabel}</Text>
-      </Button>
-    </View>
-  );
+  useBridgeToast({
+    tone: 'warning',
+    message,
+    icon: WifiOff,
+    duration: null,
+    closable: false,
+    action: { label: retryLabel, disabled: retrying, onPress: onRetry },
+  });
+  return null;
 }
 
 export { RetryBanner };

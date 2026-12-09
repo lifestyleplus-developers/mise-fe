@@ -76,12 +76,10 @@ function AreaRow({
         </Pressable>
       </View>
       {failed ? (
-        <Text
-          accessibilityRole="alert"
-          className="text-destructive-soft-foreground font-sans-medium px-4 pb-3 text-[13px] leading-snug"
-        >
-          {`${t('admin.save-failed')} ${t('common.offline')}`}
-        </Text>
+        <Banner
+          tone="error"
+          message={`${t('admin.save-failed')} ${t('common.offline')}`}
+        />
       ) : null}
     </View>
   );

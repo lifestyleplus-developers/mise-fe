@@ -19,6 +19,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ToastHost } from '@/shared/components/toast/toast-host';
 
 type PhotoViewerProps = {
   /** The photograph to show. `null` keeps the viewer closed. */
@@ -252,6 +253,7 @@ export function PhotoViewer({ uri, onClose }: PhotoViewerProps) {
       {shown !== null ? (
         <ViewerBody key={opening} uri={shown} onClose={onClose} />
       ) : null}
+      <ToastHost />
     </RNModal>
   );
 }

@@ -4,7 +4,6 @@ import { useCreateOutlet } from '@/features/outlets/use-outlets';
 import { FormSheet } from '@/shared/components/form-sheet';
 import { Banner } from '@/shared/components/ui/banner';
 import { TextField } from '@/shared/components/ui/text-field';
-import { Text } from '@/shared/components/ui/text';
 import { useT } from '@/shared/i18n';
 import * as React from 'react';
 import { View } from 'react-native';
@@ -68,12 +67,7 @@ export function AddOutletSheet({ visible, onClose }: AddOutletSheetProps) {
           }
         />
         {failure === 'name-taken' ? (
-          <Text
-            accessibilityRole="alert"
-            className="text-destructive-soft-foreground font-sans-medium mt-1.5 px-1 text-[13px]"
-          >
-            {t('outlets.name-taken')}
-          </Text>
+          <Banner tone="error" message={t('outlets.name-taken')} />
         ) : null}
       </View>
     </FormSheet>
