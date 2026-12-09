@@ -24,6 +24,7 @@ import {
   LayoutGrid,
   ListChecks,
   Plus,
+  Users,
   ScanSearch,
 } from 'lucide-react-native';
 import * as React from 'react';
@@ -48,6 +49,7 @@ import {
 import { RunBadge } from './outcome-badge';
 import { runBadge, subjectName } from './spot-outcome';
 import { useAreas } from './use-areas';
+import { useSpotCheckManagers } from './use-spot-check-managers';
 import { useSpotCheckOutlets } from './use-spot-check-outlets';
 import { useSpotCheckRuns } from './use-spot-check-runs';
 import { useSpotChecks } from './use-spot-checks';
@@ -95,6 +97,7 @@ export function CaptureScreen() {
   );
   const areas = useAreas({ outletId, includeArchived: false }, headOffice);
   const week = useSpotWeek(outletId, headOffice);
+  const managers = useSpotCheckManagers(outletId, headOffice);
 
   const pull = usePullToRefresh(() => {
     void revealed.refetch();
@@ -126,7 +129,9 @@ export function CaptureScreen() {
     .slice()
     .sort((a, b) => (a.window_close ?? '').localeCompare(b.window_close ?? ''));
   const upcoming = scheduled.data?.pages.flatMap((page) => page.results) ?? [];
-  const reviewRuns = toReview.data?.pages.flatMap((page) => page.results) ?? [];
+  const reviewRuns = (
+    toReview.data?.pages.flatMap((page) => page.results) ?? []
+  ).filter((run) => runBadge(run)?.verdict === 'review');
   const reviewCount = toReview.data?.pages[0]?.count ?? 0;
   const recent = (closed.data?.pages.flatMap((page) => page.results) ?? [])
     .filter((run) => !(admin && runBadge(run)?.verdict === 'review'))
@@ -404,7 +409,7 @@ export function CaptureScreen() {
       {headOffice && !nothingSetUp ? (
         <Section title={t('spot.week-title')}>
           <View className="shadow-card border-border bg-card rounded-3xl border p-4">
-            {week.data ? (
+            {Array.isArray(week.data?.days) ? (
               <WeekChart days={week.data.days} />
             ) : week.isError ? (
               <Text className="text-muted-foreground text-[13px]">
@@ -460,6 +465,24 @@ export function CaptureScreen() {
               </Text>
               <Text className="text-muted-foreground text-[14px]">
                 {format(t('spot.n-live-short'), { n: String(checkCount) })}
+              </Text>
+              <Chevron />
+            </CardRow>
+            <CardRow
+              first={false}
+              onPress={() =>
+                router.push({
+                  pathname: '/spot-checks/checks',
+                  params: { outlet: String(outlet.id) },
+                })
+              }
+            >
+              <Tile Icon={Users} />
+              <Text className="font-sans-medium min-w-0 flex-1 text-[15px]">
+                {t('spot.managers')}
+              </Text>
+              <Text className="text-muted-foreground text-[14px]">
+                {managers.data ? String(managers.data.length) : ''}
               </Text>
               <Chevron />
             </CardRow>
