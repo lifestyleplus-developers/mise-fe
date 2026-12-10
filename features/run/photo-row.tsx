@@ -102,6 +102,29 @@ export function PhotoRow({
   );
 }
 
+/** The photograph an answered image task holds; tap to see it full size. */
+export function PhotoThumb({ url }: { url: string }) {
+  const t = useT();
+  const [viewing, setViewing] = React.useState<string | null>(null);
+  return (
+    <View className="mt-1.5">
+      <Pressable
+        accessibilityRole="imagebutton"
+        accessibilityLabel={t('run.photo-taken')}
+        accessibilityHint={t('photo.open')}
+        onPress={() => setViewing(url)}
+      >
+        <Image
+          source={{ uri: url }}
+          className="border-border h-40 w-full rounded-2xl border"
+          resizeMode="cover"
+        />
+      </Pressable>
+      <PhotoViewer uri={viewing} onClose={() => setViewing(null)} />
+    </View>
+  );
+}
+
 /** Hidden, or a file input on web — never a gallery-style chooser. */
 export function HiddenCapture({
   onPicked,

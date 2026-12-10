@@ -7,7 +7,7 @@ import { useRuns } from '@/features/home/use-runs';
 import { AnswerDisplay, type AnswerView } from '@/features/run/answer-display';
 import { CommentSheet } from '@/features/run/comment-sheet';
 import { AiVerdict } from '@/features/run/ai-verdict';
-import { PhotoRow } from '@/features/run/photo-row';
+import { PhotoRow, PhotoThumb } from '@/features/run/photo-row';
 import { RunProgressCard } from '@/features/run/run-progress';
 import { TaskRow, TaskRowsSkeleton } from '@/features/run/task-row';
 import {
@@ -96,6 +96,10 @@ export function RunScreen() {
    * its url, busy flag and error belong to this task only, not to every photo row.
    */
   const [photoTask, setPhotoTask] = React.useState<number | null>(null);
+  /** Photographs taken here, by task, shown until the platform's own link arrives. */
+  const [localPhotos, setLocalPhotos] = React.useState<Record<number, string>>(
+    {},
+  );
 
   const tasks = run?.tasks ?? [];
 
@@ -108,6 +112,7 @@ export function RunScreen() {
     try {
       const uploaded = await imageUpload.upload(task.id);
       if (uploaded) {
+        setLocalPhotos((current) => ({ ...current, [task.id]: uploaded.url }));
         writeAnswer(task, { image_key: uploaded.key });
       }
     } catch {
@@ -503,6 +508,13 @@ export function RunScreen() {
                   }
                   onLayout={(y) => rowY.current.set(task.id, y)}
                 >
+                  {isImage && !open && !editing ? (
+                    task.image_url || localPhotos[task.id] ? (
+                      <PhotoThumb
+                        url={(task.image_url || localPhotos[task.id])!}
+                      />
+                    ) : null
+                  ) : null}
                   {isImage && !open ? (
                     <AiVerdict outcome={task.outcome} />
                   ) : null}
@@ -543,10 +555,7 @@ export function RunScreen() {
                       ) : null}
                       {isImage ? (
                         <PhotoRow
-                          url={
-                            task.image_url ||
-                            (photoTask === task.id ? imageUpload.url : null)
-                          }
+                          url={task.image_url || localPhotos[task.id]}
                           uploading={
                             pendingPhotoTask === task.id ||
                             (photoTask === task.id && imageUpload.uploading)
