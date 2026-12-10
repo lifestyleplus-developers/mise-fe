@@ -1,3 +1,4 @@
+import { saveFailedText } from '@/shared/api/failure-text';
 import { classifySaveError } from '@/features/outlets/outlet-errors';
 import { useOutletNotice } from '@/features/outlets/outlet-notice';
 import { useCreateOutlet } from '@/features/outlets/use-outlets';
@@ -46,10 +47,7 @@ export function AddOutletSheet({ visible, onClose }: AddOutletSheetProps) {
       submitDisabled={!trimmed}
     >
       {failure && failure !== 'name-taken' ? (
-        <Banner
-          tone="error"
-          message={`${t('admin.save-failed')} ${t('common.offline')}`}
-        />
+        <Banner tone="error" message={saveFailedText(create.error, t)} />
       ) : null}
       <View>
         <TextField

@@ -1,3 +1,4 @@
+import { saveFailedText } from '@/shared/api/failure-text';
 import { usePullToRefresh } from '@/shared/lib/use-pull-to-refresh';
 import { ArchivedBadge } from '@/features/outlets/archived-badge';
 import {
@@ -130,7 +131,7 @@ function OutletForm({ outlet }: { outlet: Outlet }) {
 
   const trimmed = name.trim();
   const renameFailure = rename.isError ? classifySaveError(rename.error) : null;
-  const failedText = `${t('admin.save-failed')} ${t('common.offline')}`;
+  const failedText = saveFailedText(rename.error, t);
 
   const attendanceOn = attendance.isPending
     ? Boolean(attendance.variables?.attendance_enabled)

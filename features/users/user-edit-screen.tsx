@@ -1,3 +1,4 @@
+import { saveFailedText } from '@/shared/api/failure-text';
 import { usePullToRefresh } from '@/shared/lib/use-pull-to-refresh';
 import { useMe } from '@/features/auth/use-me';
 import { InactiveBadge } from '@/features/users/inactive-badge';
@@ -144,7 +145,7 @@ function UserForm({
         ) : failure ? (
           <Banner
             tone="error"
-            message={`${t('admin.save-failed')} ${t('common.offline')}`}
+            message={saveFailedText(save.error ?? statusChange.error, t)}
           />
         ) : null}
         {passwordSaved ? (

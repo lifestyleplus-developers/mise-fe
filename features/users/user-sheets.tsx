@@ -1,3 +1,4 @@
+import { saveFailedText } from '@/shared/api/failure-text';
 import { classifyUserSaveError } from '@/features/users/user-errors';
 import { assignableRoles } from '@/features/users/user-rules';
 import { useCreateUser, useResetPassword } from '@/features/users/use-users';
@@ -37,7 +38,11 @@ export function AddUserSheet({
   const [role, setRole] = React.useState<Role>(ROLE.MEMBER);
 
   const failure = create.isError ? classifyUserSaveError(create.error) : null;
-  const filled = Boolean(fullName.trim() && username.trim() && password);
+  // The platform enforces these (API contract §4); checking here only saves a
+  // round trip and lets the sheet say what is wrong.
+  const usernameOk = /^[a-z0-9._-]{3,50}$/.test(username.trim().toLowerCase());
+  const passwordOk = password.length >= 8;
+  const filled = Boolean(fullName.trim() && usernameOk && passwordOk);
 
   function close() {
     setFullName('');
@@ -71,10 +76,7 @@ export function AddUserSheet({
       submitDisabled={!filled}
     >
       {failure === 'failed' || failure === 'forbidden' ? (
-        <Banner
-          tone="error"
-          message={`${t('admin.save-failed')} ${t('common.offline')}`}
-        />
+        <Banner tone="error" message={saveFailedText(create.error, t)} />
       ) : null}
       <TextField
         label={t('users.full-name')}
@@ -100,19 +102,28 @@ export function AddUserSheet({
         />
         {failure === 'username-taken' ? (
           <Banner tone="error" message={t('users.username-taken')} />
-        ) : null}
+        ) : (
+          <Text className="px-1 pt-1 text-[13px]">
+            {t('users.username-hint')}
+          </Text>
+        )}
       </View>
-      <TextField
-        label={t('users.password')}
-        isPassword
-        initiallyShown
-        showLabel={t('login.show-password')}
-        hideLabel={t('login.hide-password')}
-        value={password}
-        onChangeText={setPassword}
-        autoCapitalize="none"
-        autoCorrect={false}
-      />
+      <View>
+        <TextField
+          label={t('users.password')}
+          isPassword
+          initiallyShown
+          showLabel={t('login.show-password')}
+          hideLabel={t('login.hide-password')}
+          value={password}
+          onChangeText={setPassword}
+          autoCapitalize="none"
+          autoCorrect={false}
+        />
+        <Text className="px-1 pt-1 text-[13px]">
+          {t('users.password-hint')}
+        </Text>
+      </View>
       <View className="gap-1.5">
         <Text className="font-sans-semibold text-[13px]">
           {t('users.role')}
@@ -186,10 +197,7 @@ export function SetPasswordSheet({
       submitDisabled={!password}
     >
       {reset.isError ? (
-        <Banner
-          tone="error"
-          message={`${t('admin.save-failed')} ${t('common.offline')}`}
-        />
+        <Banner tone="error" message={saveFailedText(reset.error, t)} />
       ) : null}
       <TextField
         label={t('users.new-password')}

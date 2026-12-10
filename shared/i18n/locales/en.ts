@@ -19,6 +19,7 @@ export const en = {
   'common.ok': 'OK',
   'common.retry': 'Retry',
   'common.offline': "Can't reach mise.",
+  'common.server-error': 'Something went wrong on the server.',
   'common.loading': 'Loading…',
 
   'tab.home': 'Home',
@@ -272,6 +273,8 @@ export const en = {
   'users.username': 'Username',
   'users.username-taken': 'This username is already used in your business.',
   'users.username-locked': "Usernames can't be changed.",
+  'users.username-hint': "Use 3–50 lowercase letters, digits, '.', '_' or '-'.",
+  'users.password-hint': 'Use at least 8 characters.',
   'users.password': 'Password',
   'users.new-password': 'New password',
   'users.role': 'Role',

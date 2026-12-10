@@ -71,6 +71,7 @@ export const ml = {
   'tab.more': 'കൂടുതൽ',
   'nav.tabs': 'ടാബുകൾ',
   'common.offline': 'mise-ഉമായി ബന്ധിപ്പിക്കാനാകുന്നില്ല.',
+  'common.server-error': 'സെർവറിൽ എന്തോ പിഴവ് സംഭവിച്ചു.',
   'common.retry': 'വീണ്ടും ശ്രമിക്കുക',
   'common.loading': 'ലോഡ് ചെയ്യുന്നു…',
   'settings.sign-out': 'സൈൻ ഔട്ട്',
@@ -270,6 +271,9 @@ export const ml = {
   'users.username-taken':
     'ഈ ഉപയോക്തൃനാമം നിങ്ങളുടെ ബിസിനസിൽ ഇതിനകം ഉപയോഗത്തിലുണ്ട്.',
   'users.username-locked': 'ഉപയോക്തൃനാമം മാറ്റാനാകില്ല.',
+  'users.username-hint':
+    "3–50 അക്ഷരങ്ങൾ: ചെറിയ അക്ഷരം, അക്കം, '.', '_' അല്ലെങ്കിൽ '-' ഉപയോഗിക്കുക.",
+  'users.password-hint': 'കുറഞ്ഞത് 8 അക്ഷരങ്ങൾ ഉപയോഗിക്കുക.',
   'users.password': 'പാസ്‌വേഡ്',
   'users.new-password': 'പുതിയ പാസ്‌വേഡ്',
   'users.role': 'റോൾ',

@@ -70,6 +70,7 @@ export const kn = {
   'tab.more': 'ಇನ್ನಷ್ಟು',
   'nav.tabs': 'ಟ್ಯಾಬ್‌ಗಳು',
   'common.offline': 'mise ಗೆ ಸಂಪರ್ಕಿಸಲು ಆಗುತ್ತಿಲ್ಲ.',
+  'common.server-error': 'ಸರ್ವರ್‌ನಲ್ಲಿ ಏನೋ ತಪ್ಪಾಗಿದೆ.',
   'common.retry': 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ',
   'common.loading': 'ಲೋಡ್ ಆಗುತ್ತಿದೆ…',
   'settings.sign-out': 'ಸೈನ್ ಔಟ್',
@@ -268,6 +269,9 @@ export const kn = {
   'users.username-taken':
     'ಈ ಬಳಕೆದಾರ ಹೆಸರು ನಿಮ್ಮ ವ್ಯವಹಾರದಲ್ಲಿ ಈಗಾಗಲೇ ಬಳಕೆಯಲ್ಲಿದೆ.',
   'users.username-locked': 'ಬಳಕೆದಾರ ಹೆಸರನ್ನು ಬದಲಾಯಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.',
+  'users.username-hint':
+    "3–50 ಅಕ್ಷರಗಳು: ಸಣ್ಣ ಅಕ್ಷರ, ಅಂಕಿ, '.', '_' ಅಥವಾ '-' ಬಳಸಿ.",
+  'users.password-hint': 'ಕನಿಷ್ಠ 8 ಅಕ್ಷರಗಳನ್ನು ಬಳಸಿ.',
   'users.password': 'ಪಾಸ್‌ವರ್ಡ್',
   'users.new-password': 'ಹೊಸ ಪಾಸ್‌ವರ್ಡ್',
   'users.role': 'ಪಾತ್ರ',

@@ -71,6 +71,7 @@ export const hi = {
   'run.you-can-change': 'आप {time} तक जवाब बदल सकते हैं।',
   'run.write-failed': 'भेजा नहीं गया। यह अभी भी यहीं है।',
   'common.offline': 'mise से कनेक्ट नहीं हो पा रहा।',
+  'common.server-error': 'सर्वर पर कुछ गड़बड़ हो गई।',
   'common.retry': 'फिर कोशिश करें',
   'common.loading': 'लोड हो रहा है…',
 
@@ -267,6 +268,9 @@ export const hi = {
   'users.username-taken':
     'यह यूज़रनेम आपके बिज़नेस में पहले से इस्तेमाल हो रहा है।',
   'users.username-locked': 'यूज़रनेम बदला नहीं जा सकता।',
+  'users.username-hint':
+    "3–50 अक्षर: छोटे अक्षर, अंक, '.', '_' या '-' इस्तेमाल करें।",
+  'users.password-hint': 'कम से कम 8 अक्षर रखें।',
   'users.password': 'पासवर्ड',
   'users.new-password': 'नया पासवर्ड',
   'users.role': 'भूमिका',
