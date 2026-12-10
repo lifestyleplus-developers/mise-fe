@@ -1,5 +1,4 @@
-import { failureReason } from '@/shared/api/failure-text';
-import { saveFailedText } from '@/shared/api/failure-text';
+import { failureReason, saveFailedText } from '@/shared/api/failure-text';
 import { usePullToRefresh } from '@/shared/lib/use-pull-to-refresh';
 import { ArchivedBadge } from '@/features/outlets/archived-badge';
 import {

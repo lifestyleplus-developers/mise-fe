@@ -1,4 +1,4 @@
-import { failureReason, saveFailedText } from '@/shared/api/failure-text';
+import { failureReason } from '@/shared/api/failure-text';
 import { useMembers } from '@/features/assignments/use-members';
 import { useAssignments } from '@/features/assignments/use-assignments';
 import {

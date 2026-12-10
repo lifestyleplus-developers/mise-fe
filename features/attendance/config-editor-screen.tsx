@@ -1,4 +1,4 @@
-import { failureReason, saveFailedText } from '@/shared/api/failure-text';
+import { failureReason } from '@/shared/api/failure-text';
 import { ConfigManagers } from '@/features/attendance/config-managers';
 import {
   classifyConfigError,
