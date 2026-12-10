@@ -1,3 +1,4 @@
+import { failureReason } from '@/shared/api/failure-text';
 import { useAssignments } from '@/features/assignments/use-assignments';
 import {
   classifyEditorError,
@@ -57,6 +58,7 @@ export function ChecklistTasksScreen() {
   const describe = useDescribeTask();
   const [sheet, setSheet] = React.useState<Sheet | null>(null);
   const [sheetFailed, setSheetFailed] = React.useState(false);
+  const [sheetFailedText, setSheetFailedText] = React.useState<string>();
   const [textRejected, setTextRejected] = React.useState(false);
   const [removeId, setRemoveId] = React.useState<number | null>(null);
   const [failure, setFailure] = React.useState<Failure>(null);
@@ -88,7 +90,10 @@ export function ChecklistTasksScreen() {
   function submitTask(form: TaskForm) {
     const onError = (error: unknown) => {
       if (isTextRejected(error)) setTextRejected(true);
-      else setSheetFailed(true);
+      else {
+        setSheetFailed(true);
+        setSheetFailedText(failureReason(error, t));
+      }
     };
     const done = (text: string, key: 'task.added' | 'task.saved-one') => {
       setSheet(null);
@@ -267,6 +272,7 @@ export function ChecklistTasksScreen() {
         assigned={assigned}
         saving={create.isPending || update.isPending}
         failed={sheetFailed}
+        failedText={sheetFailedText}
         textRejected={textRejected}
         onEdited={() => {
           setSheetFailed(false);

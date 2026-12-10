@@ -1,3 +1,4 @@
+import { failureReason } from '@/shared/api/failure-text';
 import { useMe } from '@/features/auth/use-me';
 import { useModulesNotice } from '@/features/shell/modules-notice';
 import { PushedScreen } from '@/features/shell/pushed-screen';
@@ -32,6 +33,8 @@ type AreaRowProps = {
   readOnly: boolean;
   /** This row's switch did not save: it was put back, and the line says so. */
   failed: boolean;
+  /** What the platform said, when it answered. */
+  failedText?: string;
   onOpen: () => void;
   onSwitch: (eligible: boolean) => void;
 };
@@ -42,6 +45,7 @@ function AreaRow({
   first,
   readOnly,
   failed,
+  failedText,
   onOpen,
   onSwitch,
 }: AreaRowProps) {
@@ -78,7 +82,7 @@ function AreaRow({
       {failed ? (
         <Banner
           tone="error"
-          message={`${t('admin.save-failed')} ${t('common.offline')}`}
+          message={`${t('admin.save-failed')} ${failedText ?? t('common.offline')}`}
         />
       ) : null}
     </View>
@@ -217,6 +221,11 @@ export function AreasScreen() {
                   first={index === 0}
                   readOnly={forbidden}
                   failed={switchFailedFor === area.id}
+                  failedText={
+                    switchFailedFor === area.id
+                      ? failureReason(setEligible.error, t)
+                      : undefined
+                  }
                   onOpen={() => setSheet({ kind: 'edit', area })}
                   onSwitch={(next) => toggle(area, next)}
                 />

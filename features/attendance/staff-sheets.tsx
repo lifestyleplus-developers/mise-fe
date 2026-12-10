@@ -1,3 +1,4 @@
+import { saveFailedText } from '@/shared/api/failure-text';
 import {
   classifyStaffError,
   serverMessage,
@@ -117,12 +118,7 @@ function FailureBanner({ error }: { error: unknown }) {
   if (kind === 'forbidden') {
     return <Banner tone="error" message={t('att.staff-forbidden')} />;
   }
-  return (
-    <Banner
-      tone="error"
-      message={`${t('admin.save-failed')} ${t('common.offline')}`}
-    />
-  );
+  return <Banner tone="error" message={saveFailedText(error, t)} />;
 }
 
 /**

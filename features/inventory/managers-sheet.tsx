@@ -1,3 +1,4 @@
+import { saveFailedText } from '@/shared/api/failure-text';
 import {
   useAppointInventoryManager,
   useInventoryManagers,
@@ -65,10 +66,7 @@ function ManagersSheet({ outletId, outletName, onClose }: ManagersSheetProps) {
         {managers.isPending ? (
           <ActivityIndicator />
         ) : managers.isError ? (
-          <Banner
-            tone="error"
-            message={`${t('admin.save-failed')} ${t('common.offline')}`}
-          />
+          <Banner tone="error" message={saveFailedText(managers.error, t)} />
         ) : list.length === 0 ? (
           <Text className="px-1 text-[15px] leading-snug">
             {t('inv.mgr-none')}
@@ -104,10 +102,7 @@ function ManagersSheet({ outletId, outletName, onClose }: ManagersSheetProps) {
         )}
         {remove.isError ? (
           <View className="mt-3">
-            <Banner
-              tone="error"
-              message={`${t('admin.save-failed')} ${t('common.offline')}`}
-            />
+            <Banner tone="error" message={saveFailedText(remove.error, t)} />
           </View>
         ) : null}
       </BottomSheet>
@@ -190,9 +185,9 @@ function ManagerPicker({
         setPendingId(person.id);
         appoint.mutate(person.id, {
           onSuccess: onClose,
-          onError: () => {
+          onError: (cause) => {
             setPendingId(null);
-            setError(`${t('admin.save-failed')} ${t('common.offline')}`);
+            setError(saveFailedText(cause, t));
           },
         });
       }}

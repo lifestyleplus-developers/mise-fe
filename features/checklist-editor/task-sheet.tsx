@@ -38,6 +38,8 @@ type TaskSheetProps = {
   saving: boolean;
   /** The save did not reach the platform. */
   failed: boolean;
+  /** What the platform said, when it answered. */
+  failedText?: string;
   /** The platform refused the text. */
   textRejected: boolean;
   /** Anything was changed: clears `failed` and `textRejected`. */
@@ -54,6 +56,7 @@ function TaskSheet({
   assigned,
   saving,
   failed,
+  failedText,
   textRejected,
   onEdited,
   onSubmit,
@@ -145,7 +148,7 @@ function TaskSheet({
           {failed ? (
             <Banner
               tone="error"
-              message={`${t('admin.save-failed')} ${t('common.offline')}`}
+              message={`${t('admin.save-failed')} ${failedText ?? t('common.offline')}`}
             />
           ) : null}
           <Button

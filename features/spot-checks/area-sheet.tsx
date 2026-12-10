@@ -1,3 +1,4 @@
+import { saveFailedText } from '@/shared/api/failure-text';
 import { ConfirmDialog } from '@/shared/components/confirm-dialog';
 import { FormSheet } from '@/shared/components/form-sheet';
 import { SwitchRow } from '@/shared/components/switch-row';
@@ -119,10 +120,7 @@ export function AreaSheet({
         ) : failure === 'rejected' ? (
           <Banner tone="error" message={areaMessage(error) ?? ''} />
         ) : failure === 'failed' || failure === 'forbidden' ? (
-          <Banner
-            tone="error"
-            message={`${t('admin.save-failed')} ${t('common.offline')}`}
-          />
+          <Banner tone="error" message={saveFailedText(error, t)} />
         ) : null}
 
         <View className="border-border bg-card overflow-hidden rounded-2xl border">

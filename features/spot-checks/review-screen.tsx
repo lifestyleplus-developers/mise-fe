@@ -1,3 +1,4 @@
+import { saveFailedText } from '@/shared/api/failure-text';
 import { useMe } from '@/features/auth/use-me';
 import { useModulesNotice } from '@/features/shell/modules-notice';
 import { PushedScreen } from '@/features/shell/pushed-screen';
@@ -195,10 +196,7 @@ function DecisionCard({
             message={overrideMessage(override.error) ?? ''}
           />
         ) : failure === 'failed' ? (
-          <Banner
-            tone="error"
-            message={`${t('admin.save-failed')} ${t('common.offline')}`}
-          />
+          <Banner tone="error" message={saveFailedText(override.error, t)} />
         ) : null}
 
         <Button disabled={!ready} onPress={save}>

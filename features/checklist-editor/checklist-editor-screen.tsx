@@ -1,3 +1,4 @@
+import { failureReason, saveFailedText } from '@/shared/api/failure-text';
 import { useMembers } from '@/features/assignments/use-members';
 import { useAssignments } from '@/features/assignments/use-assignments';
 import {
@@ -117,6 +118,7 @@ function EditorForm({ checklist }: { checklist: ChecklistDetail }) {
   const [savedNotice, setSavedNotice] = React.useState<string | null>(null);
   const [confirmArchive, setConfirmArchive] = React.useState(false);
   const [archiveFailed, setArchiveFailed] = React.useState(false);
+  const [failureText, setFailureText] = React.useState<string | null>(null);
 
   const update = useUpdateChecklist(id);
   const archive = useArchiveChecklist(id);
@@ -164,7 +166,10 @@ function EditorForm({ checklist }: { checklist: ChecklistDetail }) {
     const onError = (error: unknown) => {
       const kind = classifyEditorError(error);
       if (kind === 'overlap') setConflict(true);
-      else setFailure(kind);
+      else {
+        setFailure(kind);
+        setFailureText(failureReason(error, t));
+      }
     };
     update.mutate(request, {
       onError,
@@ -306,7 +311,7 @@ function EditorForm({ checklist }: { checklist: ChecklistDetail }) {
         {failure === 'failed' ? (
           <Notice
             tone="error"
-            text={`${t('admin.save-failed')} ${t('common.offline')}`}
+            text={`${t('admin.save-failed')} ${failureText ?? t('common.offline')}`}
           />
         ) : null}
         {savedNotice ? <Notice tone="notice" text={savedNotice} /> : null}
@@ -341,7 +346,7 @@ function EditorForm({ checklist }: { checklist: ChecklistDetail }) {
           {archiveFailed ? (
             <Banner
               tone="error"
-              message={`${t('sched.archive-failed')} ${t('common.offline')}`}
+              message={`${t('sched.archive-failed')} ${failureReason(archive.error, t)}`}
             />
           ) : null}
           <Button

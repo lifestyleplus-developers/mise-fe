@@ -1,3 +1,4 @@
+import { saveFailedText } from '@/shared/api/failure-text';
 import { FormSheet } from '@/shared/components/form-sheet';
 import { SegmentedControl } from '@/shared/components/segmented-control';
 import { Banner } from '@/shared/components/ui/banner';
@@ -127,10 +128,7 @@ export function OverrideSheet({ runId, result, onClose }: OverrideSheetProps) {
       {failure === 'refused' || failure === 'rejected' ? (
         <Banner tone="error" message={overrideMessage(override.error) ?? ''} />
       ) : failure === 'failed' ? (
-        <Banner
-          tone="error"
-          message={`${t('admin.save-failed')} ${t('common.offline')}`}
-        />
+        <Banner tone="error" message={saveFailedText(override.error, t)} />
       ) : null}
     </FormSheet>
   );

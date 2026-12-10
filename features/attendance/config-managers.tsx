@@ -1,3 +1,4 @@
+import { failureReason, saveFailedText } from '@/shared/api/failure-text';
 import { classifyConfigError } from '@/features/attendance/config-errors';
 import {
   useAppointManager,
@@ -82,10 +83,7 @@ function ConfigManagers({
 
       {removeFailed ? (
         <View className="mx-4 mb-3">
-          <Banner
-            tone="error"
-            message={`${t('admin.save-failed')} ${t('common.offline')}`}
-          />
+          <Banner tone="error" message={saveFailedText(remove.error, t)} />
         </View>
       ) : null}
 
@@ -246,7 +244,7 @@ function ManagerPicker({
               onClose();
               onLocked(kind);
             } else {
-              setError(`${t('admin.save-failed')} ${t('common.offline')}`);
+              setError(saveFailedText(cause, t));
             }
           },
         });

@@ -1,3 +1,4 @@
+import { saveFailedText } from '@/shared/api/failure-text';
 import { UNITS } from '@/features/inventory/format';
 import {
   classifyItemError,
@@ -154,10 +155,7 @@ function ItemSheet({
             })}
           />
         ) : failure === 'failed' || failure === 'forbidden' ? (
-          <Banner
-            tone="error"
-            message={`${t('admin.save-failed')} ${t('common.offline')}`}
-          />
+          <Banner tone="error" message={saveFailedText(error, t)} />
         ) : null}
 
         <View>

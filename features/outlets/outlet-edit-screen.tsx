@@ -1,3 +1,4 @@
+import { failureReason } from '@/shared/api/failure-text';
 import { saveFailedText } from '@/shared/api/failure-text';
 import { usePullToRefresh } from '@/shared/lib/use-pull-to-refresh';
 import { ArchivedBadge } from '@/features/outlets/archived-badge';
@@ -221,7 +222,7 @@ function OutletForm({ outlet }: { outlet: Outlet }) {
           <View className="mb-3">
             <Banner
               tone="error"
-              message={`${t('outlets.archive-failed')} ${t('common.offline')}`}
+              message={`${t('outlets.archive-failed')} ${failureReason(archive.error, t)}`}
             />
           </View>
         ) : null}

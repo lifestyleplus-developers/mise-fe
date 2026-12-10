@@ -1,3 +1,4 @@
+import { failureReason, saveFailedText } from '@/shared/api/failure-text';
 import { ConfigManagers } from '@/features/attendance/config-managers';
 import {
   classifyConfigError,
@@ -218,7 +219,13 @@ function EditorForm({
       if (kind === 'overlap') setConflict(true);
       else {
         setFailure(kind);
-        setServerText(kind === 'rejected' ? configMessage(error) : null);
+        setServerText(
+          kind === 'rejected'
+            ? configMessage(error)
+            : kind === 'failed'
+              ? failureReason(error, t)
+              : null,
+        );
       }
     };
     if (isNew) {
@@ -306,7 +313,7 @@ function EditorForm({
         {failure === 'failed' ? (
           <Notice
             tone="error"
-            text={`${t('admin.save-failed')} ${t('common.offline')}`}
+            text={`${t('admin.save-failed')} ${serverText ?? t('common.offline')}`}
           />
         ) : null}
         {notice ? <Notice tone="notice" text={notice} /> : null}
@@ -364,7 +371,7 @@ function EditorForm({
           {archiveFailed ? (
             <Banner
               tone="error"
-              message={`${t('cfg.archive-failed')} ${t('common.offline')}`}
+              message={`${t('cfg.archive-failed')} ${failureReason(archive.error, t)}`}
             />
           ) : null}
           <Button

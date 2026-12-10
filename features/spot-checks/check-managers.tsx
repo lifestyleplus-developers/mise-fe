@@ -1,3 +1,4 @@
+import { failureReason } from '@/shared/api/failure-text';
 import { useUsers } from '@/features/users/use-users';
 import type { SpotCheckManager } from '@/shared/api/types';
 import { Avatar } from '@/shared/components/avatar';
@@ -192,6 +193,7 @@ function ManagersSheet({
   const [ticked, setTicked] = React.useState(
     () => new Set(current.map((p) => p.id)),
   );
+  const [failedReason, setFailedReason] = React.useState<string>();
   const [failedIds, setFailedIds] = React.useState<ReadonlySet<number>>(
     new Set(),
   );
@@ -237,6 +239,7 @@ function ManagersSheet({
     setSaving(true);
     const nowSaved = new Set(saved);
     const failed = new Set<number>();
+    let reason: string | undefined;
     const steps: [number, boolean][] = [
       ...adds.map((id): [number, boolean] => [id, true]),
       ...removes.map((id): [number, boolean] => [id, false]),
@@ -257,10 +260,12 @@ function ManagersSheet({
           return;
         }
         failed.add(id);
+        reason ??= failureReason(cause, t);
       }
     }
     setSaved(nowSaved);
     setFailedIds(failed);
+    setFailedReason(reason);
     setSaving(false);
     if (failed.size === 0) onClose();
   }
@@ -286,7 +291,7 @@ function ManagersSheet({
       {failedIds.size > 0 ? (
         <Banner
           tone="error"
-          message={`${t('spot.managers-not-saved')} ${t('common.offline')}`}
+          message={`${t('spot.managers-not-saved')} ${failedReason ?? t('common.offline')}`}
         />
       ) : null}
       {users.isPending && rows.length === 0 ? (
