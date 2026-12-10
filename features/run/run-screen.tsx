@@ -91,6 +91,12 @@ export function RunScreen() {
     null,
   );
 
+  /**
+   * The task `imageUpload` last worked on. The hook holds one upload's state, so
+   * its url, busy flag and error belong to this task only, not to every photo row.
+   */
+  const [photoTask, setPhotoTask] = React.useState<number | null>(null);
+
   const tasks = run?.tasks ?? [];
 
   const imageUpload = useImageUpload();
@@ -98,6 +104,7 @@ export function RunScreen() {
   /** Capture, upload, then write the key. Cancel or failure just ends it. */
   async function takePhoto(task: RunTask) {
     setPendingPhotoTask(task.id);
+    setPhotoTask(task.id);
     try {
       const uploaded = await imageUpload.upload(task.id);
       if (uploaded) {
@@ -536,13 +543,18 @@ export function RunScreen() {
                       ) : null}
                       {isImage ? (
                         <PhotoRow
-                          url={task.image_url || imageUpload.url}
+                          url={
+                            task.image_url ||
+                            (photoTask === task.id ? imageUpload.url : null)
+                          }
                           uploading={
                             pendingPhotoTask === task.id ||
-                            imageUpload.uploading
+                            (photoTask === task.id && imageUpload.uploading)
                           }
                           failed={
-                            Boolean(rowError) || Boolean(imageUpload.error)
+                            Boolean(rowError) ||
+                            (photoTask === task.id &&
+                              Boolean(imageUpload.error))
                           }
                           onCapture={() => void takePhoto(task)}
                           onRetake={() => void takePhoto(task)}
